@@ -48,15 +48,15 @@ if not IS_MAC:
     # عشان تطلع أيقونة البرنامج في شريط المهام بدل أيقونة بايثون
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("abwoo.reminders")
 
-BG = "#0f1117"
-CARD = "#181b24"
-CARD_HOVER = "#1f2330"
-FIELD = "#232736"
-FIELD_HOVER = "#2d3246"
+BG = "#0f1719"
+CARD = "#192326"
+CARD_HOVER = "#203034"
+FIELD = "#26343a"
+FIELD_HOVER = "#304249"
 TEXT = "#f3f4f8"
-MUTED = "#7d8398"
-ACCENT = "#6c8cff"
-ACCENT_HOVER = "#5a78ee"
+MUTED = "#8d9b9e"
+ACCENT = "#199687"
+ACCENT_HOVER = "#148274"
 GREEN = "#34c98b"
 RED = "#ff6b7a"
 URGENT = "#ff8a4c"
@@ -422,7 +422,7 @@ class App:
     # شكل زجاجي: ألوان فاتحة شوي مع شفافية، وحافة فاتحة مثل لمعة القزاز
     W_BG, W_ROW, W_ROW_HOVER, W_LINE = "#1b1e2a", "#262a39", "#2f3446", "#4a5068"
     W_TEXT, W_MUTED, W_FAINT = "#f4f5fa", "#a3a8bb", "#7a8096"
-    W_ACCENT, W_GREEN, W_ORANGE = "#9aaaff", "#5fd4a0", "#ffa56b"
+    W_ACCENT, W_GREEN, W_ORANGE = "#63d3c5", "#5fd4a0", "#ffa56b"
     W_ALPHA = 0.82
 
     def widget_prefs(self):

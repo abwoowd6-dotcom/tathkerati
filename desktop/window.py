@@ -132,7 +132,7 @@ def main(url):
         return {"x": s.x + (s.width - 560) // 2, "y": s.y + max(10, (s.height - 50 - height) // 2), "width": 560, "height": height}
 
     w = webview.create_window(TITLE, url, js_api=Api(), hidden=True, min_size=(400, 520),
-                              background_color="#0d0e13", text_select=True, **place())
+                              background_color="#0f3937", text_select=True, **place())
     quitting = []
     # أوامر النافذة في خيط لحاله: لو تأخر واحد منها، الردود على الصفحة ما توقف
     todo = queue.Queue()

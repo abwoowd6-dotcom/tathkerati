@@ -142,6 +142,25 @@ class Team:
     def for_me(self, n):
         return n.get("alert") in ("all", self.me)
 
+    def working(self, uid):
+        """حالة «شغال الآن» لو مفعّلها. اللي نسي يطفّيها تنطفي بعد 8 ساعات."""
+        s = self.items.get(f"status-{uid}") or {}
+        return s if s.get("on") is True and self._age(s.get("since")) < 8 * 3600 else None
+
+    @staticmethod
+    def _age(iso):
+        try:
+            return (datetime.now(timezone.utc) - datetime.strptime((iso or "")[:19] + "+0000", "%Y-%m-%dT%H:%M:%S%z")).total_seconds()
+        except ValueError:
+            return float("inf")
+
+    def set_working(self, on, text=""):
+        self.change(f"status-{self.me}", {"kind": "status", "on": on, "text": text, "since": now_iso()})
+
+    def preview(self, n):
+        """كلام الرسالة، أو إنها صورة."""
+        return n.get("text") or ("📷 صورة" if n.get("photos") else "")
+
     def about(self, id_):
         """اسم الشي اللي الرسالة عنه."""
         if not id_:
@@ -153,7 +172,7 @@ class Team:
 
     # ---------- تعديل ----------
     def change(self, id_, patch):
-        if patch["kind"] in ("note", "task") if "kind" in patch else patch.get("who") or patch.get("status") == "done":
+        if patch["kind"] in ("note", "task") or patch.get("on") if "kind" in patch else patch.get("who") or patch.get("status") == "done":
             self._ping = True
         with self.lock:
             self.items[id_] = {**self.items.get(id_, {}), **patch}  # نسخة جديدة، ما نعدل القديمة
@@ -297,14 +316,23 @@ class Team:
                 continue
             if d.get("kind") == "note":
                 if was is None and d.get("by") != self.me and (d.get("at") or "") > self.seen_at(self.me):
-                    out.append({"type": "note", "id": r["id"], "by": d.get("by"), "loud": self.for_me(d),
-                                "about": self.about(d.get("about")), "text": d.get("text", "")})
+                    out.append({"type": "note", "id": r["id"], "by": d.get("by"), "loud": self.for_me(d) or self._reply_to_me(d),
+                                "reply": self._reply_to_me(d), "about": self.about(d.get("about")), "text": self.preview(d)})
+            elif d.get("kind") == "status":
+                old = was or {}
+                if r["id"] != f"status-{self.me}" and d.get("on") is True and self._age(d.get("since")) < 900 \
+                        and not (old.get("on") is True and old.get("since") == d.get("since")):
+                    out.append({"type": "working", "id": r["id"], "by": r["id"][7:], "loud": False,
+                                "text": d.get("text") or "إذا أنت فاضي، تعال اشتغلوا مع بعض"})
             elif d.get("kind") == "task":
                 if d.get("who") == self.me and (was or {}).get("who") != self.me:
                     out.append({"type": "assigned", "id": r["id"], "by": r.get("updated_by"), "loud": True, "text": d.get("title", "")})
                 elif was and d.get("status") == "done" and was.get("status") != "done":
                     out.append({"type": "done", "id": r["id"], "by": d.get("done_by"), "loud": False, "text": d.get("title", "")})
         return out
+
+    def _reply_to_me(self, d):
+        return bool(d.get("reply")) and self.items.get(d["reply"], {}).get("by") == self.me
 
     def take_fresh(self):
         with self.lock:
@@ -845,10 +873,15 @@ class TeamView:
     def bubble(self, n, same, wait):
         t, u = self.team, self.ui
         mine, alert = n.get("by") == t.me, n.get("alert")
-        fill = "#262e4d" if mine else u.CARD
+        fill = "#1d4540" if mine else u.CARD
         about = None if same or n.get("about") == self.chat_about else n.get("about")
         c = self.app.card()
-        text = c.lines(n.get("text", ""), 14, False, min(400, c.width * .74))
+        body, source = [n["text"]] if n.get("text") else [], t.items.get(n.get("reply") or "")
+        if n.get("photos"):
+            body.insert(0, "📷 صورة (تنفتح من الجوال أو الموقع)")
+        if n.get("reply"):
+            body.insert(0, f"↩ {t.name_of(source.get('by'))}: {short(' '.join(t.preview(source).split()), 60)}" if source else "↩ رسالة انحذفت")
+        text = c.lines("\n".join(body), 14, False, min(400, c.width * .74))
         clock = " ".join(self.when(n.get("at")).rsplit(" ", 2)[1:])
         foot = rtl(clock + ("  •  معدّلة" if n.get("edited") else "") + ("  •  تنرسل..." if wait else ""))
         head = "" if same or mine else rtl(t.name_of(n.get("by")))
@@ -931,7 +964,7 @@ class TeamView:
             w.refresh() if w.id in self.team.items else w.close()
         self.paint_badge()
         fresh, mode, active = self.team.take_fresh(), self.push_mode(), self.active()
-        fresh = [f for f in fresh if mode != "off" and (f["loud"] or mode == "all") and not (active and f["type"] == "note")]
+        fresh = [f for f in fresh if mode != "off" and (f["loud"] or mode == "all") and not (active and f["type"] in ("note", "working"))]
         if fresh:
             self.toast_items += fresh
             if not self.toast_job:  # اللي يجي ورا بعض ينجمع في إشعار واحد
@@ -947,7 +980,7 @@ class TeamView:
     def toast_closed(self, opened):
         items, self.toast, self.toast_items = self.toast_items, None, []
         if opened:
-            chat = any(i["type"] == "note" for i in items)
+            chat = any(i["type"] in ("note", "working") for i in items)
             self.app.show("chat" if chat else "plan")
             if self.app.web:
                 return
@@ -1192,6 +1225,14 @@ class TeamView:
     def team_menu(self):
         t = self.team
         m = tk.Menu(self.app.root, tearoff=0)
+        on = [m_["name"] + (f": {short(w['text'], 24)}" if w.get("text") else "") for m_ in t.members() if (w := t.working(m_["id"]))]
+        if on:
+            m.add_command(label="شغالين الآن: " + "، ".join(on), state="disabled")
+        if t.working(t.me):
+            m.add_command(label="وقّفت شغل", command=lambda: t.set_working(False))
+        else:
+            m.add_command(label="أنا شغال الآن (يوصل إشعار للباقين)", command=lambda: t.set_working(True))
+        m.add_separator()
         code = self.code()
         m.add_command(label=f"نسخ كود الدخول:  {code}", command=lambda: self.copy(code))
         sub = tk.Menu(m, tearoff=0)
@@ -1243,8 +1284,8 @@ class TeamToast:
         if loud:
             last = loud[-1]
         who = short(view.team.name_of(last.get("by")) or "الفريق", 16)
-        head = {"assigned": f"📌  {who} حط عليك مهمة", "done": f"✅  {who} خلّص مهمة"}.get(
-            last["type"], ("🔔  تنبيه من " if last["loud"] else "💬  ") + who)
+        head = {"assigned": f"📌  {who} حط عليك مهمة", "done": f"✅  {who} خلّص مهمة", "working": f"🟢  {who} شغال الآن"}.get(
+            last["type"], f"↩️  {who} رد عليك" if last.get("reply") else ("🔔  تنبيه من " if last["loud"] else "💬  ") + who)
         if last.get("about"):
             head += f"  •  {short(last['about'], 22)}"
         color = u.URGENT if loud else u.ACCENT

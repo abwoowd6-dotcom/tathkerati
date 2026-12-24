@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3937">
 <title>تذكيراتي</title>
-<meta name="theme-color" content="#0d0e13" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,347 +13,466 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+  @font-face { font-family: "Rubik"; font-weight: 300 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+    src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/rubik@5.2.8/files/rubik-arabic-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Rubik"; font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2018-201F, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212, U+FEFF, U+FFFD;
+    src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/rubik@5.2.8/files/rubik-latin-wght-normal.woff2") format("woff2"); }
+
+  /* ---------- الألوان ----------
+     الإطار (band) غامق في الوضعين، عشان ساعة الآيفون البيضاء تبان دايم. لونه ينحسب من لون التطبيق في applyLook */
   :root {
-    --accent: #8b9dff;
-    --bg: #0d0e13;
-    --bg-glow: rgba(139, 157, 255, .10);
-    --surface: #16171e;
-    --surface-2: #1e2029;
-    --line: rgba(255, 255, 255, .06);
-    --text: #eceef4;
-    --muted: #8a8fa3;
-    --faint: #5b6074;
-    --green: #5fd4a0;
-    --red: #ff7d8a;
-    --orange: #ffa56b;
-    --on-accent: #0d0e13;
-    --bar: rgba(16, 17, 23, .82);
-    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    --accent: #1fb5a3;
+    --band: #0f3937;
+    --on-band: #f1f7f6;
+    --on-band-2: color-mix(in srgb, var(--accent) 20%, #cddad9);
+    --band-2: color-mix(in srgb, #fff 9%, var(--band));
+    --live: #a5e65a;
+    --on-accent: #08201f;
+    --bg: color-mix(in srgb, var(--accent) 4%, #101517);
+    --surface: color-mix(in srgb, var(--accent) 6%, #1a2023);
+    --surface-2: color-mix(in srgb, var(--accent) 8%, #262e31);
+    --line: rgba(255, 255, 255, .075);
+    --text: #edf2f2;
+    --muted: #9fadaf;
+    --faint: #7b898c;
+    --ink: color-mix(in srgb, var(--accent) 78%, #fff);
+    --green: var(--ink);
+    --red: #ff8f8f;
+    --orange: #ffa862;
+    --live-ink: #a5e65a;
+    --shadow: 0 18px 44px rgba(0, 0, 0, .45);
     color-scheme: dark;
   }
   :root[data-theme="light"] {
-    --bg: #f3f4f8;
-    --bg-glow: rgba(139, 157, 255, .16);
+    --bg: color-mix(in srgb, var(--accent) 6%, #f0f3f3);
     --surface: #ffffff;
-    --surface-2: #eef0f5;
-    --line: rgba(20, 22, 30, .07);
-    --text: #16171d;
-    --muted: #6b7083;
-    --faint: #a3a7b6;
-    --green: #22a874;
-    --red: #e5485b;
-    --orange: #e07b2e;
-    --on-accent: #ffffff;
-    --bar: rgba(255, 255, 255, .82);
-    --shadow: 0 10px 30px rgba(30, 35, 60, .10);
+    --surface-2: color-mix(in srgb, var(--accent) 9%, #e8edec);
+    --line: rgba(10, 40, 40, .095);
+    --text: #13211f;
+    --muted: #53635f;
+    --faint: #72827e;
+    --ink: color-mix(in srgb, var(--accent) 55%, #04211f);
+    --red: #c23434;
+    --orange: #a94a06;
+    --live-ink: #3c7312;
+    --shadow: 0 18px 44px rgba(10, 40, 40, .2);
     color-scheme: light;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", Tahoma, sans-serif;
-    min-height: 100vh;
-    background: radial-gradient(120% 60% at 50% -10%, var(--bg-glow), transparent 60%) no-repeat, var(--bg);
-    -webkit-font-smoothing: antialiased;
-  }
-  button, input { font: inherit; color: inherit; }
-  button { border: 0; cursor: pointer; background: none; padding: 0; touch-action: manipulation;
-           -webkit-user-select: none; user-select: none; transition: transform .12s ease, opacity .12s ease, background .2s; }
-  /* إحساس الضغطة على الآيفون */
-  button:active { transform: scale(.96); opacity: .75; }
-  input { font-size: 16px; } /* أقل من 16 يخلي الآيفون يقرّب الشاشة */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--band); color: var(--text); }
+  body { font-family: "Rubik", -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { border: 0; cursor: pointer; background: none; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+           transition: transform .14s cubic-bezier(.2, .8, .3, 1), background-color .16s, color .16s, border-color .16s; }
+  button:active { transform: scale(.97); }
+  button:disabled { cursor: default; opacity: .55; }
+  input, textarea, select { font-size: 16px; } /* أقل من 16 يخلي الآيفون يقرّب الشاشة */
   .hidden { display: none !important; }
-  svg { display: block; }
+  svg { display: block; flex: none; }
+  h1, h2, h3, h4, p { margin: 0; }
+  ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .band :focus-visible, .tabbar :focus-visible { outline-color: var(--on-band); }
+  textarea:focus-visible, .field:focus-visible { outline: none; }
+  textarea, input { caret-color: var(--ink); }
 
-  .page {
-    max-width: 560px; margin: 0 auto;
-    padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 160px);
-  }
+  /* ---------- الإطار: فوقه العنوان، تحته التنقل، والصفحة داخله. الصفحة بس هي اللي تتحرك ---------- */
+  #app { position: fixed; top: var(--vt, 0px); bottom: var(--kb, 0px); left: 0; right: 0; display: grid;
+         grid-template: "band" auto "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr); background: var(--band); }
+  .band { grid-area: band; color: var(--on-band); padding: calc(env(safe-area-inset-top) + 8px) 0 12px; }
+  .band-in { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+  .band-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .band-title { flex: 1; min-width: 0; }
+  .band-title h1 { font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .band-title h1 > * { max-width: 100%; }
+  .band-title h1 button { display: flex; align-items: center; gap: 4px; min-height: 36px; }
+  .band-title h1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .band-title small { display: block; font-size: 13px; color: var(--on-band-2); }
+  .band-btn { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--on-band-2); }
+  .band-btn.on { background: var(--band-2); color: var(--on-band); }
+  .sync { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--on-band-2); }
+  .sync i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .sync.ok { display: none; }
+  .sync.off i { background: #ffa862; }
 
-  /* ---------- الرأس ---------- */
-  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .hello { font-size: 30px; font-weight: 800; letter-spacing: -.3px; margin: 0; }
-  .date { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .sync { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
-          background: var(--surface); border: 1px solid var(--line); padding: 7px 11px; border-radius: 99px; margin-top: 6px; }
-  .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
-  .sync.ok i { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
-  .sync.off i { background: var(--orange); }
+  .panel { grid-area: panel; position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); border-radius: 24px; }
+  .page { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
+  .page > div { max-width: 680px; margin: 0 auto; padding: 14px 16px 100px; }
+  .chatting .page > div { padding-bottom: 14px; }
+  .chatting .page { overflow-anchor: none; }
 
-  /* ---------- الملخص ---------- */
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 12px; }
-  .stat b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
-  .stat span { font-size: 12px; color: var(--muted); }
-  .next { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px 16px;
-          background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), var(--surface));
-          border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius: 20px; }
-  .next .ic { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex: none;
-              background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
-  .next small { display: block; font-size: 12px; color: var(--muted); }
-  .next b { display: block; font-size: 15px; margin-top: 1px; overflow-wrap: anywhere; }
-  .next em { font-style: normal; font-size: 13px; color: var(--accent); font-weight: 700; white-space: nowrap; margin-inline-start: auto; }
+  .tabbar { grid-area: nav; padding: 6px 10px calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 8px); }
+  .tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 520px; margin: 0 auto; }
+  .tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 54px; font-size: 12px; font-weight: 500; color: var(--on-band-2); }
+  .tab i { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; transition: background-color .2s, color .2s; }
+  .tab.on { color: var(--on-band); font-weight: 650; }
+  .tab.on i { background: var(--accent); color: var(--on-accent); }
+  .badge { position: absolute; top: 1px; inset-inline-start: calc(50% + 8px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #ff7d7d; color: #2a0606;
+           font-size: 11.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--band); }
+  .typing .tabbar { display: none; }
+  .typing .panel { border-radius: 24px 24px 0 0; }
 
-  /* ---------- الأقسام ---------- */
-  .section-head { display: flex; align-items: center; justify-content: space-between; margin: 26px 2px 4px; }
-  .section-head h2 { font-size: 21px; margin: 0; font-weight: 800; }
-  .seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
-  .seg button { padding: 6px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .seg button.on { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  /* ---------- الأعضاء وحالتهم ---------- */
+  .mark { position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 34%; display: grid; place-items: center; background: var(--c); color: #1d1206; }
+  .mark.on { box-shadow: 0 0 0 2px var(--under, var(--band)), 0 0 0 4px var(--live); }
+  .crew { display: flex; gap: 8px; margin: 8px -16px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+  .crew::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+  .mate { flex: 1 0 106px; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 16px; text-align: start; color: var(--on-band); }
+  .mate > span:last-child { flex: 1; min-width: 0; }
+  .mate b, .mate small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mate b { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .mate small { font-size: 12px; color: var(--on-band-2); line-height: 1.4; }
+  .mate.on small { color: var(--live); }
+  .mate.me { background: var(--band-2); }
 
-  .projects { display: flex; gap: 8px; overflow-x: auto; margin: 14px -18px 0; padding: 2px 18px 4px; scrollbar-width: none; }
-  .projects::-webkit-scrollbar { display: none; }
-  .pchip { flex: none; display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; font-size: 14px;
-           font-weight: 650; background: var(--surface); border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
-  .pchip i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  .pchip span { color: var(--faint); font-weight: 600; font-size: 12.5px; }
-  .pchip.on { background: var(--pc, var(--accent)); border-color: transparent; color: #0d0e13; }
-  .pchip.on i { background: #0d0e13 !important; opacity: .5; }
-  .pchip.on span { color: rgba(13, 14, 19, .6); }
-  .pchip.add { color: var(--muted); border-style: dashed; background: transparent; }
+  /* ---------- أزرار الاختيار ---------- */
+  .seg { display: flex; border-radius: 14px; padding: 3px; background: var(--surface-2); }
+  .seg button { flex: 1; min-height: 36px; padding: 4px 14px; border-radius: 11px; font-size: 14px; font-weight: 550; color: var(--muted); white-space: nowrap; }
+  .seg button.on { background: var(--surface); color: var(--text); font-weight: 650; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+  .seg button span { font-variant-numeric: tabular-nums; opacity: .75; margin-inline-start: 4px; }
+  .band .seg { background: color-mix(in srgb, #000 24%, var(--band)); margin-top: 8px; }
+  .band .seg button { color: var(--on-band-2); min-height: 40px; }
+  .band .seg button.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+  .chips { flex: none; display: flex; gap: 7px; padding: 11px max(16px, calc(50% - 324px)) 9px; overflow-x: auto; scrollbar-width: none; }
+  .under { flex: none; border-bottom: 1px solid var(--line); }
+  .pchip { flex: none; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 13px; border-radius: 99px; font-size: 14px; font-weight: 550; background: var(--surface); color: var(--text); white-space: nowrap; }
+  .pchip > i { width: 9px; height: 9px; border-radius: 34%; flex: none; }
+  .pchip > b { font-weight: inherit; }
+  .pchip span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pchip.on { background: var(--pc, var(--accent)); color: var(--on-accent); font-weight: 650; }
+  .pchip.on > i { background: currentColor !important; opacity: .55; }
+  .pchip.on span { color: inherit; opacity: .75; }
+  .pchip.add { color: var(--muted); background: none; box-shadow: inset 0 0 0 1px var(--line); }
   .ptag { display: inline-flex; align-items: center; gap: 5px; }
-  .ptag i { width: 7px; height: 7px; border-radius: 50%; }
-  .swatches { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .progress { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 12px 2px 0; }
-  .progress i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .4s ease; }
-  .progress-label { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .ptag i { width: 8px; height: 8px; border-radius: 34%; }
+  .swatches, .colors { display: flex; gap: 11px; flex-wrap: wrap; }
+  .swatches { margin-top: 14px; }
 
-  .group { display: flex; align-items: center; gap: 8px; margin: 22px 4px 2px; font-size: 13px; font-weight: 700; }
-  .group span { color: var(--faint); font-weight: 600; }
-  .group button { margin-inline-start: auto; color: var(--muted); font-size: 12px; font-weight: 600; padding: 4px 10px;
-                  border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+  /* ---------- القوائم ---------- */
+  .next { display: flex; align-items: center; gap: 11px; padding: 12px 14px; margin-bottom: 12px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
+  .next svg { color: var(--ink); }
+  .next b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .next em { font-style: normal; font-size: 13.5px; color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .prog { display: flex; align-items: center; gap: 10px; margin: 6px 4px 10px; font-size: 13px; color: var(--muted); }
+  .prog > div { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .prog i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .35s cubic-bezier(.2, .8, .3, 1); }
+  #view { margin-bottom: 12px; }
 
-  .item { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line);
-          border-radius: 18px; padding: 13px 14px; margin-top: 8px; }
-  .tick { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid var(--faint);
-          display: grid; place-items: center; color: var(--on-accent); transition: all .2s; }
-  .tick.on { background: var(--green); border-color: var(--green); color: #fff; }
+  .group { display: flex; align-items: center; gap: 7px; min-height: 32px; margin: 20px 6px 5px; font-size: 14.5px; }
+  .group b { font-weight: 650; overflow-wrap: anywhere; }
+  .group span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .group button { margin-inline-start: auto; display: grid; place-items: center; min-width: 40px; min-height: 32px; color: var(--muted); font-size: 13px; font-weight: 550; padding: 0 10px; border-radius: 10px; }
+  .rows { border-radius: 20px; background: var(--surface); overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .tick { position: relative; width: 27px; height: 27px; flex: none; border-radius: 34%; border: 2px solid var(--faint); display: grid; place-items: center; }
+  .tick::after { content: ""; position: absolute; inset: -11px; }
+  .tick.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .tick.urgent { border-color: var(--orange); }
   .body { flex: 1; min-width: 0; }
-  .title { font-weight: 650; font-size: 15.5px; overflow-wrap: anywhere; line-height: 1.4; }
-  .title.done { color: var(--faint); text-decoration: line-through; }
-  .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-  .tools { display: flex; align-items: center; gap: 2px; }
-  .tools button { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--faint); }
-  .tools button:active { background: var(--surface-2); }
+  .title { font-weight: 550; overflow-wrap: anywhere; line-height: 1.45; }
+  .title svg { display: inline; vertical-align: -2px; margin-inline-end: 4px; color: var(--orange); }
+  .title.done { color: var(--muted); font-weight: 450; text-decoration: line-through; text-decoration-color: var(--faint); }
+  .meta { font-size: 13px; color: var(--muted); }
+  .tools { display: flex; align-items: center; margin-inline-end: -8px; }
+  .tools button { min-width: 36px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--faint); }
   .tools .flag.on { color: var(--orange); }
+  .tools .go { height: 34px; padding: 0 13px; margin: 0 2px; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--surface-2); }
+  .tools .talk { display: flex; align-items: center; gap: 4px; padding: 0 7px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
-  .empty { text-align: center; color: var(--muted); padding: 46px 20px; line-height: 1.9; font-size: 15px; }
-  .empty div { font-size: 34px; }
+  .empty { display: grid; justify-items: center; gap: 14px; text-align: center; text-wrap: balance; color: var(--muted); padding: 52px 24px; line-height: 1.75; }
+  .empty i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 34%; background: color-mix(in srgb, var(--accent) 17%, var(--surface)); color: var(--ink); }
+  .empty span { max-width: 34ch; }
 
-  .banner { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 14px 16px; border-radius: 20px;
-            background: var(--surface); border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
-  .banner b { display: block; font-size: 14.5px; }
-  .banner p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-  .btn { background: var(--accent); color: var(--on-accent); font-weight: 750; padding: 11px 20px; border-radius: 14px;
-         font-size: 15px; white-space: nowrap; }
-  .btn:active { transform: scale(.98); }
-  .btn.soft { background: var(--surface-2); color: var(--text); font-weight: 600; }
-  .btn.danger { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
-  .btn.wide { width: 100%; padding: 14px; }
+  .banner { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 13px 15px; border-radius: 18px; background: var(--surface); }
+  .banner b { display: block; font-weight: 650; }
+  .banner p { font-size: 13.5px; color: var(--muted); }
+  .btn { background: var(--accent); color: var(--on-accent); font-weight: 650; min-height: 46px; padding: 10px 20px; border-radius: 15px; font-size: 15px; }
+  .btn.soft { background: var(--surface-2); color: var(--text); font-weight: 550; }
+  .btn.danger { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
+  .btn.live { background: var(--live); color: #16240a; }
+  .btn.wide { width: 100%; }
+  .fab { position: absolute; z-index: 5; left: max(16px, calc(50% - 324px)); bottom: 16px; width: 58px; height: 58px; border-radius: 34%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .28); }
 
-  /* ---------- الشريط السفلي ---------- */
-  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-            padding: 6px 12px calc(env(safe-area-inset-bottom) + 4px);
-            background: var(--bar); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
-            border-top: 1px solid var(--line); }
-  .tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; }
-  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 52px;
-         font-size: 11px; font-weight: 600; color: var(--faint); border-radius: 14px; }
-  .tab svg { width: 24px; height: 24px; }
-  .tab.on { color: var(--accent); }
-  .tab:active { transform: none; background: var(--surface-2); }
-  .fab { position: fixed; z-index: 21; left: max(18px, calc(50% - 262px)); bottom: calc(env(safe-area-inset-bottom) + 78px);
-         width: 58px; height: 58px; border-radius: 20px; background: var(--accent); color: var(--on-accent);
-         display: grid; place-items: center; box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+  /* ---------- الشات ---------- */
+  .chat-log { display: flex; flex-direction: column; }
+  .day { align-self: center; margin: 16px 0 6px; font-size: 13px; font-weight: 550; color: var(--muted); }
+  .day.new { align-self: stretch; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .day.new::before, .day.new::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .msg-row { position: relative; display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; transition: transform .2s cubic-bezier(.2, .8, .3, 1); touch-action: pan-y; }
+  .msg-row.same { margin-top: 3px; }
+  .msg-row.drag { transition: none; }
+  .msg-row > .mark { --under: var(--bg); margin-bottom: 2px; }
+  .msg-row > .mark.gap { visibility: hidden; }
+  .msg-row.mine { flex-direction: row-reverse; }
+  .bubble { position: relative; max-width: min(80%, 480px); min-width: 74px; padding: 8px 12px 6px; border-radius: 18px; border-end-start-radius: 7px; background: var(--surface); }
+  .mine .bubble { background: color-mix(in srgb, var(--accent) 27%, var(--surface)); border-end-start-radius: 18px; border-end-end-radius: 7px; }
+  .bubble.alert { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--orange) 75%, transparent); }
+  .bubble-alert { display: flex; align-items: center; gap: 5px; color: var(--orange); font-size: 13px; font-weight: 650; margin-bottom: 3px; }
+  .bubble-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; margin-bottom: 2px; }
+  .bubble-top b { font-weight: 650; }
+  .about { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 26px; padding: 2px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 550; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .about span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+  .bubble a { color: var(--ink); text-underline-offset: 3px; }
+  .bubble-foot { font-size: 12px; color: color-mix(in srgb, var(--text) 68%, var(--surface)); line-height: 1.4; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .quote { display: block; width: 100%; padding: 6px 10px; margin: 2px 0 6px; border-radius: 11px; text-align: start; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 13.5px; }
+  .quote b { display: block; font-size: 13px; font-weight: 650; }
+  .quote span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; color: color-mix(in srgb, var(--text) 78%, var(--surface)); }
+  .photos { display: grid; gap: 4px; margin: 3px -6px 5px; }
+  .photos.many { grid-template-columns: 1fr 1fr; }
+  .photo { position: relative; overflow: hidden; border-radius: 13px; width: 100%; max-height: 340px; background: color-mix(in srgb, var(--text) 10%, transparent); display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+  .photos:not(.many) .photo { width: min(270px, 62vw); }
+  .many .photo { aspect-ratio: 1 !important; width: min(140px, 32vw); }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo-gone { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 3px 0; }
+  .msg-acts { align-self: center; display: flex; opacity: 0; transition: opacity .12s; }
+  .msg-acts button { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--muted); }
+  .msg-acts:focus-within { opacity: 1; }
+  .msg-hint { position: absolute; top: calc(50% - 17px); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); opacity: 0; }
+  .msg-row.drag .msg-hint { opacity: 1; }
+  .msg-row.ready .msg-hint { background: var(--accent); color: var(--on-accent); }
+  .msg-row.lit .bubble { animation: flash 1.5s ease-out; }
+  @keyframes flash { 0%, 45% { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); } }
+  .seen { align-self: flex-end; font-size: 12.5px; color: var(--muted); margin: 5px 6px 0; }
+  @media (pointer: coarse) {
+    .bubble { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .msg-acts { position: absolute; pointer-events: none; }
+  }
 
-  /* ---------- ورقة الإضافة ---------- */
-  .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .25s; }
-  .backdrop.open { opacity: 1; pointer-events: auto; }
-  .sheet { position: fixed; inset: auto 0 0 0; z-index: 31; margin: 0 auto; max-width: 560px;
-           background: var(--surface); border-radius: 26px 26px 0 0; border: 1px solid var(--line); border-bottom: 0;
-           padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); transform: translateY(110%); visibility: hidden;
-           transition: transform .3s cubic-bezier(.2, .9, .3, 1), visibility 0s .3s; box-shadow: var(--shadow); }
-  .sheet.open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .9, .3, 1); }
-  .grab { width: 38px; height: 5px; border-radius: 99px; background: var(--surface-2); margin: 0 auto 14px; }
-  .sheet h3 { margin: 0 0 12px; font-size: 19px; }
-  .field { width: 100%; background: var(--surface-2); border: 1px solid transparent; border-radius: 14px; padding: 14px; outline: none; }
-  .field:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
-  .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .row > .lbl { color: var(--muted); font-size: 14px; min-width: 42px; }
-  .chip { padding: 9px 15px; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 600;
-          border: 1px solid transparent; }
-  .chip.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
-             border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
-  .chip.hot.on { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange);
-                 border-color: color-mix(in srgb, var(--orange) 35%, transparent); }
-  .pick { background: var(--surface-2); border: 0; border-radius: 12px; padding: 9px 12px; outline: none; color: var(--text); min-height: 40px; }
-  .pick:disabled { opacity: .35; }
+  .composer { flex: none; padding: 4px 12px 12px; }
+  .typing .composer { padding-bottom: 8px; }
+  .c-inner { max-width: 680px; margin: 0 auto; background: var(--surface); border-radius: 22px; padding: 4px 6px 6px; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .16s; }
+  .c-inner:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 65%, transparent); }
+  .c-inner textarea { display: block; width: 100%; resize: none; border: 0; outline: 0; background: none; overflow-y: hidden; max-height: 140px; padding: 9px 11px 5px; line-height: 1.5; }
+  .c-inner textarea::placeholder, .field::placeholder { color: var(--muted); opacity: 1; }
+  .c-bar { display: flex; align-items: center; gap: 4px; }
+  #c-alert { margin-inline-end: auto; }
+  .c-chip { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 4px 11px; border-radius: 13px; font-size: 14px; font-weight: 550; color: var(--muted); }
+  .c-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #c-photo, #c-alert { flex: none; }
+  #c-about.on { color: var(--ink); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+  #c-alert.on { color: var(--orange); background: color-mix(in srgb, var(--orange) 15%, transparent); }
+  .c-send { width: 44px; height: 44px; flex: none; border-radius: 34%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .c-reply { display: flex; align-items: center; gap: 8px; padding: 5px 11px; margin: 3px 2px 0; border-radius: 15px; background: var(--surface-2); }
+  .c-reply > svg { color: var(--ink); }
+  .c-reply .quote { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; }
+  .c-reply .quote span { -webkit-line-clamp: 1; }
+  .c-reply > button:not(.quote), .c-pics button { display: grid; place-items: center; width: 36px; height: 36px; color: var(--muted); margin-inline-end: -8px; }
+  .c-pics { display: flex; align-items: center; gap: 9px; padding: 8px 8px 2px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .c-pics div { position: relative; }
+  .c-pics img { display: block; width: 62px; height: 62px; object-fit: cover; border-radius: 13px; }
+  .c-pics button { position: absolute; top: -7px; left: -7px; margin: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); }
+  .busy { pointer-events: none; opacity: .6; }
+  .dropping .panel::after { content: "أفلت الصورة هنا"; position: absolute; inset: 10px; z-index: 9; display: grid; place-items: center; border-radius: 18px; border: 2px dashed var(--ink); background: color-mix(in srgb, var(--bg) 88%, transparent); font-size: 18px; font-weight: 650; }
+
+  /* ---------- النوافذ: تطلع من تحت في الجوال، وفي النص على الشاشة العريضة ---------- */
+  .dialog { position: fixed; top: var(--vt, 0px); bottom: var(--kb, 0px); left: 0; right: 0; z-index: 40; display: grid; place-items: end center; background: rgba(2, 10, 10, .55); animation: fade .16s ease-out; }
+  .dialog-box { width: 100%; max-width: 560px; max-height: min(86%, 760px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 26px 26px 0 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); box-shadow: var(--shadow); animation: rise .24s cubic-bezier(.2, .85, .25, 1); }
+  .typing .dialog-box, .typing .sheet { padding-bottom: 16px; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(28px); opacity: .3; } }
+  .dialog-box h4 { font-size: 19px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .dialog-box h4 + p { margin-top: 3px; }
+  .dialog-box p { color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+  .dialog-box .field { margin-top: 14px; }
+  .dialog-box .chips { padding: 12px 0 0; flex-wrap: wrap; }
+  .dialog-box .pchip { background: var(--surface-2); max-width: 100%; }
+  .dialog-box .pchip.on { background: var(--pc, var(--accent)); }
+  .dialog-box .pchip { overflow: hidden; text-overflow: ellipsis; }
   .sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
-  .sheet-actions .btn { flex: 1; padding: 14px; }
-  .flash { font-size: 13px; font-weight: 700; margin-top: 10px; min-height: 1.2em; }
+  .sheet-actions .btn { flex: 1; }
+  .menu { margin: 12px -6px 0; }
+  .menu button, .pick-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 10px; border-radius: 14px; text-align: start; font-size: 15.5px; font-weight: 500; overflow-wrap: anywhere; }
+  .menu button svg, .pick-row svg { color: var(--muted); }
+  .menu .danger, .menu .danger svg { color: var(--red); }
+  .menu .still { opacity: 1; color: var(--muted); }
+  .pick-title { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 16px 4px 2px; }
+  .pick-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .pick-row.on, .pick-row.on svg, .pick-row.add, .pick-row.add svg { color: var(--ink); }
+  .pick-row.on { background: color-mix(in srgb, var(--accent) 15%, transparent); font-weight: 600; }
+  @media (min-width: 620px) {
+    .dialog { place-items: center; padding: 24px; }
+    .dialog-box { max-width: 420px; border-radius: 26px; padding: 22px; }
+  }
+  .viewer { background: rgba(2, 8, 8, .975); display: flex; flex-direction: column; color: #eef4f3; }
+  .viewer header { width: 100%; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; font-size: 14px; }
+  .viewer header span { flex: 1; }
+  .viewer header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .12); }
+  .viewer img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; padding-bottom: env(safe-area-inset-bottom); }
 
-  /* مفتاح تشغيل */
+  .backdrop { position: fixed; inset: 0; background: rgba(2, 10, 10, .55); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; inset: auto 0 var(--kb, 0px) 0; z-index: 31; margin: 0 auto; max-width: 560px; background: var(--surface); border-radius: 26px 26px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px);
+           transform: translateY(110%); visibility: hidden; transition: transform .26s cubic-bezier(.2, .85, .25, 1), visibility 0s .26s; box-shadow: var(--shadow); }
+  .sheet.open { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .85, .25, 1); }
+  .field { width: 100%; background: var(--surface-2); border: 2px solid transparent; border-radius: 15px; padding: 12px 14px; outline: none; }
+  textarea.field { resize: vertical; line-height: 1.6; }
+  .field:focus { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .row > .lbl { color: var(--muted); font-size: 14px; min-width: 40px; }
+  .chip { min-height: 40px; padding: 6px 14px; border-radius: 13px; background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 550; display: inline-flex; align-items: center; gap: 6px; }
+  .chip.on { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); color: var(--ink); }
+  .chip.hot.on { background: color-mix(in srgb, var(--orange) 22%, var(--surface)); color: var(--orange); }
+  .pick { background: var(--surface-2); border: 0; border-radius: 13px; padding: 8px 12px; outline: none; color: var(--text); min-height: 40px; }
+  .flash { font-size: 14px; font-weight: 550; margin-top: 10px; min-height: 1.3em; }
+  div.flash:empty { min-height: 0; margin: 0; }
+
   .switch { position: relative; width: 50px; height: 30px; flex: none; }
-  .switch input { opacity: 0; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
-  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--surface-2); transition: background .2s;
-              border: 1px solid var(--line); }
-  .switch i::after { content: ""; position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%;
-                     background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
-  .switch input:checked + i { background: var(--green); }
+  .switch input { opacity: 0; position: absolute; inset: -7px 0; width: 100%; height: 44px; margin: 0; cursor: pointer; z-index: 1; }
+  .switch i { position: absolute; inset: 0; border-radius: 99px; background: color-mix(in srgb, var(--text) 24%, var(--surface)); transition: background-color .18s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
+  .switch input:checked + i { background: var(--accent); }
   .switch input:checked + i::after { transform: translateX(-20px); }
+  .switch input:focus-visible + i { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* ---------- الإعدادات ---------- */
-  .set-title { font-size: 13px; color: var(--muted); font-weight: 700; margin: 24px 6px 8px; }
-  .list { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
-  .li { display: flex; align-items: center; gap: 12px; padding: 13px 16px; min-height: 56px; width: 100%; text-align: right; }
+  .set-title { font-size: 14.5px; font-weight: 650; margin: 22px 6px 7px; }
+  section:first-child > .set-title { margin-top: 4px; }
+  .list { background: var(--surface); border-radius: 20px; overflow: hidden; }
+  .li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 58px; width: 100%; text-align: start; }
   .li + .li { border-top: 1px solid var(--line); }
-  .li .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; }
+  .li > svg { color: var(--ink); }
+  .li.top { align-items: flex-start; }
+  .li.top > svg { margin-top: 2px; }
   .li .tx { flex: 1; min-width: 0; }
-  .li .tx b { display: block; font-size: 15px; font-weight: 600; }
-  .li .tx small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
-  .li .end { color: var(--muted); font-size: 14px; }
-  .li.red b { color: var(--red); }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .colors { display: flex; gap: 10px; }
-  .color { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; outline: 2px solid transparent; }
-  .color.on { border-color: var(--surface); outline-color: var(--text); }
-  .note { font-size: 12px; color: var(--faint); margin: 8px 8px 0; line-height: 1.6; }
+  .li .tx b { display: block; font-weight: 550; overflow-wrap: anywhere; }
+  .li .tx small { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .li.red, .li.red > svg { color: var(--red); }
+  .li .seg { flex: none; }
+  .li .seg button { padding: 4px 11px; }
+  .set-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+  .color { width: 32px; height: 32px; border-radius: 34%; border: 3px solid transparent; background-clip: padding-box; outline: 2px solid transparent; }
+  .color.on { outline-color: var(--text); }
+  .note { font-size: 13px; color: var(--muted); margin: 8px 8px 0; line-height: 1.6; }
 
-  /* ---------- الفريق ---------- */
-  .team-name { font-size: 21px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
-  .item.doing { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .tools .go { width: auto; padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--surface-2); }
-  .note-card { display: block; }
-  .note-top { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 12px; color: var(--muted); }
-  .note-top b { color: var(--accent); font-size: 14px; }
-  .note-top button { margin-inline-start: auto; width: 32px; height: 28px; }
-  .note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: 15px; margin-top: 4px; }
-  .dialog-box { max-height: 88vh; overflow-y: auto; }
-  .dialog-box h4 { overflow-wrap: anywhere; }
-  .dialog-box .btn { white-space: normal; }
-  .dialog-box .btn:disabled { opacity: .6; cursor: default; }
-  textarea.field, select.field { font: inherit; font-size: 16px; color: inherit; resize: vertical; }
-
-  .team-head { position: sticky; top: 0; z-index: 15; background: var(--bg); margin: 0 -18px; padding: calc(env(safe-area-inset-top) + 8px) 18px 6px; }
-  .team-head .section-head { margin-top: 0; gap: 10px; }
-  .team-head .team-name { font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .team-head .seg { flex: none; }
-  .team-head .seg button { position: relative; padding: 7px 13px; }
-  .team-head .projects { margin-top: 10px; }
-  .page.in-team { padding-top: 0; }
-  .page.chatting { padding-bottom: calc(env(safe-area-inset-bottom) + 196px); }
-  .badge { position: absolute; top: 2px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
-           background: var(--red); color: #1a0508; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
-  .tab { position: relative; }
-
-  .chat-log { display: flex; flex-direction: column; padding-top: 6px; }
-  .day { align-self: center; margin: 16px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
-  .day.new { color: var(--accent); }
-  .msg-row { display: flex; margin-top: 12px; }
-  .msg-row.same { margin-top: 3px; }
-  .msg-row.mine { justify-content: flex-end; }
-  .bubble { max-width: min(84%, 440px); min-width: 96px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 9px 13px 5px; }
-  .mine .bubble { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
-  .bubble.alert { border-color: color-mix(in srgb, var(--orange) 70%, transparent); }
-  .bubble-alert { display: flex; align-items: center; gap: 6px; color: var(--orange); font-size: 13px; font-weight: 750; margin-bottom: 4px; }
-  .bubble-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
-  .about { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 26px; padding: 2px 10px; border-radius: 99px; font-size: 12.5px;
-           font-weight: 650; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
-  .about span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .about svg, .pchip svg, .c-chip svg, .pick-row svg { flex: none; }
-  .bubble .note-text { line-height: 1.6; margin-top: 2px; }
-  .bubble a { color: var(--accent); text-underline-offset: 3px; }
-  .bubble-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
-  .bubble-foot button { min-width: 36px; height: 28px; margin-inline-end: -8px; border-radius: 10px; font-size: 16px; }
-  .seen { align-self: flex-end; font-size: 12px; color: var(--muted); margin: 5px 6px 0; }
-
-  .composer { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 62px); background: var(--bg); border-top: 1px solid var(--line); }
-  .typing .composer { bottom: var(--kb, 0px); z-index: 22; }
-  .c-inner { max-width: 560px; margin: 0 auto; padding: 8px 14px 10px; }
-  .c-bar { display: flex; gap: 8px; margin-bottom: 8px; }
-  .c-chip { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding: 4px 13px; border-radius: 99px; font-size: 13.5px; font-weight: 650;
-            color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
-  .c-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #c-alert { flex: none; }
-  #c-about.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-  #c-alert.on { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
-  .c-row { display: flex; align-items: flex-end; gap: 8px; }
-  .c-row textarea { flex: 1; min-width: 0; resize: none; overflow-y: hidden; max-height: 132px; padding: 11px 15px; border-radius: 20px; line-height: 1.45; font: inherit; font-size: 16px; color: inherit; background: var(--surface); }
-  .c-row textarea::placeholder { color: var(--muted); }
-  .c-send { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
-
-  .dialog-box h4 + .pick-row { margin-top: 10px; }
-  .pick-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 16px 2px 4px; }
-  .pick-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 46px; padding: 8px 10px; border-radius: 13px; text-align: right; font-size: 15px; font-weight: 600; }
-  .pick-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .pick-row svg { color: var(--muted); }
-  .pick-row.on, .pick-row.on svg, .pick-row.add, .pick-row.add svg { color: var(--accent); }
-  .pick-row.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-
-  .tools .talk { display: flex; align-items: center; gap: 4px; width: auto; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--accent); }
-
-  .boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-  .board-card { text-align: right; min-width: 0; }
-  .board-card .thumb { display: block; width: 100%; aspect-ratio: 12 / 7; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-  .board-card b { display: block; margin: 8px 4px 0; font-size: 15px; overflow-wrap: anywhere; }
-  .board-card small { display: block; margin: 1px 4px 0; font-size: 12.5px; color: var(--muted); }
-  .locked, .locked body { overflow: hidden; }
-  .board { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: var(--bg); }
-  .board-head { display: flex; align-items: center; gap: 4px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px; border-bottom: 1px solid var(--line); }
-  .board-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 17px; font-weight: 800; min-height: 44px; }
-  .board-area { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  /* ---------- الرسم ---------- */
+  .boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .board-card { text-align: start; min-width: 0; }
+  .board-card .thumb { display: block; width: 100%; aspect-ratio: 12 / 7; background: var(--surface); border-radius: 18px; }
+  .board-card b { display: block; margin: 7px 6px 0; font-weight: 600; overflow-wrap: anywhere; line-height: 1.4; }
+  .board-card small { display: block; margin: 0 6px; font-size: 13px; color: var(--muted); }
+  .board { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: var(--band); color: var(--on-band); }
+  .board-head { display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; }
+  .board-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 650; min-height: 44px; }
+  .board-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board-area { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 24px; background: var(--bg); }
   .board-area canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  .board-hint { position: absolute; top: 10px; left: 16px; right: 16px; text-align: center; font-size: 13px; color: var(--muted); pointer-events: none; }
-  .board-bar { border-top: 1px solid var(--line); padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); background: var(--surface); }
-  .board-row { display: flex; justify-content: center; gap: 4px; }
-  .board-row + .board-row { margin-top: 6px; }
-  .board-row .color { width: 34px; height: 34px; margin: 0 5px; }
-  .tool { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; color: var(--muted); }
-  .board-head .tool { color: var(--text); }
+  .board-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 3px 12px; border-radius: 11px; background: color-mix(in srgb, var(--bg) 84%, transparent); text-align: center; text-wrap: balance; font-size: 13.5px; color: var(--muted); pointer-events: none; }
+  .board-bar { padding: 10px 8px calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 10px); }
+  .board-row { display: flex; justify-content: center; gap: 2px; }
+  .board-row + .board-row { margin-top: 8px; }
+  .board-row .color { margin: 0 6px; }
+  .board-row .color.on { outline-color: var(--on-band); }
+  .tool { width: 46px; height: 46px; flex: none; border-radius: 34%; display: grid; place-items: center; color: var(--on-band-2); }
   .tool.on { background: var(--accent); color: var(--on-accent); }
 
   html:not(.desk) .desk-only, .desk .phone-only { display: none; }
-  html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
-  ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); }
-  @media (hover: hover) {
-    .pchip:not(.on):hover, .c-chip:hover, .li:is(button):hover, .pick-row:hover, .tab:hover, .tools button:hover, .bubble-foot button:hover, .tool:not(.on):hover { background: var(--surface-2); }
-    .btn:hover, .fab:hover, .c-send:hover { filter: brightness(1.08); }
-    .tick:not(.on):hover { border-color: var(--green); }
-  }
-
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  textarea:focus-visible, .field:focus-visible { outline: none; }
 
   /* ---------- الدخول ---------- */
-  #login { max-width: 400px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14vh) 22px 40px; }
-  #login .logo { width: 72px; height: 72px; border-radius: 20px; box-shadow: var(--shadow); }
-  #login h1 { font-size: 30px; margin: 18px 0 0; }
-  #login p { color: var(--muted); font-size: 14.5px; margin: 6px 0 22px; line-height: 1.6; }
-  #login .field { margin-top: 10px; direction: ltr; text-align: right; }
+  #login { position: fixed; inset: 0; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 12px) 0 0; background: var(--band); color: var(--on-band); display: flex; flex-direction: column; }
+  #login .top { flex: 1; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; }
+  #login .logo { width: 76px; height: 76px; border-radius: 24%; }
+  #login h1 { font-size: 27px; font-weight: 700; }
+  #login .form { background: var(--bg); color: var(--text); border-radius: 26px 26px 0 0; padding: 24px 20px calc(env(safe-area-inset-bottom) + 28px); }
+  #login .form > * { max-width: 400px; margin-inline: auto; }
+  #login p { color: var(--muted); margin-bottom: 14px; }
+  #login .field { display: block; background: var(--surface); margin-top: 10px; direction: ltr; text-align: right; }
   .pw-wrap { position: relative; }
-  .pw-wrap .field { padding-left: 50px; }
-  #pw-eye { position: absolute; left: 6px; bottom: 7px; width: 40px; height: 36px; border-radius: 10px; color: var(--muted);
-            display: grid; place-items: center; }
-  #login .btn { margin-top: 16px; }
-  .msg { font-size: 13px; font-weight: 700; margin-top: 12px; min-height: 1.2em; }
-  .link { color: var(--muted); font-size: 13.5px; display: block; margin: 18px auto 0; }
+  .pw-wrap .field { padding-left: 54px; }
+  #pw-eye { position: absolute; left: 4px; bottom: 4px; width: 44px; height: 44px; color: var(--muted); display: grid; place-items: center; }
+  #login .btn { display: block; margin-top: 16px; }
+  .msg { font-size: 14px; font-weight: 550; margin-top: 12px; min-height: 1.4em; }
+  .link { color: var(--muted); font-size: 14px; display: block; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--faint); }
 
-  /* نافذة تأكيد */
-  .dialog { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.45); }
-  .dialog-box { width: 100%; max-width: 340px; background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow);
-                border: 1px solid var(--line); animation: pop .18s ease; }
-  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
-  .dialog-box h4 { margin: 0; font-size: 18px; }
-  .dialog-box p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-  .dialog-box .field { margin-top: 14px; }
-  .dialog-box .sheet-actions { margin-top: 18px; }
+  .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translate(-50%, -16px); z-index: 50; max-width: calc(100vw - 32px); background: #f3f8f7; color: #10201e; padding: 10px 18px; border-radius: 15px;
+           font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; pointer-events: none;
+           transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s, visibility 0s .24s; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s; }
 
-  .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translate(-50%, -20px); z-index: 50;
-           background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 700;
-           opacity: 0; visibility: hidden; pointer-events: none; white-space: nowrap;
-           transition: transform .3s cubic-bezier(.2, .9, .3, 1), opacity .25s, visibility 0s .3s; }
-  .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s cubic-bezier(.2, .9, .3, 1), opacity .25s; }
+  @media (hover: hover) {
+    .pchip:not(.on):hover, .li:is(button):hover, .c-chip:not(.on):hover, .menu button:not(:disabled):hover, .pick-row:not(.on):hover, .tools button:hover, .group button:hover, .msg-acts button:hover { background: var(--surface-2); }
+    .btn:hover, .fab:hover, .c-send:hover { filter: brightness(1.07); }
+    .tick:not(.on):hover { border-color: var(--ink); }
+    .band-btn:hover, .mate:hover, .tool:not(.on):hover { background: var(--band-2); }
+    .tab:not(.on):hover i { background: var(--band-2); }
+    .msg-row:hover .msg-acts { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+  /* شريط المواضيع بالماوس: أسهم على الطرفين لو فيه باقي */
+  .under { position: relative; }
+  .rail { position: absolute; top: 0; bottom: 1px; width: 54px; display: none; align-items: center; color: var(--text); }
+  .rail.start { right: 0; justify-content: flex-start; padding-right: 8px; background: linear-gradient(to left, var(--bg) 60%, transparent); }
+  .rail.end { left: 0; justify-content: flex-end; padding-left: 8px; background: linear-gradient(to right, var(--bg) 60%, transparent); }
+  .rail svg { width: 32px; height: 32px; padding: 7px; border-radius: 11px; background: var(--surface-2); }
+  .rail.end svg { transform: scaleX(-1); }
+  @media (pointer: fine) { .rail.show { display: flex; } }
+
+  .wide-only { display: none; }
+  .col + .col { display: none; }
+  .home-rem .col { display: none; }
+  .home-rem .col + .col { display: block; }
+
+  /* ---------- الشاشة العريضة ----------
+     التنقل عمود على الجنب، والعنوان والأعضاء في سطر واحد، والمحتوى ياخذ العرض كامل */
+  @media (min-width: 900px) {
+    .wide-only { display: revert; }
+    #app { grid-template: "nav band" auto "nav panel" minmax(0, 1fr) / 100px minmax(0, 1fr); padding: 0 0 12px 12px; }
+    .band { padding: 10px 0; }
+    .band-in { max-width: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 10px 0 6px; }
+    .band-row { display: contents; }
+    .band-title { flex: 0 1 auto; order: 1; }
+    #band-extra { order: 2; flex: 1; min-width: 0; }
+    .sync { order: 3; }
+    .band-btn { order: 4; }
+    .band-title h1 { font-size: 23px; }
+    .band-title small { font-size: 14px; }
+    .crew { margin: 0; padding: 4px 18px; }
+    .mate { flex: 0 1 212px; }
+    .tabbar { padding: 76px 6px 12px; }
+    .tabbar-inner { grid-template-columns: 1fr; gap: 8px; }
+    .tab { height: 62px; font-size: 13px; }
+    .tab i { width: 60px; height: 34px; }
+
+    .page > div { max-width: none; margin: 0; padding: 20px 24px 96px; }
+    .chips { padding-inline: 24px; }
+    .fab { left: 24px; bottom: 24px; }
+    .boards { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+
+    /* الشات: المواضيع قائمة ثابتة، والكلام جنبها */
+    .chatting .panel { display: grid; grid-template: minmax(0, 1fr) auto / 268px minmax(0, 1fr); }
+    .chatting .under { grid-row: 1 / 3; min-height: 0; border: 0; border-inline-end: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 45%, var(--bg)); }
+    .chatting .chips { flex-direction: column; gap: 3px; height: 100%; padding: 14px 12px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
+    .chatting .rail { display: none; }
+    .chatting .pchip { width: 100%; min-height: 44px; padding: 7px 12px; gap: 10px; border-radius: 13px; background: none; font-size: 15px; }
+    .chatting .pchip > b { flex: 1; min-width: 0; text-align: start; font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
+    .chatting .pchip > svg { width: 17px; height: 17px; color: var(--muted); }
+    .chatting .pchip.on { background: var(--accent); }
+    .chatting .pchip.on > svg { color: inherit; }
+    .chatting .pchip:not(.on) > span { min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 650; text-align: center; }
+    .chatting .pchip.add { box-shadow: none; color: var(--ink); }
+    .chatting .page > div { max-width: 1280px; margin: 0 auto; padding: 16px 24px 12px; }
+    .composer { padding: 4px 24px 18px; }
+    .c-inner { max-width: 1232px; }
+    .bubble { max-width: min(72%, 620px); }
+
+    /* الخطة: كل مرحلة عمود. يومي: المهام جنب التذكيرات */
+    .phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 4px 24px; align-items: start; }
+    #team > .prog { max-width: 520px; }
+    #cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    #cols .col { display: block; min-width: 0; }
+    .col h2 { font-size: 18px; font-weight: 650; margin: 0 6px 12px; }
+
+    #settings { columns: 2; column-gap: 32px; max-width: 1240px !important; }
+    #settings > section { break-inside: avoid; padding-bottom: 20px; }
+    #settings .set-title { margin-top: 0; }
+
+    .board-bar { display: flex; justify-content: center; align-items: center; gap: 36px; padding: 10px; }
+    .board-row + .board-row { margin: 0; }
+  }
+  @media (min-width: 900px) and (hover: hover) { .chatting .pchip:not(.on):hover { background: var(--surface-2); } }
 </style>
 </head>
 <body>
@@ -383,191 +501,217 @@
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 010 11h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 7a2.500 2.500 0 012.500-2.500h11A2.500 2.500 0 0120 7v10a2.500 2.500 0 01-2.500 2.500h-11A2.500 2.500 0 014 17zM4.500 17l4.500-5 3.500 3.500 2.500-2.500 4.500 4.500M15.500 9h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M14 6l6 5.500-6 5.500v-3.500c-5 0-8 1.500-10 5 .5-5.500 3.500-9 10-9.500z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h9a1.500 1.500 0 011.500 1.500v8A1.500 1.500 0 0118 20H9a1.500 1.500 0 01-1.500-1.500v-8A1.500 1.500 0 019 9zM16 9V5.500A1.500 1.500 0 0014.500 4H6a1.500 1.500 0 00-1.500 1.500v9A1.500 1.500 0 006 16h1.500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-day" viewBox="0 0 24 24"><path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.500 20a7.500 7.500 0 0115 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M8 16a4 4 0 110-8 4 4 0 010 8zM12 12h9M18 12v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4 6 6.800 6 10a6 6 0 01-12 0c0-3.200 2.500-6 6-10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9.500a4 4 0 010 5M18 7a7.500 7.500 0 010 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-half" viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16zM12 4v16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-work" viewBox="0 0 24 24"><path d="M13 3.500L6 13h5l-1 7.500L17 11h-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-widget" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 10h8M8 14h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.800 4.800 0 0112 6.300a4.800 4.800 0 018.500 3c0 6-8.500 11.200-8.500 11.200z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2.500L5 13.500h5.500L9.500 21.500 19 10h-6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4.500 5.500L12 21 2.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
 
 <!-- ---------- الدخول ---------- -->
 <section id="login" class="hidden">
-  <img class="logo" src="icon-192.png" alt="">
-  <h1>تذكيراتي</h1>
-  <p>سجّل دخول بنفس الإيميل وكلمة المرور اللي في برنامج الكمبيوتر</p>
-  <input id="email" class="field" type="email" autocomplete="username" placeholder="الإيميل">
-  <div class="pw-wrap">
-    <input id="password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور"
-           autocapitalize="none" autocorrect="off" spellcheck="false">
-    <button type="button" id="pw-eye" aria-label="إظهار كلمة المرور"><svg width="20" height="20"><use href="#i-eye"/></svg></button>
+  <div class="top"><img class="logo" src="icon-192.png" alt=""><h1>تذكيراتي</h1></div>
+  <div class="form">
+    <p>سجّل دخول بنفس الإيميل وكلمة المرور اللي في برنامج الكمبيوتر</p>
+    <input id="email" class="field" type="email" autocomplete="username" placeholder="الإيميل" aria-label="الإيميل">
+    <div class="pw-wrap">
+      <input id="password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور"
+             autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button type="button" id="pw-eye" aria-label="إظهار كلمة المرور"><svg width="20" height="20"><use href="#i-eye"/></svg></button>
+    </div>
+    <button id="login-btn" class="btn wide">دخول</button>
+    <div id="login-msg" class="msg" role="status"></div>
+    <button id="forgot" class="link">نسيت كلمة المرور؟</button>
   </div>
-  <button id="login-btn" class="btn wide">دخول</button>
-  <div id="login-msg" class="msg"></div>
-  <button id="forgot" class="link">نسيت كلمة المرور؟</button>
 </section>
 
 <!-- ---------- التطبيق ---------- -->
 <div id="app" class="hidden">
-  <div class="page" id="page">
-    <header id="top">
-      <div>
-        <h1 class="hello" id="hello"></h1>
-        <div class="date" id="today"></div>
+  <header class="band">
+    <div class="band-in">
+      <div class="band-row">
+        <div class="band-title"><h1 id="title"></h1><small id="subtitle"></small></div>
+        <div class="sync" id="sync" role="status"><i></i><span>…</span></div>
+        <button class="band-btn" id="gear" aria-label="الإعدادات"><svg width="23" height="23"><use href="#i-gear"/></svg></button>
       </div>
-      <div class="sync" id="sync"><i></i><span>…</span></div>
-    </header>
-
-    <!-- الفريق -->
-    <div id="team" class="hidden"></div>
-
-    <!-- المهام والتذكيرات -->
-    <div id="home">
-      <div class="stats">
-        <div class="stat"><b id="st-urgent" style="color:var(--orange)">0</b><span>مستعجلة</span></div>
-        <div class="stat"><b id="st-tasks" style="color:var(--accent)">0</b><span>مهام باقية</span></div>
-        <div class="stat"><b id="st-today" style="color:var(--green)">0</b><span>تذكيرات اليوم</span></div>
-      </div>
-      <div class="next" id="next">
-        <div class="ic"><svg width="22" height="22"><use href="#i-clock"/></svg></div>
-        <div style="min-width:0"><small>التذكير الجاي</small><b id="next-title"></b></div>
-        <em id="next-when"></em>
-      </div>
-
-      <div class="banner hidden" id="notify">
-        <div style="flex:1"><b id="notify-title">🔔 فعّل التنبيهات</b><p id="notify-text">عشان توصلك التذكيرات حتى لو الكمبيوتر مطفي</p></div>
-        <button class="btn" id="notify-btn">فعّل</button>
-      </div>
-
-      <div class="section-head">
-        <h2 id="section-title"></h2>
-        <div class="seg hidden" id="view">
-          <button data-v="today" class="on">اليوم</button>
-          <button data-v="all">الكل</button>
-        </div>
-      </div>
-      <div class="projects hidden" id="projects"></div>
-      <div class="progress"><i id="prog-bar" style="width:0"></i></div>
-      <div class="progress-label" id="prog-label"></div>
-      <div id="list"></div>
+      <div id="band-extra"></div>
     </div>
+  </header>
 
-    <!-- الإعدادات -->
-    <div id="settings" class="hidden">
-      <div class="section-head"><h2>الإعدادات</h2></div>
+  <div class="panel">
+    <div class="under hidden" id="under">
+      <div class="chips" id="chips"></div>
+      <button class="rail start" aria-hidden="true" tabindex="-1"><svg><use href="#i-side"/></svg></button>
+      <button class="rail end" aria-hidden="true" tabindex="-1"><svg><use href="#i-side"/></svg></button>
+    </div>
+    <main class="page" id="page">
+      <!-- الفريق -->
+      <div id="team" class="hidden"></div>
 
-      <div class="set-title">التنبيهات</div>
-      <div class="list">
-        <div class="li phone-only">
-          <div class="ic" style="background:#ff6b81"><svg width="18" height="18"><use href="#i-bell"/></svg></div>
-          <div class="tx"><b>تنبيهات الجوال</b><small id="push-state">…</small></div>
-          <label class="switch"><input type="checkbox" id="set-push"><i></i></label>
+      <!-- المهام والتذكيرات -->
+      <div id="home">
+        <div class="banner hidden" id="notify">
+          <div style="flex:1"><b id="notify-title">فعّل التنبيهات</b><p id="notify-text">عشان توصلك التذكيرات حتى لو الكمبيوتر مطفي</p></div>
+          <button class="btn" id="notify-btn">فعّل</button>
         </div>
-        <div class="li">
-          <div class="ic" style="background:#ffa56b"><svg width="18" height="18"><use href="#i-clock"/></svg></div>
-          <div class="tx"><b>تنبيه «لم تنفذ بعد»</b><small>للتذكير اللي له وقت نهاية: قبل النهاية بكم دقيقة؟</small>
-            <div class="chips" id="set-warn" style="margin-top:10px">
-              <button class="chip" data-m="30">30 د</button>
-              <button class="chip" data-m="15">15 د</button>
-              <button class="chip" data-m="5">5 د</button>
+        <div id="cols">
+          <section class="col">
+            <h2 class="wide-only">المهام</h2>
+            <div class="prog" id="prog-t"><div><i></i></div><span></span></div>
+            <div id="list-t"></div>
+          </section>
+          <section class="col">
+            <h2 class="wide-only">التذكيرات</h2>
+            <div class="next" id="next"><svg width="20" height="20"><use href="#i-clock"/></svg><b id="next-title"></b><em id="next-when"></em></div>
+            <div class="seg" id="view">
+              <button data-v="today" class="on">اليوم</button>
+              <button data-v="all">كل الأيام</button>
             </div>
-          </div>
-        </div>
-        <div class="li">
-          <div class="ic" style="background:#e5485b">⛔</div>
-          <div class="tx"><b>تنبيه «انتهى الوقت»</b><small>لما يخلص وقت التذكير وما خلّصته</small></div>
-          <label class="switch"><input type="checkbox" id="set-end"><i></i></label>
-        </div>
-        <div class="li">
-          <div class="ic" style="background:#8b9dff"><svg width="18" height="18"><use href="#i-chat"/></svg></div>
-          <div class="tx"><b>إشعارات الفريق</b><small id="team-push-text"></small>
-            <div class="chips" id="set-team" style="margin-top:10px">
-              <button class="chip" data-v="all">الكل</button>
-              <button class="chip" data-v="important">المهم بس</button>
-              <button class="chip" data-v="off">بدون</button>
-            </div>
-          </div>
-        </div>
-        <button class="li phone-only" id="test-push">
-          <div class="ic" style="background:#5fd4a0">🧪</div>
-          <div class="tx"><b>تجربة تنبيه</b><small>يرسل لك تنبيه الحين عشان تتأكد إنها شغالة</small></div>
-          <span class="end">‹</span>
-        </button>
-        <div class="li phone-only">
-          <div class="ic" style="background:#8b9dff">🔊</div>
-          <div class="tx"><b>صوت التنبيه</b><small>Apple ما تسمح لتطبيقات الويب تختار صوت، فيستخدم صوت الجوال الأساسي. تغيّره من إعدادات الآيفون ← الأصوات والحس اللمسي</small></div>
+            <div class="prog" id="prog-r"><div><i></i></div><span></span></div>
+            <div id="list-r"></div>
+          </section>
         </div>
       </div>
-      <div class="note phone-only">إعدادات التنبيهات تتزامن مع برنامج الكمبيوتر بعد.</div>
 
-      <div class="desk-only">
-        <div class="set-title">البرنامج</div>
+      <!-- الإعدادات -->
+      <div id="settings" class="hidden">
+        <section>
+        <h2 class="set-title">التنبيهات</h2>
         <div class="list">
-          <div class="li"><div class="tx"><b>يشتغل مع الجهاز</b><small>عشان توصلك التنبيهات من أول ما تفتح الكمبيوتر</small></div>
-            <label class="switch"><input type="checkbox" id="desk-startup" aria-label="يشتغل مع الجهاز"><i></i></label></div>
-          <div class="li"><div class="tx"><b>ويدجت المهام</b><small>مربع صغير على سطح المكتب فيه مهامك</small></div>
-            <label class="switch"><input type="checkbox" id="desk-widget" aria-label="ويدجت المهام"><i></i></label></div>
-        </div>
-      </div>
-
-      <div class="set-title">المظهر</div>
-      <div class="list">
-        <div class="li">
-          <div class="tx"><b>الوضع</b></div>
-          <div class="seg" id="set-theme">
-            <button data-v="auto">تلقائي</button>
-            <button data-v="light">فاتح</button>
-            <button data-v="dark">داكن</button>
+          <div class="li phone-only"><svg width="21" height="21"><use href="#i-bell"/></svg>
+            <div class="tx"><b>تنبيهات الجوال</b><small id="push-state">…</small></div>
+            <label class="switch"><input type="checkbox" id="set-push" aria-label="تنبيهات الجوال"><i></i></label>
+          </div>
+          <div class="li top"><svg width="21" height="21"><use href="#i-chat"/></svg>
+            <div class="tx"><b>إشعارات الفريق</b><small id="team-push-text"></small>
+              <div class="set-chips" id="set-team">
+                <button class="chip" data-v="all">الكل</button>
+                <button class="chip" data-v="important">المهم بس</button>
+                <button class="chip" data-v="off">بدون</button>
+              </div>
+            </div>
+          </div>
+          <div class="li top"><svg width="21" height="21"><use href="#i-clock"/></svg>
+            <div class="tx"><b>تنبيه «لم تنفذ بعد»</b><small>للتذكير اللي له وقت نهاية: قبل النهاية بكم دقيقة؟</small>
+              <div class="set-chips" id="set-warn">
+                <button class="chip" data-m="30">30 د</button>
+                <button class="chip" data-m="15">15 د</button>
+                <button class="chip" data-m="5">5 د</button>
+              </div>
+            </div>
+          </div>
+          <div class="li"><svg width="21" height="21"><use href="#i-flag"/></svg>
+            <div class="tx"><b>تنبيه «انتهى الوقت»</b><small>لما يخلص وقت التذكير وما خلّصته</small></div>
+            <label class="switch"><input type="checkbox" id="set-end" aria-label="تنبيه انتهى الوقت"><i></i></label>
+          </div>
+          <button class="li phone-only" id="test-push"><svg width="21" height="21"><use href="#i-send"/></svg>
+            <div class="tx"><b>تجربة تنبيه</b><small>يرسل لك تنبيه الحين عشان تتأكد إنها شغالة</small></div>
+          </button>
+          <div class="li phone-only"><svg width="21" height="21"><use href="#i-sound"/></svg>
+            <div class="tx"><b>صوت التنبيه</b><small>Apple ما تسمح لتطبيقات الويب تختار صوت، فيستخدم صوت الجوال الأساسي. تغيّره من إعدادات الآيفون ← الأصوات والحس اللمسي</small></div>
           </div>
         </div>
-        <div class="li">
-          <div class="tx"><b>اللون</b></div>
-          <div class="colors" id="set-accent"></div>
+        <div class="note phone-only">إعدادات التنبيهات تتزامن مع برنامج الكمبيوتر بعد.</div>
+
+        </section>
+
+        <section class="desk-only">
+          <h2 class="set-title">البرنامج</h2>
+          <div class="list">
+            <div class="li"><svg width="21" height="21"><use href="#i-screen"/></svg><div class="tx"><b>يشتغل مع الجهاز</b><small>عشان توصلك التنبيهات من أول ما تفتح الكمبيوتر</small></div>
+              <label class="switch"><input type="checkbox" id="desk-startup" aria-label="يشتغل مع الجهاز"><i></i></label></div>
+            <div class="li"><svg width="21" height="21"><use href="#i-widget"/></svg><div class="tx"><b>ويدجت المهام</b><small>مربع صغير على سطح المكتب فيه مهامك</small></div>
+              <label class="switch"><input type="checkbox" id="desk-widget" aria-label="ويدجت المهام"><i></i></label></div>
+          </div>
+        </section>
+
+        <section>
+        <h2 class="set-title">المظهر</h2>
+        <div class="list">
+          <div class="li"><svg width="21" height="21"><use href="#i-half"/></svg>
+            <div class="tx"><b>الوضع</b></div>
+            <div class="seg" id="set-theme">
+              <button data-v="auto">تلقائي</button>
+              <button data-v="light">فاتح</button>
+              <button data-v="dark">داكن</button>
+            </div>
+          </div>
+          <div class="li top"><svg width="21" height="21"><use href="#i-drop"/></svg>
+            <div class="tx"><b>اللون</b><div class="colors" id="set-accent" style="margin-top:10px"></div></div>
+          </div>
+        </div>
+        </section>
+
+        <section>
+        <h2 class="set-title">الحساب</h2>
+        <div class="list">
+          <div class="li"><svg width="21" height="21"><use href="#i-user"/></svg><div class="tx"><b id="acc-email"></b><small>مسجّل دخول</small></div></div>
+          <button class="li" id="change-pw"><svg width="21" height="21"><use href="#i-key"/></svg><div class="tx"><b>تغيير كلمة المرور</b></div></button>
+          <button class="li red" id="logout"><svg width="21" height="21"><use href="#i-out"/></svg><div class="tx"><b>تسجيل خروج</b></div></button>
+        </div>
+        </section>
+      </div>
+    </main>
+
+    <form class="composer hidden" id="composer" autocomplete="off">
+      <div class="c-inner">
+        <div class="c-reply hidden" id="c-reply"></div>
+        <div class="c-pics hidden" id="c-pics"></div>
+        <textarea id="c-text" rows="1" maxlength="4000" placeholder="اكتب للفريق" aria-label="رسالة للفريق"></textarea>
+        <div class="c-bar">
+          <button type="button" class="c-chip" id="c-photo" aria-label="صورة"><svg width="21" height="21"><use href="#i-image"/></svg></button>
+          <button type="button" class="c-chip" id="c-about"></button>
+          <button type="button" class="c-chip" id="c-alert"></button>
+          <button class="c-send" id="c-send" aria-label="إرسال"><svg width="22" height="22"><use href="#i-send"/></svg></button>
         </div>
       </div>
-
-      <div class="set-title">الحساب</div>
-      <div class="list">
-        <div class="li"><div class="tx"><b id="acc-email"></b><small>مسجّل دخول</small></div></div>
-        <button class="li" id="change-pw"><div class="tx"><b>تغيير كلمة المرور</b></div><span class="end">‹</span></button>
-        <button class="li red" id="logout"><div class="tx"><b>تسجيل خروج</b></div></button>
-      </div>
-      <div class="note" style="text-align:center;margin-top:20px">تذكيراتي • نفس التذكيرات على الكمبيوتر والماك والجوال</div>
-    </div>
+      <input type="file" id="c-file" accept="image/*" multiple hidden>
+    </form>
+    <button class="fab" id="fab" aria-label="إضافة"><svg width="27" height="27"><use href="#i-plus"/></svg></button>
   </div>
 
-  <nav class="tabbar">
+  <nav class="tabbar" aria-label="الأقسام">
     <div class="tabbar-inner">
-      <button class="tab" data-tab="tasks"><svg width="24" height="24"><use href="#i-tasks"/></svg>المهام</button>
-      <button class="tab" data-tab="reminders"><svg width="24" height="24"><use href="#i-bell"/></svg>التذكيرات</button>
-      <button class="tab" data-tab="team"><svg width="24" height="24"><use href="#i-team"/></svg>الفريق<span class="badge hidden" id="team-badge"></span></button>
-      <button class="tab" data-tab="settings"><svg width="24" height="24"><use href="#i-gear"/></svg>الإعدادات</button>
+      <button class="tab" data-go="mine"><i><svg width="22" height="22"><use href="#i-check"/></svg></i>يومي</button>
+      <button class="tab" data-go="chat"><i><svg width="22" height="22"><use href="#i-chat"/></svg></i>الشات<span class="badge hidden" id="team-badge"></span></button>
+      <button class="tab" data-go="plan"><i><svg width="22" height="22"><use href="#i-tasks"/></svg></i>الخطة</button>
+      <button class="tab" data-go="boards"><i><svg width="22" height="22"><use href="#i-pen"/></svg></i>الرسم</button>
     </div>
   </nav>
-  <button class="fab" id="fab" aria-label="إضافة"><svg width="28" height="28"><use href="#i-plus"/></svg></button>
-  <form class="composer hidden" id="composer" autocomplete="off">
-    <div class="c-inner">
-      <div class="c-bar">
-        <button type="button" class="c-chip" id="c-about"></button>
-        <button type="button" class="c-chip" id="c-alert"></button>
-      </div>
-      <div class="c-row">
-        <textarea class="field" id="c-text" rows="1" maxlength="4000" placeholder="اكتب للفريق" aria-label="رسالة للفريق"></textarea>
-        <button class="c-send" aria-label="إرسال"><svg width="22" height="22"><use href="#i-send"/></svg></button>
-      </div>
-    </div>
-  </form>
 </div>
 
 <!-- ---------- ورقة الإضافة ---------- -->
 <div class="backdrop" id="backdrop"></div>
 <form class="sheet" id="sheet" autocomplete="off">
-  <div class="grab"></div>
-  <div class="seg" id="add-kind" style="margin-bottom:14px">
-    <button type="button" data-v="tasks" style="flex:1">مهمة</button>
-    <button type="button" data-v="reminders" style="flex:1">تذكير</button>
+  <div class="seg" id="add-kind" style="margin-bottom:12px">
+    <button type="button" data-v="tasks">مهمة</button>
+    <button type="button" data-v="reminders">تذكير</button>
   </div>
-  <input class="field" id="add-title" enterkeyhint="done">
+  <input class="field" id="add-title" enterkeyhint="done" aria-label="الاسم">
 
   <div id="task-opts">
-    <div class="row">
-      <button type="button" class="chip hot" id="urgent-chip">🔥 مستعجلة</button>
-    </div>
     <div class="row" id="add-projects"></div>
+    <div class="row">
+      <button type="button" class="chip hot" id="urgent-chip"><svg width="15" height="15"><use href="#i-flag"/></svg>مستعجلة</button>
+    </div>
   </div>
 
   <div id="rem-opts">
@@ -575,27 +719,27 @@
       <span class="lbl">اليوم</span>
       <button type="button" class="chip" data-day="0">اليوم</button>
       <button type="button" class="chip" data-day="1">بكرا</button>
-      <input type="date" class="pick" id="rem-date">
+      <input type="date" class="pick" id="rem-date" aria-label="التاريخ">
     </div>
     <div class="row">
       <span class="lbl">من</span>
-      <input type="time" class="pick" id="rem-start">
+      <input type="time" class="pick" id="rem-start" aria-label="وقت البداية">
       <button type="button" class="chip" id="end-chip">+ وقت نهاية</button>
-      <input type="time" class="pick hidden" id="rem-end">
+      <input type="time" class="pick hidden" id="rem-end" aria-label="وقت النهاية">
     </div>
     <div class="row">
-      <button type="button" class="chip" id="daily-chip"><svg width="14" height="14" style="display:inline;vertical-align:-2px"><use href="#i-repeat"/></svg> يتكرر كل يوم</button>
+      <button type="button" class="chip" id="daily-chip"><svg width="15" height="15"><use href="#i-repeat"/></svg>يتكرر كل يوم</button>
     </div>
   </div>
 
-  <div class="flash" id="flash"></div>
+  <div class="flash" id="flash" role="status"></div>
   <div class="sheet-actions">
     <button class="btn" type="submit">إضافة</button>
     <button class="btn soft" type="button" id="sheet-cancel">إلغاء</button>
   </div>
 </form>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
@@ -603,7 +747,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://cdbegnazbfqzkpvyhvzf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d5FCnmtNNXrRDb6NRD4yow__DUo-ICt";
 const VAPID_PUBLIC = "BMcQVqzz-4t62ZohKTlhHY948AFpIn5qrk4HkrZC1WUG1DQlrvzibyx5LA6PDFiZ_bS-fSoPL0oXp-2MLK1oB7Q";
-const ACCENTS = ["#8b9dff", "#5bb8f5", "#4cc9a0", "#f5a25d", "#f28bb0", "#b18cff"];
+const ACCENTS = ["#1fb5a3", "#ff8a4c", "#a88bff", "#e9bb33", "#5aa2f7", "#f083ad"];
+const OLD_ACCENTS = { "#8b9dff": 0, "#4cc9a0": 0, "#f5a25d": 1, "#b18cff": 2, "#5bb8f5": 4, "#f28bb0": 5 };
+// علامة ولون لكل عضو، من شخصيات اللعبة
+const MARKS = ["heart", "bolt", "gem", "cross"], MARK_COLORS = ["#ff8a4c", "#2cc5b4", "#a88bff", "#f2c230"];
 const DEFAULT_SETTINGS = { warn: [30, 15, 5], end_alert: true, team_push: "all" };
 
 const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -769,14 +916,16 @@ function until(dt) {
 
 // ---------- المظهر ----------
 const prefs = Object.assign({ theme: "auto", accent: ACCENTS[0] }, store.get("prefs", {}));
+if (!ACCENTS.includes(prefs.accent)) prefs.accent = ACCENTS[OLD_ACCENTS[prefs.accent] ?? 0];
 const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const mixHex = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("");
 function applyLook() {
-  const theme = prefs.theme === "auto" ? (darkMq.matches ? "dark" : "light") : prefs.theme;
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.setProperty("--accent", prefs.accent);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    m.content = theme === "dark" ? "#0d0e13" : "#f3f4f8";
-  });
+  const theme = prefs.theme === "auto" ? (darkMq.matches ? "dark" : "light") : prefs.theme, root = document.documentElement;
+  const band = theme === "dark" ? mixHex(prefs.accent, "#0a1416", .24) : mixHex(prefs.accent, "#08262a", .34);
+  root.dataset.theme = theme;
+  root.style.setProperty("--accent", prefs.accent);
+  root.style.setProperty("--band", band);
+  document.querySelector('meta[name="theme-color"]').content = band;
 }
 darkMq.addEventListener("change", applyLook);
 applyLook();
@@ -799,6 +948,11 @@ function icon(name, size = 18) {
   s.append(u);
   return s;
 }
+
+// الصفحة بس هي اللي تتحرك، والإطار ثابت
+const page = $("page");
+const toTop = () => { page.scrollTop = 0; };
+const toBottom = () => { page.scrollTop = page.scrollHeight; };
 
 let toastTimer;
 function toast(text) {
@@ -841,7 +995,7 @@ function card(it, done, meta, metaColor, onTick, flag, urgentRing) {
   const row = el("div", "item");
   const tick = el("button", "tick" + (done ? " on" : urgentRing ? " urgent" : ""));
   tick.setAttribute("aria-label", "تم");
-  if (done) tick.append(icon("check", 15));
+  if (done) tick.append(icon("check", 16));
   tick.onclick = () => { if (navigator.vibrate) navigator.vibrate(8); onTick(); };
   const body = el("div", "body");
   const title = el("div", "title" + (done ? " done" : ""), it.title);
@@ -858,7 +1012,7 @@ function card(it, done, meta, metaColor, onTick, flag, urgentRing) {
   if (flag) tools.append(flag);
   const del = el("button", "");
   del.setAttribute("aria-label", "حذف");
-  del.append(icon("trash", 17));
+  del.append(icon("trash", 18));
   del.onclick = () => {
     const backup = items[it.id];
     remove(it.id);
@@ -871,72 +1025,149 @@ function card(it, done, meta, metaColor, onTick, flag, urgentRing) {
 }
 let lastDeleted = null;
 
+function rows(list) {
+  const r = el("div", "rows");
+  list.append(r);
+  return r;
+}
+// عنوان وتحته صندوق، ويرجّع الصندوق
 function group(list, text, color, count, action) {
-  const g = el("div", "group");
-  const t = el("b", "", text);
-  t.style.color = color;
+  const g = el("div", "group"), t = el("b", "", text);
+  if (color) t.style.color = color;
   g.append(t, el("span", "", String(count)));
   if (action) {
-    const b = el("button", "", action[0]);
+    const b = el("button", "");
+    b.append(typeof action[0] === "string" ? action[0] : icon("dots", 20));
+    b.setAttribute("aria-label", typeof action[0] === "string" ? action[0] : `خيارات ${text}`);
     b.onclick = action[1];
     g.append(b);
   }
   list.append(g);
+  return rows(list);
 }
 
-function setProgress(done, total, label) {
-  $("prog-bar").style.width = total ? `${(done / total) * 100}%` : "0";
-  $("prog-label").textContent = label;
+function setProgress(id, done, total, label) {
+  $(id).classList.toggle("hidden", !total);
+  $(id).querySelector("i").style.width = total ? `${(done / total) * 100}%` : "0";
+  $(id).querySelector("span").textContent = label;
 }
 
-function empty(list, emoji, text) {
-  const e = el("div", "empty");
-  e.append(el("div", "", emoji), el("span", "", text));
+function empty(list, ic, text) {
+  const e = el("div", "empty"), i = el("i");
+  i.append(icon(ic, 28));
+  e.append(i, el("span", "", text));
   list.append(e);
 }
 
-function render() {
-  const now = new Date();
-  const h = now.getHours();
-  $("hello").textContent = (h >= 4 && h < 12 ? "صباح الخير" : h < 18 ? "مساء الخير" : "هلا والله") + " 👋";
-  $("today").textContent = `${DAYS[now.getDay()]}، ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+// ---------- الإطار: العنوان، والشريط اللي تحته، والتنقل ----------
+let lastMine = "tasks", chipsKey = "";
+const wideMq = matchMedia("(min-width: 900px)"); // شاشة عريضة: المهام والتذكيرات جنب بعض
+wideMq.addEventListener("change", () => { chipsKey = ""; if (userId) render(); });
+const place = () => (tab === "settings" ? "settings" : tab === "team" ? teamView : "mine");
+function go(where) {
+  closeSheet();
+  chatStick = true; newLine = null;
+  if (where === "mine") tab = lastMine;
+  else if (where === "settings") tab = "settings";
+  else { tab = "team"; teamView = where; }
+  render();
+  if (!chatOpen()) toTop();
+}
 
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  $("home").classList.toggle("hidden", tab === "settings" || tab === "team");
+function paintBand() {
+  const at = place(), title = $("title"), extra = $("band-extra"), ok = team.state === "ok", now = new Date(), h = now.getHours();
+  document.querySelectorAll(".tab").forEach((b) => { b.classList.toggle("on", b.dataset.go === at); b.setAttribute("aria-current", b.dataset.go === at ? "page" : "false"); });
+  $("gear").classList.toggle("on", at === "settings");
+  $("subtitle").textContent = "";
+  if (at === "chat" && ok) {
+    const b = el("button");
+    b.append(el("span", "", team.info.name), icon("down", 20));
+    b.firstChild.dir = "auto";
+    b.setAttribute("aria-label", `${team.info.name}: كود الدخول والأعضاء`);
+    b.onclick = teamMenu;
+    title.replaceChildren(b);
+  } else title.textContent = { mine: h >= 4 && h < 12 ? "صباح الخير" : h < 18 && h >= 12 ? "مساء الخير" : "هلا والله", chat: "الشات", plan: "الخطة", boards: "الرسم", settings: "الإعدادات" }[at];
+  if (at === "mine") {
+    $("subtitle").textContent = `${DAYS[now.getDay()]}، ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+    const left = (k) => Object.values(items).filter((i) => kind(i) === k && !i.done && (k === "task" || i.date <= todayStr())).length;
+    const seg = el("div", "seg");
+    for (const [t, text, n] of [["tasks", "المهام", left("task")], ["reminders", "التذكيرات", left("reminder")]]) {
+      const b = el("button", tab === t ? "on" : "", text);
+      if (n) b.append(el("span", "", String(n)));
+      b.dataset.tab = t;
+      b.onclick = () => { tab = lastMine = t; render(); toTop(); };
+      seg.append(b);
+    }
+    extra.replaceChildren(...(wideMq.matches ? [] : [seg]));
+  } else if (ok && at === "chat") extra.replaceChildren(crew());
+  else extra.replaceChildren();
+}
+
+// شريط الاختيارات (المواضيع، الأعضاء، الأقسام). key يتغير لما تتغير الصفحة أو المختار، فنجيب المختار قدامك
+const chipRow = $("chips");
+function setChips(list, key = "") {
+  const x = chipRow.scrollLeft, y = chipRow.scrollTop;
+  chipRow.replaceChildren(...(list || []));
+  $("under").classList.toggle("hidden", !list);
+  if (!list) return void (chipsKey = "");
+  chipRow.scrollLeft = x;
+  chipRow.scrollTop = y;
+  if (key !== chipsKey) {
+    const on = chipRow.querySelector(".on"), box = chipRow.getBoundingClientRect(), b = on?.getBoundingClientRect();
+    if (b) { chipRow.scrollLeft += b.left + b.width / 2 - box.left - box.width / 2; chipRow.scrollTop += b.top + b.height / 2 - box.top - box.height / 2; }
+    chipsKey = key;
+  }
+  paintRails();
+}
+function paintRails() {
+  const max = chipRow.scrollWidth - chipRow.clientWidth, x = Math.abs(chipRow.scrollLeft);
+  document.querySelector(".rail.start").classList.toggle("show", max > 4 && x > 4);
+  document.querySelector(".rail.end").classList.toggle("show", max > 4 && x < max - 4);
+}
+chipRow.addEventListener("scroll", paintRails, { passive: true });
+new ResizeObserver(paintRails).observe(chipRow);
+document.querySelector(".rail.start").onclick = () => chipRow.scrollBy({ left: 220, behavior: "smooth" });
+document.querySelector(".rail.end").onclick = () => chipRow.scrollBy({ left: -220, behavior: "smooth" });
+// الماوس: العجلة تحرك الشريط، وتقدر تسحبه
+for (const row of [chipRow, $("band-extra")]) row.addEventListener("wheel", (e) => {
+  const box = row === chipRow ? row : row.querySelector(".crew");
+  if (!box || box.scrollWidth <= box.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  box.scrollLeft -= e.deltaY;
+}, { passive: false });
+let pull = null;
+chipRow.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) pull = { x: e.clientX, at: chipRow.scrollLeft, far: false }; });
+addEventListener("pointermove", (e) => { if (!pull) return; pull.far ||= Math.abs(e.clientX - pull.x) > 6; if (pull.far) chipRow.scrollLeft = pull.at - (e.clientX - pull.x); });
+addEventListener("pointerup", () => setTimeout(() => { pull = null; }));
+chipRow.addEventListener("click", (e) => { if (pull?.far) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+function render() {
+  const now = new Date(), at = place(), ok = team.state === "ok";
+  if (tab === "tasks" || tab === "reminders") lastMine = tab;
+  paintBand();
+  $("home").classList.toggle("hidden", at !== "mine");
   $("team").classList.toggle("hidden", tab !== "team");
-  $("settings").classList.toggle("hidden", tab !== "settings");
-  const inTeam = tab === "team" && team.state === "ok";
-  $("top").classList.toggle("hidden", inTeam);
-  $("page").classList.toggle("in-team", inTeam);
-  $("page").classList.toggle("chatting", chatOpen());
-  $("fab").classList.toggle("hidden", tab === "settings" || (tab === "team" && (!inTeam || teamView === "chat")));
+  $("settings").classList.toggle("hidden", at !== "settings");
+  $("app").classList.toggle("chatting", chatOpen());
+  $("fab").classList.toggle("hidden", at === "settings" || (tab === "team" && (!ok || at === "chat")));
   paintUnread();
   paintComposer();
-  if (tab === "settings") return renderSettings();
+  const both = at === "mine" && wideMq.matches;
+  if (tab !== "tasks" && !both && !(ok && (at === "chat" || at === "plan"))) setChips(null);
+  if (at === "settings") return renderSettings();
   if (tab === "team") return renderTeam();
 
   const all = Object.values(items);
-  const tasks = all.filter((i) => kind(i) === "task");
-  const rems = all.filter((i) => kind(i) === "reminder");
-  const today = todayStr();
+  const nxt = all.filter((i) => kind(i) === "reminder" && !i.done && dueDt(i) > now).sort((a, b) => dueDt(a) - dueDt(b))[0];
+  $("next").classList.toggle("hidden", !nxt);
+  if (nxt) { $("next-title").textContent = nxt.title; $("next-when").textContent = until(dueDt(nxt)); }
 
-  // الملخص
-  $("st-urgent").textContent = tasks.filter((i) => !i.done && i.urgent).length;
-  $("st-tasks").textContent = tasks.filter((i) => !i.done).length;
-  $("st-today").textContent = rems.filter((i) => !i.done && i.date === today).length;
-  const nxt = rems.filter((i) => !i.done && dueDt(i) > now).sort((a, b) => dueDt(a) - dueDt(b))[0];
-  $("next-title").textContent = nxt ? nxt.title : "ما فيه تذكيرات جاية";
-  $("next-when").textContent = nxt ? `${fmt12(nxt.time)} • ${until(dueDt(nxt))}` : "";
-
-  $("section-title").textContent = tab === "tasks" ? "المهام" : "التذكيرات";
-  $("view").classList.toggle("hidden", tab !== "reminders");
+  $("home").classList.toggle("home-rem", tab === "reminders" && !both);
   document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
-
-  renderProjects();
-  const list = $("list");
-  list.replaceChildren();
-  if (tab === "tasks") renderTasks(list, tasks);
-  else renderReminders(list, rems, now);
+  $("list-t").replaceChildren();
+  $("list-r").replaceChildren();
+  if (tab === "tasks" || both) { renderProjects(); renderTasks($("list-t"), all.filter((i) => kind(i) === "task")); }
+  if (tab === "reminders" || both) renderReminders($("list-r"), all.filter((i) => kind(i) === "reminder"), now);
 }
 
 // ---------- الأقسام ----------
@@ -953,31 +1184,28 @@ function pchip(text, color, on, count, onClick) {
     b.append(dot);
     b.style.setProperty("--pc", color);
   }
-  b.append(document.createTextNode(text));
+  b.append(el("b", "", text));
   if (count) b.append(el("span", "", String(count)));
   b.onclick = onClick;
   return b;
 }
 
 function renderProjects() {
-  const box = $("projects");
-  box.classList.toggle("hidden", tab !== "tasks");
-  if (tab !== "tasks") return;
   if (project && !projectOf(project)) project = null; // انحذف من جهاز ثاني
   const counts = {};
   for (const i of Object.values(items)) if (kind(i) === "task" && !i.done) counts[i.project || ""] = (counts[i.project || ""] || 0) + 1;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  box.replaceChildren(pchip("الكل", null, project === null, total, () => { project = null; render(); }));
+  const out = [pchip("الكل", null, project === null, total, () => { project = null; render(); })];
   for (const p of projects()) {
     // ضغطة على القسم المختار تفتح تعديله
-    box.append(pchip(p.name, p.color, project === p.id, counts[p.id], () => {
+    out.push(pchip(p.name, p.color, project === p.id, counts[p.id], () => {
       if (project === p.id) projectDialog(p);
       else { project = p.id; render(); }
     }));
   }
-  const add = el("button", "pchip add", "＋ قسم");
+  const add = el("button", "pchip add", "+ قسم");
   add.onclick = () => projectDialog(null);
-  box.append(add);
+  setChips([...out, add], `tasks ${project}`);
 }
 
 function projectDialog(p) {
@@ -993,7 +1221,7 @@ function projectDialog(p) {
   const paint = () => sw.querySelectorAll(".color").forEach((b) => b.classList.toggle("on", b.dataset.c === color));
   for (const c of PROJECT_COLORS) {
     const b = el("button", "color");
-    b.style.background = c;
+    b.style.backgroundColor = c;
     b.dataset.c = c;
     b.onclick = () => { color = c; paint(); };
     sw.append(b);
@@ -1046,7 +1274,6 @@ function projectTag(p) {
   const dot = el("i");
   dot.style.background = p.color;
   t.append(dot, document.createTextNode(p.name));
-  t.style.color = p.color;
   return t;
 }
 
@@ -1055,28 +1282,28 @@ function renderTasks(list, tasks) {
   const urg = tasks.filter((i) => !i.done && i.urgent);
   const normal = tasks.filter((i) => !i.done && !i.urgent);
   const done = tasks.filter((i) => i.done);
-  setProgress(done.length, tasks.length, tasks.length ? `خلّصت ${done.length} من ${tasks.length}` : "");
-  if (!tasks.length) return empty(list, "🎉", project ? "ما فيه مهام في هذا القسم. اضغط ＋ عشان تضيف" : "ما فيه مهام. اضغط ＋ تحت عشان تضيف");
+  setProgress("prog-t", done.length, tasks.length, tasks.length ? `خلّصت ${done.length} من ${tasks.length}` : "");
+  if (!tasks.length) return empty(list, "check", project ? "ما فيه مهام في هذا القسم. زر الزائد يضيف له" : "ما عليك مهام. زر الزائد يضيف أول وحدة");
   const groups = [
-    ["🔥 مستعجلة", "var(--orange)", urg],
-    ["عادية", "var(--accent)", normal],
-    ["منجزة", "var(--green)", done, ["مسح الكل", async () => {
+    ["مستعجلة", "var(--orange)", urg],
+    ["عادية", null, normal],
+    ["منجزة", "var(--muted)", done, ["مسح الكل", async () => {
       if (await confirmBox("مسح المنجزة؟", `بينمسح ${done.length} من المهام المنجزة`, "مسح")) done.forEach((i) => remove(i.id));
     }]],
   ];
   for (const [title, color, g, action] of groups) {
     if (!g.length) continue;
-    group(list, title, color, g.length, action);
+    const box = group(list, title, color, g.length, action);
     for (const it of g) {
       let flag = null;
       if (!it.done) {
         flag = el("button", "flag" + (it.urgent ? " on" : ""));
         flag.setAttribute("aria-label", "مستعجلة");
-        flag.append(icon("flag", 17));
+        flag.append(icon("flag", 18));
         flag.onclick = () => change({ ...it, urgent: !it.urgent });
       }
       const p = project ? null : projectOf(it.project);
-      list.append(card(it, it.done, p ? projectTag(p) : "", null, () => change({ ...it, done: !it.done }), flag, it.urgent));
+      box.append(card(it, it.done, p ? projectTag(p) : "", null, () => change({ ...it, done: !it.done }), flag, it.urgent));
     }
   }
 }
@@ -1088,7 +1315,7 @@ function reminderCard(it, now) {
   const end = endDt(it);
   let meta = end ? `${fmt12(it.time)} ← ${fmt12(it.end)}` : fmt12(it.time);
   if (view === "all" && !["اليوم"].includes(dayLabel(it.date))) meta = `${dayLabel(it.date)} • ${meta}`;
-  if (it.daily) meta += " • 🔁 يومي";
+  if (it.daily) meta += " • يومي";
   let color = null;
   const warn = Math.max(...(settings().warn.length ? settings().warn : [30]));
   if (!done && end) {
@@ -1096,7 +1323,7 @@ function reminderCard(it, now) {
     else if (now >= dueDt(it)) {
       const left = end - now;
       meta += ` • باقي ${durText(left)}`;
-      color = left <= warn * 60000 ? "var(--orange)" : "var(--accent)";
+      color = left <= warn * 60000 ? "var(--orange)" : "var(--ink)";
     }
   } else if (!done && dueDt(it) < now) { meta += " • فات وقته"; color = "var(--red)"; }
   return card(it, done, meta, color, () => toggleReminder(it));
@@ -1106,24 +1333,25 @@ function renderReminders(list, rems, now) {
   const today = todayStr();
   const todayRows = rems.filter((i) => i.date === today || i.done_at === today);
   const nDone = todayRows.filter((i) => i.done || (i.done_at === today && i.date !== today)).length;
-  setProgress(nDone, todayRows.length, todayRows.length ? `خلّصت ${nDone} من ${todayRows.length} اليوم` : "");
+  setProgress("prog-r", nDone, todayRows.length, todayRows.length ? `خلّصت ${nDone} من ${todayRows.length} اليوم` : "");
 
-  const rows = view === "today" ? todayRows : rems;
+  const shown = view === "today" ? todayRows : rems;
   if (view === "today") {
-    for (const it of rows.sort((a, b) => (a.done - b.done) || (dueDt(a) - dueDt(b)))) list.append(reminderCard(it, now));
+    const box = shown.length ? rows(list) : null;
+    for (const it of shown.sort((a, b) => (a.done - b.done) || (dueDt(a) - dueDt(b)))) box.append(reminderCard(it, now));
   } else {
     const byDay = {};
     const order = (a, b) => a.date.localeCompare(b.date) || (a.done - b.done) || (dueDt(a) - dueDt(b));
-    for (const it of rows.sort(order)) (byDay[it.date] ||= []).push(it);
+    for (const it of shown.sort(order)) (byDay[it.date] ||= []).push(it);
     for (const [date, g] of Object.entries(byDay)) {
       const d = new Date(`${date}T00:00`);
       let label = dayLabel(date);
       label = ["اليوم", "بكرا", "أمس"].includes(label) ? `${label} • ${DAYS[d.getDay()]}` : `${DAYS[d.getDay()]} ${label}`;
-      group(list, label, date >= today ? "var(--accent)" : "var(--faint)", g.length);
-      for (const it of g) list.append(reminderCard(it, now));
+      const box = group(list, label, date >= today ? null : "var(--muted)", g.length);
+      for (const it of g) box.append(reminderCard(it, now));
     }
   }
-  if (!rows.length) empty(list, view === "today" ? "☀️" : "🗓️", view === "today" ? "يومك فاضي. اضغط ＋ عشان تضيف تذكير" : "ما فيه تذكيرات بعد");
+  if (!shown.length) empty(list, view === "today" ? "clock" : "day", view === "today" ? "يومك فاضي. زر الزائد يضيف تذكير" : "ما فيه تذكيرات بعد");
 }
 
 function toggleReminder(it) {
@@ -1167,9 +1395,9 @@ function setTeam(info) {
   return changed;
 }
 
-const NEWS = { note: 1, task: 1 }; // اللي ممكن يطلع منه إشعار
+const NEWS = { note: 1, task: 1, status: 1 }; // اللي ممكن يطلع منه إشعار
 function teamChange(id, patch) {
-  if (patch.kind ? NEWS[patch.kind] : patch.who || patch.status === "done") teamPing = true;
+  if (patch.kind ? NEWS[patch.kind] && patch.on !== false : patch.who || patch.status === "done") teamPing = true;
   team.items[id] = { ...team.items[id], ...patch };
   team.queue[id] = { data: { ...team.queue[id]?.data, ...patch }, deleted: false };
   saveTeam();
@@ -1324,17 +1552,19 @@ function formBox(title, sub, fields, okText, onOk, extra) {
   return close;
 }
 
-// قائمة أزرار تطلع من تحت
-function menuBox(title, rows) {
-  const d = el("div", "dialog"), box = el("div", "dialog-box");
+// قائمة خيارات: [الكلام، الفعل، الأيقونة، danger]
+function menuBox(title, rows, sub) {
+  const d = el("div", "dialog"), box = el("div", "dialog-box"), menu = el("div", "menu");
   box.append(el("h4", "", title));
+  if (sub) box.append(el("p", "", sub));
   const close = () => d.remove();
-  for (const [text, fn, cls] of rows) {
-    const b = el("button", "btn wide " + (cls || "soft"), text);
-    b.style.marginTop = "10px";
-    if (fn) b.onclick = () => { close(); fn(); }; else b.disabled = true;
-    box.append(b);
+  for (const [text, fn, ic, cls] of rows.filter(Boolean)) {
+    const b = el("button", cls || "");
+    b.append(ic instanceof Element ? ic : icon(ic || "side", 20), el("span", "", text));
+    if (fn) b.onclick = () => { close(); fn(); }; else { b.disabled = true; b.classList.add("still"); }
+    menu.append(b);
   }
+  box.append(menu);
   d.append(box);
   d.onclick = (e) => { if (e.target === d) close(); };
   document.body.append(d);
@@ -1351,7 +1581,7 @@ function openTeamAdd() {
     lastPhase = p.phase;
     let order = Math.max(0, ...teamOf("task").map((t) => t.order || 0));
     for (const title of titles) teamAdd("task", { title, status: "todo", urgent: false, order: ++order, ...p });
-    toast(titles.length > 1 ? `✓ انضافت ${titles.length} مهام` : "✓ انضافت المهمة");
+    toast(titles.length > 1 ? `انضافت ${titles.length} مهام` : "انضافت المهمة");
   }, [phasePick(lastPhase), whoPick(null)]);
 }
 
@@ -1363,26 +1593,26 @@ function phaseMenu(p) {
     ps.forEach((x, n) => { if (x.order !== n + 1) teamChange(x.id, { order: n + 1 }); });
   };
   menuBox(p.name, [
-    ["تغيير الاسم", () => formBox("اسم المرحلة", "", [{ hint: "الاسم", value: p.name }], "حفظ", ([name]) => { teamChange(p.id, { name }); })],
-    ["الكلام عنها", () => openChat(p.id)],
-    ["فوق", () => move(-1)], ["تحت", () => move(1)],
-    ["حذف المرحلة", async () => { if (await confirmBox("حذف المرحلة؟", "بتنحذف عند الفريق كله. مهامها تبقى بدون مرحلة", "حذف")) teamRemove(p.id); }, "danger"],
+    ["الكلام عنها", () => openChat(p.id), "chat"],
+    ["تغيير الاسم", () => formBox("اسم المرحلة", "", [{ hint: "الاسم", value: p.name }], "حفظ", ([name]) => { teamChange(p.id, { name }); }), "pen"],
+    ["ارفعها فوق", () => move(-1), "up"], ["نزّلها تحت", () => move(1), "dn"],
+    ["حذف المرحلة", async () => { if (await confirmBox("حذف المرحلة؟", "بتنحذف عند الفريق كله. مهامها تبقى بدون مرحلة", "حذف")) teamRemove(p.id); }, "trash", "danger"],
   ]);
 }
 
 function taskMenu(t) {
   menuBox(t.title, [
-    ["الكلام عنها", () => openChat(t.id)],
+    ["الكلام عنها", () => openChat(t.id), "chat"],
     ["تعديل", () => formBox("تعديل المهمة", "", [{ hint: "المهمة", value: t.title, max: 300 }], "حفظ",
-      ([title], p) => { teamChange(t.id, { title, ...p }); }, [phasePick(t.phase), whoPick(t.who)])],
-    [t.urgent ? "شيل المستعجلة" : "🔥 مستعجلة", () => teamChange(t.id, { urgent: !t.urgent })],
-    ["حذف", async () => { if (await confirmBox("حذف المهمة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(t.id); }, "danger"],
+      ([title], p) => { teamChange(t.id, { title, ...p }); }, [phasePick(t.phase), whoPick(t.who)]), "pen"],
+    [t.urgent ? "شيل المستعجلة" : "خلّها مستعجلة", () => teamChange(t.id, { urgent: !t.urgent }), "flag"],
+    ["حذف", async () => { if (await confirmBox("حذف المهمة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(t.id); }, "trash", "danger"],
   ]);
 }
 
 const teamCode = () => team.info.code.match(/.{4}/g).join("-");
 async function copyCode() {
-  try { await navigator.clipboard.writeText(teamCode()); toast("✓ انتسخ الكود"); } catch { toast(teamCode()); }
+  try { await navigator.clipboard.writeText(teamCode()); toast("انتسخ الكود"); } catch { toast(teamCode()); }
 }
 
 function teamMenu() {
@@ -1392,28 +1622,30 @@ function teamMenu() {
     try { setTeam(await teamRpc("team_remove", { p_user: id })); } catch (e) { toast(teamError(e)); }
     render();
   };
-  const rows = [[`نسخ كود الدخول: ${teamCode()}`, copyCode, "x"]];
+  const rows = [[`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
   for (const m of info.members) {
     rows.push(owner && m.id !== info.me
-      ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف الخطة بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), "danger"]
-      : [m.name + (m.id === info.owner ? " (صاحب الفريق)" : ""), null]);
+      ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف الخطة بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), mark(m.id, 24), "danger"]
+      : [m.name + (m.id === info.owner ? " (صاحب الفريق)" : ""), null, mark(m.id, 24)]);
   }
-  if (!owner) rows.push(["الخروج من الفريق", () => kick(info.me, "تطلع من الفريق؟", "ما بتشوف الخطة إلا لو دخلت بالكود مرة ثانية", "خروج"), "danger"]);
-  else if (info.members.length === 1) rows.push(["حذف الفريق", () => kick(info.me, "حذف الفريق؟", "بتنحذف خطته وملاحظاته نهائيًا", "حذف"), "danger"]);
+  if (!owner) rows.push(["الخروج من الفريق", () => kick(info.me, "تطلع من الفريق؟", "ما بتشوف الخطة إلا لو دخلت بالكود مرة ثانية", "خروج"), "out", "danger"]);
+  else if (info.members.length === 1) rows.push(["حذف الفريق", () => kick(info.me, "حذف الفريق؟", "بتنحذف خطته وملاحظاته نهائيًا", "حذف"), "trash", "danger"]);
   menuBox(info.name, rows);
 }
 
 function teamTask(t) {
   const done = t.status === "done", doing = t.status === "doing";
-  const row = el("div", "item" + (doing ? " doing" : ""));
+  const row = el("div", "item");
   const tick = el("button", "tick" + (done ? " on" : t.urgent ? " urgent" : ""));
   tick.setAttribute("aria-label", done ? "رجّعها" : "خلصت");
   if (done) tick.append(icon("check", 15));
   tick.onclick = () => teamChange(t.id, done ? { status: "todo", done_by: null, done_at: null } : { status: "done", done_by: team.info.me, done_at: nowIso() });
   const body = el("div", "body"), who = memberName(t.who);
-  body.append(el("div", "title" + (done ? " done" : ""), (t.urgent && !done ? "🔥 " : "") + t.title));
+  const title = el("div", "title" + (done ? " done" : ""), t.title);
+  if (t.urgent && !done) title.prepend(icon("flag", 15));
+  body.append(title);
   const meta = el("div", "meta", done ? `خلّصها ${memberName(t.done_by)} • ${whenText(t.done_at)}` : doing ? `${who} شغال عليها` : who ? `على ${who}` : "محد ماسكها");
-  meta.style.color = done ? "var(--green)" : doing ? "var(--accent)" : who ? "" : "var(--orange)";
+  meta.style.color = doing ? "var(--live-ink)" : done || who ? "" : "var(--orange)";
   body.append(meta);
   const tools = el("div", "tools");
   if (!done) {
@@ -1433,7 +1665,8 @@ function teamTask(t) {
     b.onclick = () => openChat(t.id);
     tools.prepend(b);
   }
-  const more = el("button", "", "⋯");
+  const more = el("button");
+  more.append(icon("dots", 20));
   more.setAttribute("aria-label", "خيارات");
   more.onclick = () => taskMenu(t);
   tools.append(more);
@@ -1442,93 +1675,151 @@ function teamTask(t) {
 }
 
 function renderTeam() {
-  const y = scrollY, chips = document.querySelector(".team-head .projects")?.scrollLeft || 0;
+  const y = page.scrollTop;
   drawTeam();
-  const row = document.querySelector(".team-head .projects");
-  if (row) row.scrollLeft = chips;
-  scrollTo(0, chatOpen() && chatStick ? document.documentElement.scrollHeight : y);
+  if (chatOpen() && chatStick) toBottom(); else page.scrollTop = y;
+}
+
+// ---------- الأعضاء ومين شغال الحين ----------
+const WORK_MAX = 8 * 3600e3; // اللي نسي يطفّيها تنطفي لحالها
+const memberAt = (id) => Math.max(0, team.info.members.findIndex((m) => m.id === id));
+const memberColor = (id) => MARK_COLORS[memberAt(id) % MARK_COLORS.length];
+function workOf(id) {
+  const s = team.items[`status-${id}`];
+  return s?.on === true && Date.now() - new Date(s.since || 0) < WORK_MAX ? s : null;
+}
+function mark(id, size = 34) {
+  const s = el("span", "mark" + (workOf(id) ? " on" : ""));
+  s.style.cssText = `--c:${memberColor(id)};--s:${size}px`;
+  s.append(icon(MARKS[memberAt(id) % MARKS.length], Math.round(size * .55)));
+  return s;
+}
+function agoText(iso) {
+  const m = Math.floor((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? "من شوي" : m < 60 ? `من ${m} د` : `من ${Math.floor(m / 60)} س${m % 60 ? ` و ${m % 60} د` : ""}`;
+}
+
+function crew() {
+  const row = el("div", "crew"), me = team.info.me;
+  for (const m of [...team.info.members].sort((a, b) => (b.id === me) - (a.id === me))) {
+    const w = workOf(m.id), mine = m.id === me, b = el("button", "mate" + (w ? " on" : "") + (mine ? " me" : "")), tx = el("span");
+    tx.append(el("b", "", mine ? "أنت" : m.name), el("small", "", w ? w.text || "شغال الآن" : mine ? "ابدأ شغل" : "مو شغال"));
+    b.append(mark(m.id, 36), tx);
+    b.onclick = () => (mine ? workBox() : mateBox(m));
+    row.append(b);
+  }
+  return row;
+}
+
+function mateBox(m) {
+  const w = workOf(m.id);
+  menuBox(m.name, [
+    ["أرسل له تنبيه", () => { openChat(chatAbout === "!alert" ? null : chatAbout); msgAlert = m.id; paintComposer(); $("c-text").focus(); }, "bell"],
+    ["مهامه في الخطة", () => { teamWho = m.id; go("plan"); }, "tasks"],
+  ], w ? `شغال ${agoText(w.since)}${w.text ? `: ${w.text}` : ""}` : "مو شغال الحين");
+}
+
+function setWork(on, text) {
+  const id = `status-${team.info.me}`, was = workOf(team.info.me);
+  teamChange(id, on && was ? { text } : { kind: "status", on, text: on ? text : "", since: nowIso() });
+}
+
+// "شغال الآن": الباقين يوصلهم إشعار، عشان اللي فاضي يجي
+function workBox() {
+  const w = workOf(team.info.me), d = el("div", "dialog"), box = el("div", "dialog-box"), close = () => d.remove();
+  box.append(el("h4", "", w ? `أنت شغال ${agoText(w.since)}` : "تبدأ شغل؟"),
+             el("p", "", w ? "غيّر وش تشتغل عليه، أو وقّف إذا خلصت" : "أصحابك يوصلهم إشعار إنك شغال، واللي فاضي يجي"));
+  const f = el("input", "field");
+  f.maxLength = 60; f.placeholder = "على أيش؟ (اختياري)"; f.setAttribute("aria-label", "على أيش تشتغل؟"); f.value = w?.text || "";
+  box.append(f);
+  const mine = teamOf("task").filter((t) => t.status !== "done" && t.who === team.info.me).sort((a, b) => (b.status === "doing") - (a.status === "doing")).slice(0, 4);
+  if (mine.length) {
+    const chips = el("div", "chips");
+    for (const t of mine) chips.append(pchip(t.title.length > 34 ? t.title.slice(0, 33) + "…" : t.title, null, false, 0, () => { f.value = t.title.slice(0, 60); }));
+    box.append(chips);
+  }
+  const acts = el("div", "sheet-actions"), ok = el("button", "btn live", w ? "حفظ" : "أنا شغال الآن"), no = el("button", "btn " + (w ? "danger" : "soft"), w ? "وقّفت شغل" : "إلغاء");
+  ok.onclick = () => { close(); setWork(true, f.value.trim()); if (!w) toast("صار اسمك «شغال الآن» عند الكل"); };
+  no.onclick = () => { close(); if (w) { setWork(false); toast("يعطيك العافية"); } };
+  f.onkeydown = (e) => { if (e.key === "Enter") ok.click(); };
+  acts.append(ok, no);
+  box.append(acts);
+  d.append(box);
+  d.onclick = (e) => { if (e.target === d) close(); };
+  document.body.append(d);
 }
 
 function drawTeam() {
   const box = $("team");
   box.replaceChildren();
-  if (team.state === "loading") return empty(box, "⏳", "لحظة...");
-  if (team.state === "setup") return empty(box, "🛠️", "قسم الفريق لسا ما تفعّل على السيرفر");
+  if (team.state === "loading") return empty(box, "clock", "لحظة...");
+  if (team.state === "setup") return empty(box, "gear", "قسم الفريق لسا ما تفعّل على السيرفر");
   if (team.state === "none") {
-    empty(box, "👥", "خطة وملاحظات مشتركة مع أصحابك. تذكيراتك الخاصة ما يشوفها أحد");
-    const go = (fn, keys) => async (vals) => {
+    empty(box, "team", "خطة وشات ورسم مع أصحابك. تذكيراتك الخاصة ما يشوفها أحد");
+    const enter = (fn, keys) => async (vals) => {
       try { setTeam(await teamRpc(fn, Object.fromEntries(keys.map((k, i) => [k, vals[i]])))); render(); teamSync(); } catch (e) { return teamError(e); }
     };
     const a = el("button", "btn wide", "عندي كود"), b = el("button", "btn soft wide", "فريق جديد");
     b.style.marginTop = "10px";
-    a.onclick = () => formBox("دخول الفريق", "خذ الكود من صاحبك اللي سوا الفريق", [{ hint: "الكود" }, { hint: "اسمك", max: 40 }], "دخول", go("team_join", ["p_code", "p_member"]));
-    b.onclick = () => formBox("فريق جديد", "تسويه أنت وترسل الكود لأصحابك", [{ hint: "اسم الفريق", max: 60 }, { hint: "اسمك", max: 40 }], "إنشاء", go("team_create", ["p_name", "p_member"]));
+    a.onclick = () => formBox("دخول الفريق", "خذ الكود من صاحبك اللي سوا الفريق", [{ hint: "الكود" }, { hint: "اسمك", max: 40 }], "دخول", enter("team_join", ["p_code", "p_member"]));
+    b.onclick = () => formBox("فريق جديد", "تسويه أنت وترسل الكود لأصحابك", [{ hint: "اسم الفريق", max: 60 }, { hint: "اسمك", max: 40 }], "إنشاء", enter("team_create", ["p_name", "p_member"]));
     return box.append(a, b);
   }
-  const tasks = teamOf("task"), phases = teamOf("phase"), nDone = tasks.filter((t) => t.status === "done").length;
-  const sticky = el("div", "team-head"), head = el("div", "section-head"), seg = el("div", "seg");
-  const name = el("button", "team-name", `${team.info.name} ▾`);
-  name.dir = "auto";
-  name.onclick = teamMenu;
-  for (const [v, t] of [["chat", "الشات"], ["plan", "الخطة"], ["boards", "الرسم"]]) {
-    const b = el("button", teamView === v ? "on" : "", t);
-    b.onclick = () => { if (v === "chat") return openChat(chatAbout); teamView = v; render(); scrollTo(0, 0); };
-    if (v === "chat" && teamView !== "chat" && unread().length) b.append(el("span", "badge", String(unread().length)));
-    seg.append(b);
-  }
-  head.append(name, seg);
-  sticky.append(head);
-  box.append(sticky);
   if (team.info.members.length === 1) {
     const b = el("button", "btn soft wide", "انسخ كود الدخول وأرسله لأصحابك");
-    b.style.marginTop = "12px";
     b.onclick = copyCode;
     box.append(b);
   }
-  if (teamView === "chat") { sticky.append(chatChips(chatNotes())); return renderChat(box); }
+  if (teamView === "chat") { setChips(chatChips(chatNotes()), `chat ${chatAbout}`); return renderChat(box); }
   if (teamView === "boards") return renderBoards(box);
 
-  const bar = el("div", "progress"), fill = el("i");
-  fill.style.width = tasks.length ? `${(nDone / tasks.length) * 100}%` : "0";
-  bar.append(fill);
-  box.append(bar, el("div", "progress-label", tasks.length ? `خلّصتوا ${nDone} من ${tasks.length}` : ""));
+  const tasks = teamOf("task"), phases = teamOf("phase"), nDone = tasks.filter((t) => t.status === "done").length;
   if (teamWho && !team.info.members.some((m) => m.id === teamWho)) teamWho = null;
-  const chips = el("div", "projects"), left = (id) => tasks.filter((t) => t.status !== "done" && (!id || t.who === id)).length;
-  chips.append(pchip("الكل", null, !teamWho, left(null), () => { teamWho = null; render(); }));
-  for (const m of team.info.members) chips.append(pchip(m.id === team.info.me ? "لي" : m.name, null, teamWho === m.id, left(m.id), () => { teamWho = m.id; render(); }));
-  const add = el("button", "pchip add", "＋ مرحلة");
+  const left = (id) => tasks.filter((t) => t.status !== "done" && (!id || t.who === id)).length;
+  const chips = [pchip("الكل", null, !teamWho, left(null), () => { teamWho = null; render(); })];
+  for (const m of team.info.members) chips.push(pchip(m.id === team.info.me ? "مهامي" : m.name, memberColor(m.id), teamWho === m.id, left(m.id), () => { teamWho = m.id; render(); }));
+  const add = el("button", "pchip add", "+ مرحلة");
   add.onclick = () => formBox("مرحلة جديدة", "", [{ hint: "مثلاً: فيز البوابات" }], "إضافة", ([n]) => {
     lastPhase = teamAdd("phase", { name: n, order: Math.max(0, ...phases.map((p) => p.order || 0)) + 1 });
   });
-  chips.append(add);
-  box.append(chips);
-  if (!tasks.length && !phases.length) return empty(box, "🗺️", "ما فيه خطة للحين. اضغط ＋ تحت والصق خطتكم، كل سطر مهمة");
+  setChips([...chips, add], `plan ${teamWho}`);
+  if (tasks.length) {
+    const p = el("div", "prog"), bar = el("div"), fill = el("i");
+    fill.style.width = `${(nDone / tasks.length) * 100}%`;
+    bar.append(fill);
+    p.append(bar, el("span", "", `خلّصتوا ${nDone} من ${tasks.length}`));
+    box.append(p);
+  }
+  if (!tasks.length && !phases.length) return empty(box, "tasks", "ما فيه خطة للحين. اضغط زر الزائد والصق خطتكم، كل سطر مهمة");
   const ids = new Set(phases.map((p) => p.id)), rank = { doing: 0, todo: 1, done: 2 };
   let any = false;
+  const cols = el("div", "phases");
+  box.append(cols);
   for (const p of [...phases, null]) {
     const every = tasks.filter((t) => (p ? t.phase === p.id : !ids.has(t.phase)));
     const shown = every.filter((t) => !teamWho || t.who === teamWho).sort((a, b) => rank[a.status] - rank[b.status] || !!b.urgent - !!a.urgent);
     if (!shown.length && (!p || teamWho)) continue;
     any = true;
     const n = every.filter((t) => t.status === "done").length, full = every.length && n === every.length;
-    group(box, (full ? "✓ " : "") + (p ? p.name : "بدون مرحلة"), full ? "var(--green)" : "var(--accent)", every.length ? `${n} من ${every.length}` : "فاضية", p && ["⋯", () => phaseMenu(p)]);
-    for (const t of shown) box.append(teamTask(t));
+    const part = el("section"), list = group(part, p ? p.name : "بدون مرحلة", full ? "var(--muted)" : null, every.length ? (full ? "خلصت" : `${n} من ${every.length}`) : "فاضية", p && [null, () => phaseMenu(p)]);
+    cols.append(part);
+    if (!shown.length) list.remove();
+    for (const t of shown) list.append(teamTask(t));
   }
-  if (!any) empty(box, "👌", "ما فيه مهام عليه");
+  if (!any) empty(box, "check", "ما فيه مهام عليه");
 }
 
 // ---------- مركز التواصل: الشات ----------
 // الرسالة هي نفسها "note" القديمة، ومعها: about (عن أيش) و alert (تنبيه للكل أو لواحد)
 const CHAT_PAGE = 60;
 let chatAbout = null, chatShown = CHAT_PAGE, chatStick = true, newLine = null; // chatAbout: null = الكل، "!alert" = التنبيهات
-let msgAbout = null, msgAlert = null;
+let msgAbout = null, msgAlert = null, msgReply = null;
 const chatOpen = () => tab === "team" && teamView === "chat" && team.state === "ok";
 const pending = (id) => id in team.queue;
 const chatNotes = () => teamOf("note").sort((a, b) => pending(a.id) - pending(b.id) || (a.at || "").localeCompare(b.at || "") || (a.order || 0) - (b.order || 0));
 const seenAt = (uid) => team.items[`seen-${uid}`]?.at || "";
 const forMe = (n) => n.alert === "all" || n.alert === team.info.me;
 const unread = () => (team.state === "ok" ? teamOf("note").filter((n) => n.by !== team.info.me && (n.at || "") > seenAt(team.info.me)) : []);
-const memberColor = (id) => ACCENTS[Math.max(0, team.info.members.findIndex((m) => m.id === id)) % ACCENTS.length];
 const ABOUT_ICON = { task: "check", phase: "flag", board: "pen", topic: "hash" };
 
 function aboutOf(id) {
@@ -1567,35 +1858,178 @@ function linkText(text) {
   return out;
 }
 
+const noteLine = (n) => (n.text ? n.text.replace(/\s+/g, " ").slice(0, 160) : n.photos?.length ? "صورة" : "");
+
 function noteMenu(n) {
-  const mine = n.by === team.info.me, rows = [];
-  rows.push(["حوّلها مهمة", () => {
-    const phase = team.items[n.about]?.kind === "phase" ? n.about : null;
-    formBox("مهمة من الرسالة", "", [{ hint: "المهمة", value: n.text.split("\n")[0].slice(0, 300), max: 300 }], "إضافة", ([title], p) => {
-      teamAdd("task", { title, status: "todo", urgent: false, order: Math.max(0, ...teamOf("task").map((t) => t.order || 0)) + 1, ...p });
-      toast("✓ انضافت للخطة");
-    }, [phasePick(phase), whoPick(null)]);
-  }]);
-  if (mine) {
-    rows.push(["تعديل", () => formBox("تعديل الرسالة", "", [{ hint: "الرسالة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); })]);
-    rows.push(["غيّر عن أيش", () => aboutPicker(n.about, (about) => teamChange(n.id, { about }))]);
-    rows.push(["حذف", async () => { if (await confirmBox("حذف الرسالة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(n.id); }, "danger"]);
-  }
-  menuBox(mine ? "رسالتك" : `رسالة ${memberName(n.by)}`, rows);
+  if (document.querySelector(".dialog")) return;
+  const mine = n.by === team.info.me;
+  menuBox(mine ? "رسالتك" : `رسالة ${memberName(n.by)}`, [
+    ["رد عليها", () => replyTo(n.id), "reply"],
+    n.text && ["نسخ الكلام", async () => { try { await navigator.clipboard.writeText(n.text); toast("انتسخ"); } catch { toast("ما انتسخ، جرب مرة ثانية"); } }, "copy"],
+    n.text && ["حوّلها مهمة", () => {
+      const phase = team.items[n.about]?.kind === "phase" ? n.about : null;
+      formBox("مهمة من الرسالة", "", [{ hint: "المهمة", value: n.text.split("\n")[0].slice(0, 300), max: 300 }], "إضافة", ([title], p) => {
+        teamAdd("task", { title, status: "todo", urgent: false, order: Math.max(0, ...teamOf("task").map((t) => t.order || 0)) + 1, ...p });
+        toast("انضافت للخطة");
+      }, [phasePick(phase), whoPick(null)]);
+    }, "tasks"],
+    mine && n.text && ["تعديل", () => formBox("تعديل الرسالة", "", [{ hint: "الرسالة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); }), "pen"],
+    mine && ["غيّر عن أيش", () => aboutPicker(n.about, (about) => teamChange(n.id, { about })), "hash"],
+    mine && ["حذف", async () => {
+      if (!(await confirmBox("حذف الرسالة؟", "بتنحذف عند الفريق كله", "حذف"))) return;
+      if (n.photos?.length) sb.storage.from(PHOTOS).remove(n.photos.map((p) => p.p)).catch(() => {}); // ولو ما زبط تنحذف بعد يوم
+      teamRemove(n.id);
+    }, "trash", "danger"],
+  ]);
 }
+
+// ---------- الرد على رسالة ----------
+function replyTo(id) {
+  const n = team.items[id];
+  if (!n) return;
+  msgReply = id;
+  if (!msgAbout && n.about && (n.about === "plan" || team.items[n.about])) msgAbout = n.about; // نفس موضوعها
+  paintComposer();
+  $("c-text").focus();
+}
+function quote(id, onClick) {
+  const n = team.items[id], q = el("button", "quote");
+  q.type = "button";
+  if (n) {
+    const who = el("b", "", n.by === team.info.me ? "أنت" : memberName(n.by));
+    who.style.color = nameColor(n.by);
+    q.append(who, el("span", "", noteLine(n)));
+    q.onclick = onClick || (() => goToNote(id));
+  } else { q.append(el("span", "", "رسالة انحذفت")); q.disabled = true; }
+  return q;
+}
+function goToNote(id) {
+  const find = () => document.querySelector(`.msg-row[data-id="${CSS.escape(id)}"]`);
+  chatStick = false;
+  if (!find()) {
+    chatAbout = null;
+    const all = chatNotes();
+    chatShown = Math.max(chatShown, all.length - all.findIndex((n) => n.id === id) + 10);
+    render();
+  }
+  const row = find();
+  if (!row) return;
+  row.scrollIntoView({ block: "center" });
+  row.classList.add("lit");
+}
+
+// ---------- الصور المؤقتة ----------
+// الصورة ملف لحالها في مخزن الملفات، وتنمسح بعد يوم. الرسالة فيها اسم الملف بس
+const PHOTOS = "team-photos", PHOTO_LIFE = 24 * 3600e3, PHOTO_MAX = 4;
+const photoReady = new Map(), photoBusy = new Map(), photoFailed = new Map();
+let draft = [], sending = false;
+const photoLeft = (n) => PHOTO_LIFE - (Date.now() - new Date(n.at));
+const leftText = (ms) => (ms > 3600e3 ? `${Math.round(ms / 3600e3)} س` : `${Math.max(1, Math.floor(ms / 60000))} د`);
+
+function loadPhoto(path) {
+  if (!photoBusy.has(path)) {
+    photoBusy.set(path, sb.storage.from(PHOTOS).download(path).then(({ data, error }) => {
+      if (error) throw error;
+      photoReady.set(path, URL.createObjectURL(data));
+      photoFailed.delete(path);
+    }).catch((e) => { photoFailed.set(path, Date.now()); throw e; }).finally(() => photoBusy.delete(path)));
+  }
+  return photoBusy.get(path);
+}
+
+function photoGrid(n) {
+  const left = photoLeft(n);
+  if (left <= 0) {
+    for (const p of n.photos) if (photoReady.has(p.p)) { URL.revokeObjectURL(photoReady.get(p.p)); photoReady.delete(p.p); }
+    const gone = el("div", "photo-gone");
+    gone.append(icon("image", 17), n.photos.length > 1 ? "الصور انمسحت بعد يوم" : "الصورة انمسحت بعد يوم");
+    return gone;
+  }
+  const grid = el("div", "photos" + (n.photos.length > 1 ? " many" : ""));
+  for (const p of n.photos) {
+    const b = el("button", "photo");
+    b.style.aspectRatio = `${p.w || 4} / ${p.h || 3}`;
+    b.setAttribute("aria-label", `صورة من ${memberName(n.by)}`);
+    const show = () => { const i = el("img"); i.alt = ""; i.draggable = false; i.src = photoReady.get(p.p); b.replaceChildren(i); };
+    const wait = () => { b.textContent = "لحظة..."; loadPhoto(p.p).then(show, () => { b.textContent = "ما انفتحت، اضغط تعيد"; }); };
+    if (photoReady.has(p.p)) show();
+    else if (Date.now() - (photoFailed.get(p.p) || 0) < 20000) b.textContent = "ما انفتحت، اضغط تعيد";
+    else wait();
+    b.onclick = () => (photoReady.has(p.p) ? viewPhoto(n, p) : wait());
+    grid.append(b);
+  }
+  return grid;
+}
+
+function viewPhoto(n, p) {
+  const d = el("div", "dialog viewer"), head = el("header"), x = el("button"), img = el("img");
+  x.append(icon("close", 22));
+  x.setAttribute("aria-label", "إغلاق");
+  x.onclick = () => d.remove();
+  img.src = photoReady.get(p.p);
+  img.alt = `صورة من ${memberName(n.by)}`;
+  head.append(x, el("span", "", `${memberName(n.by)} • تنمسح بعد ${leftText(photoLeft(n))}`));
+  d.append(head, img);
+  d.onclick = (e) => { if (e.target === d) d.remove(); };
+  document.body.append(d);
+  x.focus();
+}
+
+// نصغّرها قبل الرفع: أسرع، ويروح معها مكان التصوير وباقي المعلومات المخفية في الصورة
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    for (let side = 1800, q = .86; side > 300; side *= .8, q -= .05) {
+      const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+      const w = cv.width = Math.max(1, Math.round(img.naturalWidth * k)), h = cv.height = Math.max(1, Math.round(img.naturalHeight * k)), ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const blob = await new Promise((done) => cv.toBlob(done, "image/jpeg", q));
+      if (blob && blob.size < 2.6e6) return { blob, w, h, url: URL.createObjectURL(blob) };
+    }
+    throw new Error("too big");
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotos(files) {
+  let failed = false;
+  for (const f of files) {
+    if (draft.length >= PHOTO_MAX) { toast(`${PHOTO_MAX} صور في الرسالة بالكثير`); break; }
+    try { draft.push(await shrinkPhoto(f)); } catch { failed = true; }
+    paintComposer();
+  }
+  if (failed) toast("ما قدرت أفتح الصورة، جرب صورة ثانية");
+}
+function photoError(e) {
+  const m = (e?.message || "").toLowerCase();
+  if (m.includes("bucket")) return "الصور لسا ما تفعّلت على السيرفر";
+  if (m.includes("row-level")) return "وصلتوا حد الصور لليوم";
+  return "ما انرفعت الصورة، تأكد من النت وجرب مرة ثانية";
+}
+
+const nameColor = (id) => `color-mix(in srgb, ${memberColor(id)} 52%, var(--text))`;
 
 function bubble(n, prev) {
   const me = team.info.me, mine = n.by === me;
   const same = prev && prev.by === n.by && !n.alert && !prev.alert && prev.about === n.about && new Date(n.at) - new Date(prev.at) < 300000;
-  const b = el("div", "msg-row" + (mine ? " mine" : "") + (same ? " same" : "")), box = el("div", "bubble" + (n.alert ? " alert" : ""));
+  const row = el("div", "msg-row" + (mine ? " mine" : "") + (same ? " same" : "")), box = el("div", "bubble" + (n.alert ? " alert" : ""));
+  row.dataset.id = n.id;
+  if (!mine) {
+    const m = mark(n.by, 30);
+    if (same) m.classList.add("gap");
+    row.append(m);
+  }
   if (n.alert) {
     const a = el("div", "bubble-alert");
-    a.append(icon("bell", 14), n.alert === "all" ? "تنبيه للكل" : n.alert === me ? "تنبيه لك" : `تنبيه لـ ${memberName(n.alert)}`);
+    a.append(icon("bell", 15), n.alert === "all" ? "تنبيه للكل" : n.alert === me ? "تنبيه لك" : `تنبيه لـ ${memberName(n.alert)}`);
     box.append(a);
   }
   if (!same) {
     const top = el("div", "bubble-top");
-    if (!mine) { const w = el("b", "", memberName(n.by)); w.style.color = `color-mix(in srgb, ${memberColor(n.by)} 65%, var(--text))`; top.append(w); }
+    if (!mine) { const w = el("b", "", memberName(n.by)); w.style.color = nameColor(n.by); top.append(w); }
     const about = n.about !== chatAbout && aboutOf(n.about);
     if (about) {
       const t = el("button", "about");
@@ -1605,24 +2039,68 @@ function bubble(n, prev) {
     }
     if (top.childNodes.length) box.append(top);
   }
-  box.append(linkText(n.text || ""));
-  const foot = el("div", "bubble-foot");
+  if (n.reply) box.append(quote(n.reply));
+  if (Array.isArray(n.photos) && n.photos.length) box.append(photoGrid(n));
+  if (n.text) box.append(linkText(n.text));
   const d = new Date(n.at);
-  foot.append(el("span", "", (isNaN(d) ? "" : fmt12(hm(d))) + (n.edited ? " • معدّلة" : "") + (pending(n.id) ? " • تنرسل..." : "")));
-  const more = el("button", "", "⋯");
-  more.setAttribute("aria-label", "خيارات الرسالة");
-  more.onclick = () => noteMenu(n);
-  foot.append(more);
-  box.append(foot);
-  b.append(box);
-  return b;
+  box.append(el("div", "bubble-foot", (isNaN(d) ? "" : fmt12(hm(d))) + (n.edited ? " • معدّلة" : "") + (pending(n.id) ? " • تنرسل..." : "")));
+  const acts = el("div", "msg-acts");
+  for (const [ic, label, fn] of [["reply", "رد", () => replyTo(n.id)], ["dots", "خيارات الرسالة", () => noteMenu(n)]]) {
+    const b = el("button");
+    b.append(icon(ic, 19));
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    b.onclick = fn;
+    acts.append(b);
+  }
+  row.append(box, acts);
+  box.oncontextmenu = (e) => { if (e.target.closest("a") || String(getSelection())) return; e.preventDefault(); if (matchMedia("(pointer: fine)").matches) noteMenu(n); };
+  touchNote(row, n);
+  return row;
+}
+
+// بالأصبع: سحبة على الجنب ترد، وضغطة طويلة تفتح الخيارات
+function touchNote(row, n) {
+  let x = 0, y = 0, off = 0, mode = "", held;
+  const back = () => { clearTimeout(held); row.classList.remove("drag", "ready"); row.style.transform = ""; row.querySelector(".msg-hint")?.remove(); };
+  row.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) { mode = "no"; return back(); }
+    [x, y, off, mode] = [e.touches[0].clientX, e.touches[0].clientY, 0, ""];
+    held = setTimeout(() => { mode = "held"; navigator.vibrate?.(10); noteMenu(n); }, 430);
+  }, { passive: true });
+  row.addEventListener("touchmove", (e) => {
+    const dx = e.touches[0].clientX - x, dy = e.touches[0].clientY - y;
+    if (!mode && Math.hypot(dx, dy) > 9) {
+      clearTimeout(held);
+      mode = Math.abs(dx) > Math.abs(dy) * 1.5 ? "swipe" : "no";
+      if (mode === "swipe") {
+        const h = el("div", "msg-hint");
+        h.append(icon("reply", 18));
+        h.style[dx > 0 ? "left" : "right"] = "-42px";
+        row.append(h);
+        row.classList.add("drag");
+      }
+    }
+    if (mode !== "swipe") return;
+    if (e.cancelable) e.preventDefault();
+    off = Math.sign(dx) * Math.min(72, Math.abs(dx) * .8);
+    row.style.transform = `translateX(${off}px)`;
+    row.classList.toggle("ready", Math.abs(off) > 46);
+  }, { passive: false });
+  row.addEventListener("touchend", (e) => {
+    const go = mode === "swipe" && Math.abs(off) > 46;
+    if (mode === "held" || mode === "swipe") e.preventDefault(); // عشان ما تنحسب ضغطة على اللي تحتها
+    back();
+    if (go) replyTo(n.id);
+  });
+  row.addEventListener("touchcancel", back);
 }
 
 function chatChips(notes) {
-  const chips = el("div", "projects"), un = unread(), n = (id) => un.filter((x) => (id === "!alert" ? forMe(x) : x.about === id)).length;
+  const chips = [], un = unread(), n = (id) => un.filter((x) => (id === "!alert" ? forMe(x) : x.about === id)).length;
   const chip = (id, text, count, again) => {
     const c = pchip(text, null, chatAbout === id, count, () => (chatAbout === id && again ? again() : openChat(id)));
-    chips.append(c);
+    chips.push(c);
     return c;
   };
   chip(null, "الكل", un.length);
@@ -1635,12 +2113,12 @@ function chatChips(notes) {
   const ids = Object.keys(last).sort((a, b) => (last[b] || "").localeCompare(last[a] || "")).slice(0, 12);
   if (chatAbout && chatAbout !== "!alert" && !ids.includes(chatAbout)) ids.unshift(chatAbout);
   for (const id of ids) {
-    const a = aboutOf(id), c = chip(id, a.name.length > 22 ? a.name.slice(0, 21) + "…" : a.name, n(id), a.kind === "topic" ? () => topicMenu(id) : a.kind === "board" ? () => openBoard(id) : null);
+    const a = aboutOf(id), c = chip(id, a.name.length > 22 && !wideMq.matches ? a.name.slice(0, 21) + "…" : a.name, n(id), a.kind === "topic" ? () => topicMenu(id) : a.kind === "board" ? () => openBoard(id) : null);
     c.prepend(icon(a.icon, 14));
   }
-  const add = el("button", "pchip add", "＋ موضوع");
+  const add = el("button", "pchip add", "+ موضوع");
   add.onclick = () => newTopic((id) => openChat(id));
-  chips.append(add);
+  chips.push(add);
   return chips;
 }
 
@@ -1654,8 +2132,8 @@ function topicMenu(id) {
   const t = team.items[id];
   if (!t) return;
   menuBox(t.name, [
-    ["تغيير الاسم", () => formBox("اسم الموضوع", "", [{ hint: "الاسم", value: t.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); })],
-    ["حذف الموضوع", async () => { if (await confirmBox("حذف الموضوع؟", "بينحذف عند الفريق كله. رسائله تبقى", "حذف")) { if (msgAbout === id) msgAbout = null; chatAbout = null; teamRemove(id); } }, "danger"],
+    ["تغيير الاسم", () => formBox("اسم الموضوع", "", [{ hint: "الاسم", value: t.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); }), "pen"],
+    ["حذف الموضوع", async () => { if (await confirmBox("حذف الموضوع؟", "بينحذف عند الفريق كله. رسائله تبقى", "حذف")) { if (msgAbout === id) msgAbout = null; chatAbout = null; teamRemove(id); } }, "trash", "danger"],
   ]);
 }
 
@@ -1697,14 +2175,14 @@ function renderChat(box) {
   box.append(log);
   if (!list.length) {
     const a = aboutOf(chatAbout === "!alert" ? null : chatAbout);
-    empty(log, "💬", chatAbout === "!alert" ? "ما فيه تنبيهات" : a ? `ما فيه كلام عن «${a.name}» للحين. اكتب أول رسالة تحت` : "ابدأوا الكلام من هنا. اكتب تحت، وحدد رسالتك عن أيش");
+    empty(log, chatAbout === "!alert" ? "bell" : "chat", chatAbout === "!alert" ? "ما فيه تنبيهات" : a ? `ما فيه كلام عن «${a.name}» للحين. اكتب أول رسالة تحت` : "ابدأوا الكلام من هنا. اكتب تحت، وحدد رسالتك عن أيش");
   }
   if (list.length > shown.length) {
     const b = el("button", "btn soft wide", "رسائل أقدم");
     b.onclick = () => {
-      const fromEnd = document.documentElement.scrollHeight - scrollY;
+      const fromEnd = page.scrollHeight - page.scrollTop;
       chatShown += CHAT_PAGE; chatStick = false; render();
-      scrollTo(0, document.documentElement.scrollHeight - fromEnd);
+      page.scrollTop = page.scrollHeight - fromEnd;
     };
     log.append(b);
   }
@@ -1733,30 +2211,68 @@ function paintComposer() {
   if (msgAbout && msgAbout !== "plan" && !team.items[msgAbout]) msgAbout = null;
   if (msgAlert && msgAlert !== "all" && !team.info.members.some((m) => m.id === msgAlert)) msgAlert = null;
   const a = aboutOf(msgAbout), c = $("c-about"), al = $("c-alert");
-  c.replaceChildren(icon(a ? a.icon : "chat", 14), el("span", "", a ? `عن: ${a.name}` : "عن أيش؟"));
+  c.replaceChildren(icon(a ? a.icon : "hash", 16), el("span", "", a ? a.name : "عن أيش؟"));
+  c.setAttribute("aria-label", a ? `الرسالة عن: ${a.name}` : "الرسالة عن أيش؟");
   c.classList.toggle("on", !!a);
-  al.replaceChildren(icon("bell", 14), el("span", "", !msgAlert ? "تنبيه" : msgAlert === "all" ? "نبّه الكل" : `نبّه ${memberName(msgAlert)}`));
+  al.replaceChildren(icon("bell", 18), ...(msgAlert ? [el("span", "", msgAlert === "all" ? "نبّه الكل" : `نبّه ${memberName(msgAlert)}`)] : []));
+  al.setAttribute("aria-label", "تنبيه مع الرسالة");
   al.classList.toggle("on", !!msgAlert);
+
+  if (msgReply && !team.items[msgReply]) msgReply = null;
+  const bar = $("c-reply"), pics = $("c-pics"), x = (label, fn) => { const b = el("button"); b.type = "button"; b.append(icon("close", 16)); b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+  bar.classList.toggle("hidden", !msgReply);
+  bar.replaceChildren(...(msgReply ? [icon("reply", 18), quote(msgReply), x("إلغاء الرد", () => { msgReply = null; paintComposer(); $("c-text").focus(); })] : []));
+  pics.classList.toggle("hidden", !draft.length);
+  pics.replaceChildren(...draft.map((p) => {
+    const d = el("div"), i = el("img");
+    i.src = p.url; i.alt = "";
+    d.append(i, x("شيل الصورة", () => { draft = draft.filter((q) => q !== p); URL.revokeObjectURL(p.url); paintComposer(); }));
+    return d;
+  }), ...(draft.length ? [el("span", "", sending ? "تنرفع..." : "تنمسح بعد يوم")] : []));
+  $("composer").classList.toggle("busy", sending);
+  if (chatStick) toBottom();
 }
 
-function sendNote() {
-  const box = $("c-text"), text = box.value.trim().slice(0, 4000);
-  if (!text) return box.focus();
+async function sendNote() {
+  const box = $("c-text");
+  if (sending) return;
+  if (!box.value.trim() && !draft.length) return box.focus();
+  let photos = null;
+  if (draft.length) {
+    const tid = team.info.id;
+    sending = true;
+    paintComposer();
+    try {
+      photos = await Promise.all(draft.map(async (p) => {
+        p.path ||= `${tid}/${newId()}.jpg`;
+        if (!p.up) {
+          const { error } = await sb.storage.from(PHOTOS).upload(p.path, p.blob, { contentType: "image/jpeg" });
+          if (error) throw error;
+          p.up = true;
+        }
+        return { p: p.path, w: p.w, h: p.h };
+      }));
+      if (team.info?.id !== tid) return;
+      for (const p of draft) photoReady.set(p.path, p.url);
+      draft = [];
+    } catch (e) { return toast(photoError(e)); } finally { sending = false; paintComposer(); }
+  }
+  const text = box.value.trim().slice(0, 4000);
   box.value = "";
   growText();
-  const alert = msgAlert;
-  msgAlert = null; chatStick = true; newLine = null;
+  const alert = msgAlert, reply = msgReply;
+  msgAlert = msgReply = null; chatStick = true; newLine = null;
   if (chatAbout && chatAbout !== msgAbout) chatAbout = null; // عشان تشوف رسالتك
   const about = msgAbout;
   msgAbout = chatAbout === "!alert" ? null : chatAbout; // الرسالة الجاية ما تنحسب على نفس الموضوع بالغلط
-  teamAdd("note", { text, about, alert, order: Date.now() });
+  teamAdd("note", { text, about, alert, order: Date.now(), ...(reply && { reply }), ...(photos && { photos }) });
   box.focus();
 }
 function growText() {
   const t = $("c-text");
   t.style.height = "auto";
-  t.style.overflowY = t.scrollHeight > 132 ? "auto" : "hidden";
-  t.style.height = Math.min(t.scrollHeight, 132) + "px";
+  t.style.overflowY = t.scrollHeight > 140 ? "auto" : "hidden";
+  t.style.height = Math.min(t.scrollHeight, 140) + "px";
 }
 
 $("c-text").oninput = growText;
@@ -1769,27 +2285,55 @@ $("c-about").onclick = () => aboutPicker(msgAbout, (id) => { msgAbout = id; pain
 $("c-alert").onclick = () => {
   const set = (v) => () => { msgAlert = v; paintComposer(); $("c-text").focus(); };
   menuBox("تنبيه مع الرسالة", [
-    ["نبّه الكل", set("all")],
-    ...team.info.members.filter((m) => m.id !== team.info.me).map((m) => [`نبّه ${m.name}`, set(m.id)]),
-    ["بدون تنبيه", set(null)],
-  ]);
+    ["نبّه الكل", set("all"), "team"],
+    ...team.info.members.filter((m) => m.id !== team.info.me).map((m) => [`نبّه ${m.name}`, set(m.id), mark(m.id, 24)]),
+    ["بدون تنبيه", set(null), "close"],
+  ], "التنبيه يوصلهم حتى لو مختارين «المهم بس»");
 };
-// كيبورد الجوال يغطي الخانة، فنرفعها فوقه
-function liftComposer() {
-  const v = visualViewport, up = v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0;
-  document.documentElement.style.setProperty("--kb", `${up}px`);
-  document.documentElement.classList.toggle("typing", up > 120);
+$("c-photo").onclick = () => $("c-file").click();
+$("c-file").onchange = (e) => { addPhotos([...e.target.files]); e.target.value = ""; };
+$("c-text").onpaste = (e) => {
+  const pics = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  if (pics.length) { e.preventDefault(); addPhotos(pics); }
+};
+// سحب صورة من الكمبيوتر على الشات
+const dragged = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+let dragOver;
+addEventListener("dragover", (e) => {
+  if (!dragged(e)) return;
+  e.preventDefault();
+  if (!chatOpen() || boardUi) return;
+  $("app").classList.add("dropping");
+  clearTimeout(dragOver);
+  dragOver = setTimeout(() => $("app").classList.remove("dropping"), 250);
+});
+addEventListener("drop", (e) => {
+  if (!dragged(e)) return;
+  e.preventDefault();
+  $("app").classList.remove("dropping");
+  if (chatOpen() && !boardUi) addPhotos([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")));
+});
+
+// كيبورد الجوال: التطبيق ياخذ المساحة اللي فوقه بالضبط
+function fitKeyboard() {
+  const v = visualViewport, up = v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0, open = up > 120, root = document.documentElement;
+  root.style.setProperty("--kb", open ? `${up}px` : "0px");
+  root.style.setProperty("--vt", open ? `${v.offsetTop}px` : "0px");
+  root.classList.toggle("typing", open);
+  if (!open && scrollY) scrollTo(0, 0); // الآيفون أحيانًا يترك الصفحة مرفوعة بعد الكيبورد
 }
-visualViewport?.addEventListener("resize", liftComposer);
-visualViewport?.addEventListener("scroll", liftComposer);
-addEventListener("scroll", () => {
-  if (chatOpen()) chatStick = innerHeight + scrollY >= document.documentElement.scrollHeight - 140;
+visualViewport?.addEventListener("resize", fitKeyboard);
+visualViewport?.addEventListener("scroll", fitKeyboard);
+addEventListener("focusout", () => setTimeout(fitKeyboard, 120));
+page.addEventListener("scroll", () => {
+  if (chatOpen()) chatStick = page.clientHeight + page.scrollTop >= page.scrollHeight - 120;
 }, { passive: true });
 
 // تغيّر مقاس النافذة وهو على آخر رسالة: يظل على آخر رسالة
-const toEnd = () => { if (chatOpen() && chatStick && !boardUi) scrollTo(0, document.documentElement.scrollHeight); };
-addEventListener("resize", toEnd);
-new ResizeObserver(toEnd).observe($("team"));
+const toEnd = () => { if (chatOpen() && chatStick && !boardUi) toBottom(); };
+const sizes = new ResizeObserver(toEnd);
+sizes.observe(page);
+sizes.observe($("team"));
 
 function paintUnread() {
   const n = unread().length;
@@ -1800,10 +2344,14 @@ function paintUnread() {
 // وصل شي جديد والتطبيق مفتوح
 function teamNews(before) {
   const me = team.info.me, isNew = (n) => n.kind === "note" && n.by !== me && (n.at || "") > seenAt(me);
+  for (const m of team.info.members) {
+    const w = workOf(m.id), was = before[`status-${m.id}`];
+    if (m.id !== me && w && !(was?.on === true && was.since === w.since)) return toast(`${m.name} بدأ يشتغل${w.text ? `: ${w.text}` : ""}`);
+  }
   const fresh = Object.entries(team.items).filter(([id, n]) => !(id in before) && isNew(n)).map(([, n]) => n);
   if (!fresh.length || (chatOpen() && !boardUi)) return;
-  const n = fresh.at(-1), text = (n.text || "").split("\n")[0];
-  toast(fresh.length > 1 ? `💬 ${fresh.length} رسائل جديدة` : `${forMe(n) ? "🔔" : "💬"} ${memberName(n.by)}: ${text.length > 34 ? text.slice(0, 33) + "…" : text}`);
+  const n = fresh.at(-1);
+  toast(fresh.length > 1 ? `${fresh.length} رسائل جديدة` : `${memberName(n.by)}: ${noteLine(n).slice(0, 60)}`);
 }
 
 // ---------- الرسم ----------
@@ -1889,7 +2437,7 @@ function sizeCanvas(cv, w, h) {
 }
 
 function boardThumb(id) {
-  const cv = el("canvas", "thumb"), w = 240, h = 140, ctx = sizeCanvas(cv, w, h), list = strokesOf(id), v = fitView(list, w, h, 14);
+  const cv = el("canvas", "thumb"), w = 480, h = 280, ctx = sizeCanvas(cv, w, h), list = strokesOf(id), v = fitView(list, w, h, 28);
   ctx.translate(v.x, v.y); ctx.scale(v.s, v.s);
   list.forEach((s) => paintStroke(ctx, s));
   return cv;
@@ -1905,20 +2453,20 @@ function boardMenu(id) {
   const b = team.items[id];
   if (!b) return;
   menuBox(b.name, [
-    ["تغيير الاسم", () => formBox("اسم الرسمة", "", [{ hint: "الاسم", value: b.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); paintBoard(); })],
+    ["تغيير الاسم", () => formBox("اسم الرسمة", "", [{ hint: "الاسم", value: b.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); paintBoard(); }), "pen"],
     ["حذف الرسمة", async () => {
       if (!(await confirmBox("حذف الرسمة؟", "بتنحذف عند الفريق كله", "حذف"))) return;
       const ids = strokesOf(id).map((s) => s.id);
       closeBoard();
       for (const x of ids) { delete team.items[x]; team.queue[x] = { data: {}, deleted: true }; }
       teamRemove(id);
-    }, "danger"],
+    }, "trash", "danger"],
   ]);
 }
 
 function renderBoards(box) {
   const boards = teamOf("board");
-  if (!boards.length) return empty(box, "✏️", "ارسموا الخطة مع بعض: مربعات وأسهم وكلام. اضغط ＋ تحت لأول رسمة");
+  if (!boards.length) return empty(box, "pen", "ارسموا الخطة مع بعض: مربعات وأسهم وكلام. زر الزائد يفتح أول رسمة");
   const grid = el("div", "boards");
   for (const b of boards) {
     const c = el("button", "board-card"), n = notesAbout(b.id);
@@ -1968,7 +2516,7 @@ function openBoard(id) {
   const tools = el("div", "board-row"), inks = el("div", "board-row");
   const toolBtns = TOOLS.map(([t, ic, label]) => { const b = btn(ic, label, () => { ui.tool = t; paintBar(); }); b.dataset.t = t; tools.append(b); return b; });
   tools.append(btn("undo", "تراجع", undo));
-  const inkBtns = Object.keys(INKS).map((k) => { const b = el("button", "color"); b.style.background = INKS[k] || "var(--text)"; b.dataset.k = k; b.setAttribute("aria-label", "لون"); b.onclick = () => { ui.color = k; paintBar(); }; inks.append(b); return b; });
+  const inkBtns = Object.keys(INKS).map((k) => { const b = el("button", "color"); b.style.backgroundColor = INKS[k] || (document.documentElement.dataset.theme === "dark" ? "#edf2f2" : "#13211f"); b.dataset.k = k; b.setAttribute("aria-label", "لون"); b.onclick = () => { ui.color = k; paintBar(); }; inks.append(b); return b; });
   bar.append(inks, tools);
   root.append(head, wrap, bar);
   document.body.append(root);
@@ -1987,7 +2535,7 @@ function openBoard(id) {
   }
   function paint() {
     if (!team.items[id]) return closeBoard(); // انحذفت من جهاز ثاني
-    name.textContent = `${team.items[id].name} ▾`;
+    name.replaceChildren(el("span", "", team.items[id].name), icon("down", 19));
     const [w, h] = size(), ctx = sizeCanvas(cv, w, h), { s, x, y } = ui.v;
     // نقاط خفيفة ورا الرسم
     let step = 60 * s; while (step < 22) step *= 2;
@@ -2114,7 +2662,8 @@ function closeBoard() {
   render();
 }
 
-document.querySelectorAll(".tab").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; chatStick = true; newLine = null; render(); if (!chatOpen()) scrollTo(0, 0); }; });
+document.querySelectorAll(".tab").forEach((b) => { b.onclick = () => go(b.dataset.go); });
+$("gear").onclick = () => go(tab === "settings" ? "mine" : "settings");
 $("view").onclick = (e) => { if (e.target.dataset.v) { view = e.target.dataset.v; render(); } };
 
 // ---------- ورقة الإضافة ----------
@@ -2191,7 +2740,7 @@ $("sheet").onsubmit = (e) => {
     closeSheet();
     tab = "tasks";
     render();
-    return toast("✓ انضافت المهمة");
+    return toast("انضافت المهمة");
   }
   const date = $("rem-date").value, start = $("rem-start").value;
   const end = hasEnd ? $("rem-end").value : null;
@@ -2205,7 +2754,7 @@ $("sheet").onsubmit = (e) => {
   tab = "reminders";
   if (date !== todayStr()) view = "all";
   render();
-  toast(`✓ ${dayLabel(date)} ${fmt12(start)}`);
+  toast(`${dayLabel(date)} ${fmt12(start)}`);
 };
 
 // ---------- التنبيهات ----------
@@ -2249,8 +2798,8 @@ async function paintNotify() {
   const box = $("notify");
   if (!canPush) {
     if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) {
-      $("notify-title").textContent = "📲 أضفه للشاشة الرئيسية";
-      $("notify-text").textContent = "اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من هناك عشان تشتغل التنبيهات";
+      $("notify-title").textContent = "أضفه للشاشة الرئيسية";
+      $("notify-text").textContent = "اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من هناك عشان تشتغل التنبيهات";
       $("notify-btn").classList.add("hidden");
       box.classList.remove("hidden");
     }
@@ -2263,7 +2812,7 @@ async function paintNotify() {
 
 $("notify-btn").onclick = async () => {
   try {
-    if (await enablePush()) { $("notify").classList.add("hidden"); toast("✓ تفعّلت التنبيهات"); }
+    if (await enablePush()) { $("notify").classList.add("hidden"); toast("تفعّلت التنبيهات"); }
   } catch (e) { toast("ما قدرت أفعّلها: " + e.message); }
 };
 
@@ -2279,7 +2828,7 @@ async function renderSettings() {
   if (!colors.children.length) {
     for (const c of ACCENTS) {
       const b = el("button", "color");
-      b.style.background = c;
+      b.style.backgroundColor = c;
       b.dataset.c = c;
       b.onclick = () => { prefs.accent = c; store.set("prefs", prefs); applyLook(); renderSettings(); };
       colors.append(b);
@@ -2320,7 +2869,7 @@ $("set-theme").onclick = (e) => {
 };
 $("set-push").onchange = async (e) => {
   try {
-    if (e.target.checked) { if (await enablePush()) toast("✓ تفعّلت التنبيهات"); }
+    if (e.target.checked) { if (await enablePush()) toast("تفعّلت التنبيهات"); }
     else { await disablePush(); toast("طفّيت التنبيهات على هذا الجوال"); }
   } catch (err) { toast("ما زبطت: " + err.message); }
   renderSettings();
@@ -2330,14 +2879,14 @@ $("test-push").onclick = async () => {
   const sub = await currentSub();
   if (!sub) return toast("فعّل التنبيهات أول");
   const { error } = await sb.functions.invoke("push", { body: { test: true } });
-  toast(error ? "ما انرسل، جرب مرة ثانية" : "انرسل ✓ قفّل الجوال وشوف");
+  toast(error ? "ما انرسل، جرب مرة ثانية" : "انرسل قفّل الجوال وشوف");
 };
 $("change-pw").onclick = async () => {
   const pw = await confirmBox("كلمة مرور جديدة", "6 حروف أو أكثر، وبالأرقام الإنجليزية. استخدمها بعدها في الكمبيوتر والماك", "حفظ", false, true);
   if (pw == null) return;
   if (pw.trim().length < 6) return toast("قصيرة، خلها 6 أو أكثر");
   const { error } = await auth.updateUser({ password: pw.trim() });
-  toast(error ? "ما تغيّرت: " + error.message : "✓ تغيّرت كلمة المرور");
+  toast(error ? "ما تغيّرت: " + error.message : "تغيّرت كلمة المرور");
 };
 $("logout").onclick = async () => {
   if (!(await confirmBox("تسجيل خروج؟", "بتحتاج تدخل الإيميل وكلمة المرور مرة ثانية، والتنبيهات بتوقف على هذا الجوال", "تسجيل خروج"))) return;
@@ -2347,7 +2896,10 @@ $("logout").onclick = async () => {
   persist();
   resetTeam(null); team.state = "loading"; teamChecked = 0; saveTeam();
   closeBoard();
-  chatAbout = msgAbout = msgAlert = null;
+  chatAbout = msgAbout = msgAlert = msgReply = null;
+  draft = [];
+  for (const u of photoReady.values()) URL.revokeObjectURL(u);
+  photoReady.clear();
   $("c-text").value = "";
   tab = "tasks";
   checkSession();
@@ -2396,7 +2948,7 @@ $("forgot").onclick = async () => {
   const { error } = await auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   msg.style.color = error ? "var(--red)" : "var(--green)";
   msg.textContent = error ? (/rate limit/i.test(error.message) ? "محاولات كثيرة، جرب بعد ساعة. أو غيّرها من برنامج الكمبيوتر" : error.message)
-                          : "✓ انرسل لك إيميل. افتح الرابط اللي فيه وحط كلمة مرور جديدة";
+                          : "انرسل لك إيميل. افتح الرابط اللي فيه وحط كلمة مرور جديدة";
 };
 
 // جا من رابط "نسيت كلمة المرور"
@@ -2418,7 +2970,7 @@ if (desk) {
   setInterval(tell, 400);
   for (const e of ["focus", "blur"]) addEventListener(e, () => { tell(); if (e === "focus" && userId) { sync(); teamSync(); if (chatOpen()) render(); } });
   window.deskHidden = () => { deskAway = true; };
-  window.deskShown = (where) => { deskAway = false; if (where) openFrom(where); if (userId) { sync(); teamSync(); render(); } else start(); };
+  window.deskShown = (where) => { deskAway = false; setTimeout(() => { if (document.activeElement === $("gear")) $("gear").blur(); }, 60); if (where) openFrom(where); if (userId) { sync(); teamSync(); render(); } else start(); };
   let soon;
   window.deskChanged = () => { clearTimeout(soon); soon = setTimeout(() => { if (team.state !== "ok") teamChecked = 0; if (userId) { sync(); teamSync(); } }, 80); };
   $("desk-startup").onchange = async (e) => { if ((await tryDesk("startup", e.target.checked)).error) { e.target.checked = !e.target.checked; toast("ما زبطت، جرب مرة ثانية"); } };
@@ -2427,7 +2979,7 @@ if (desk) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyN") { e.preventDefault(); if (chatOpen()) $("c-text").focus(); else if (!$("fab").classList.contains("hidden")) $("fab").click(); }
     if (e.key !== "Escape" || boardUi) return;
     const d = [...document.querySelectorAll(".dialog")].at(-1);
-    if (d) d.remove(); else if ($("sheet").classList.contains("open")) closeSheet(); else window.pywebview.api.hide();
+    if (d) d.remove(); else if (chatOpen() && msgReply) { msgReply = null; paintComposer(); } else if ($("sheet").classList.contains("open")) closeSheet(); else window.pywebview.api.hide();
   });
 }
 
@@ -2447,7 +2999,7 @@ async function start() {
     if (++beat % 2 === 0) sync();
     if (beat % 2 === 0 || boardUi || chatOpen()) teamSync();
   }, 2000);
-  ticker = setInterval(() => { if (tab !== "settings") render(); }, 30000);
+  ticker = setInterval(() => { if (tab !== "settings" && !document.querySelector(".msg-row.drag")) render(); }, 30000);
 }
 
 // سفاري الآيفون ما يشغّل :active إلا لو فيه مستمع لمس
