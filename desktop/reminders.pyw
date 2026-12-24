@@ -1,4 +1,7 @@
 import calendar
+import functools
+import gc
+import importlib.util
 import json
 import os
 import subprocess
@@ -23,8 +26,10 @@ else:
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
+import cards  # noqa: E402
 import cloud  # noqa: E402
 import team  # noqa: E402
+import window  # noqa: E402
 
 CLOUD = cloud.Cloud(APP_DIR)
 TEAM = CLOUD.team = team.Team(CLOUD, APP_DIR)
@@ -65,6 +70,7 @@ MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "�
           "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 
 
+@functools.lru_cache(maxsize=None)
 def font(size=13, weight="normal", **kw):
     return ctk.CTkFont(family=FONT, size=size, weight=weight, **kw)
 
@@ -318,7 +324,15 @@ class Toast:
 class App:
     def __init__(self, start_hidden=False):
         ctk.set_appearance_mode("dark")
+        # بايثون ينظف الذاكرة من أي خيط. لو نظّف خطوط النافذة من خيط المزامنة، كل واحد ينتظر الثاني
+        # ويتجمد البرنامج للأبد. فنوقف التنظيف التلقائي ونسويه بأنفسنا من خيط النافذة بس.
+        gc.disable()
+        # كل حركة رسم تنتظر دورها مع المزامنة. نقصّر الدور من 5 ملي ثانية عشان النافذة ما تثقل
+        sys.setswitchinterval(0.0005)
         self.items = load()
+        self.hidden, self.leaving = start_hidden, False
+        self.web = None        # النافذة اللي ترسم بكرت الشاشة، أو None لو نستخدم القديمة
+        self.want_show = None  # طلب فتح ينتظر النافذة تجهز
         self.root = ctk.CTk(fg_color=BG)
         r = self.root
         r.title("تذكيراتي")
@@ -356,6 +370,10 @@ class App:
         self.tick()
         self.watch_show_flag()
         self.auto_refresh()
+        self.tidy()
+        self.fit_job = None
+        if not IS_MAC:
+            r.bind("<Configure>", self.moved, add="+")
         if self.widget_prefs().get("on"):
             self.open_widget()
             self.widget_switch.select()
@@ -363,11 +381,14 @@ class App:
         self.login_win = None
         CLOUD.on_remote = lambda changes: self.root.after(0, self.apply_remote, changes)
         CLOUD.on_logout = lambda: self.root.after(0, self.paint_cloud)
+        r.bind("<FocusIn>", lambda e: self.team_view.focused(), add="+")
         TEAM.on_change = lambda: self.root.after(0, self.team_changed)
+        CLOUD.on_pushed = lambda: self.web and self.web.send(cmd="changed")
+        self.start_web()
         if CLOUD.logged_in:
             CLOUD.track(self.items)
-            CLOUD.start()
-        elif not start_hidden:
+            r.after(50, CLOUD.start)  # بعد ما تشتغل النافذة، وإلا أول تحديث يضيع ويوقف المزامنة
+        elif not start_hidden and not self.web:
             r.after(400, self.open_login)
         self.paint_cloud()
 
@@ -561,8 +582,6 @@ class App:
     def render_widget(self):
         if self.widget is None:
             return
-        for c in self.widget_body.winfo_children():
-            c.destroy()
         all_tasks = [i for i in self.items if kind(i) == "task"]
         p = self.projects_by_id().get(self.widget_prefs().get("project"))
         if p:
@@ -573,6 +592,12 @@ class App:
         done = len(all_tasks) - len(tasks)
 
         now = datetime.now()
+        sig = repr((p, [(id(i), i["title"], i.get("urgent")) for i in tasks], done, now.date()))
+        if sig == getattr(self.widget_body, "sig", None):
+            return
+        self.widget_body.sig = sig
+        for c in self.widget_body.winfo_children():
+            c.destroy()
         left = f"  •  باقي {len(tasks)}" if tasks else ""
         self.widget_sub.configure(text=f"{DAYS[now.weekday()]} {now.day} {MONTHS[now.month - 1]}{left}")
         self.widget_bar.set(done / len(all_tasks) if all_tasks else 0)
@@ -725,7 +750,77 @@ class App:
         self.close_quick()
         self.open_quick()
 
-    def show(self):
+    # ---------- النافذة على كرت الشاشة ----------
+    def start_web(self):
+        if IS_MAC or not importlib.util.find_spec("webview"):
+            return
+        self.root.withdraw()
+        if not self.hidden:
+            self.want_show = ("",)
+        self.web = window.Window({
+            "session": lambda: CLOUD.who(),
+            "token": lambda: {"token": CLOUD._token(), "exp": CLOUD.session["expires_at"]},
+            "login": self.web_login, "logout": lambda: self.on_tk(self.logout),
+            "password": CLOUD.change_password, "wake": CLOUD._wake.set,
+            "prefs": lambda: self.on_tk(lambda: {"startup": startup_enabled(), "widget": self.widget is not None, "os": OS_NAME}),
+            "startup": lambda on: self.on_tk(lambda: set_startup(bool(on))),
+            "widget": lambda on: self.on_tk(lambda: bool(on) != (self.widget is not None) and self.toggle_widget()),
+        }, lambda: self.root.after(0, self.web_ready), lambda: self.root.after(0, self.web_lost), self.WEB_URL)
+        self.root.after(45_000, self.web_late, self.web)
+
+    WEB_URL = window.SITE
+
+    def on_tk(self, fn):
+        """ينفذ شي في خيط الواجهة ويرجّع نتيجته."""
+        out, done = [], threading.Event()
+
+        def run():
+            try:
+                out.append((fn(), None))
+            except Exception as err:  # noqa: BLE001
+                out.append((None, err))
+            done.set()
+        self.root.after(0, run)
+        if not done.wait(15):
+            raise OSError("busy")
+        if out[0][1]:
+            raise out[0][1]
+        return out[0][0]
+
+    def web_login(self, email, password):
+        CLOUD.login(email, password)
+
+        def entered():
+            CLOUD.track(self.items)
+            CLOUD.start()
+            self.paint_cloud()
+        self.on_tk(entered)
+
+    def web_ready(self):
+        if self.want_show:
+            self.web.show(self.want_show[0])
+            self.want_show = None
+
+    def web_late(self, which):
+        """ما جهزت؟ (ما فيه نت أول مرة، أو المحرك ناقص): نرجع للنافذة القديمة."""
+        if self.web is which and not which.ready:
+            which.close()
+
+    def web_lost(self):
+        if self.web is None or self.leaving:
+            return
+        self.web = None
+        if self.want_show:
+            self.want_show = None
+            self.show()
+
+    def show(self, where=""):
+        if self.web:
+            if self.web.ready:
+                self.web.show(where)
+            else:
+                self.want_show = (where,)
+            return
         self.root.deiconify()
         self.root.state("normal")
         self.root.lift()
@@ -738,6 +833,9 @@ class App:
         self.root.withdraw()
 
     def quit(self):
+        self.leaving = True
+        if self.web:
+            self.web.close()
         if self.tray:
             self.tray.stop()
         self.root.destroy()
@@ -750,6 +848,39 @@ class App:
                 pass
             self.show()
         self.root.after(700, self.watch_show_flag)
+
+    def fit_screen(self):
+        """شاشة مكبّرة أو صغيرة: النافذة ما تطلع أطول من الشاشة، وإلا تختفي خانة الكتابة تحت."""
+        self.fit_job = None
+        r, user = self.root, ctypes.WinDLL("user32")
+        if r.state() != "normal" or not r.winfo_viewable():
+            return
+        info = (ctypes.c_long * 10)(40)
+        frame = (ctypes.c_long * 4)()
+        user.GetAncestor.restype = user.MonitorFromWindow.restype = ctypes.c_void_p
+        top = ctypes.c_void_p(user.GetAncestor(ctypes.c_void_p(r.winfo_id()), 2))
+        user.GetMonitorInfoW(ctypes.c_void_p(user.MonitorFromWindow(top, 2)), info)
+        user.GetWindowRect(top, frame)
+        k, edge = cards.scale_of(r), (frame[3] - frame[1]) - r.winfo_height()
+        room = int((info[8] - info[6] - edge) / k)  # ارتفاع الشاشة بدون شريط المهام
+        r.minsize(480, min(760, room))
+        # ما فيه مكان كفاية: نشيل الترحيب من فوق
+        if room < 800 and self.head.winfo_manager():
+            self.head.pack_forget()
+        elif room >= 800 and not self.head.winfo_manager():
+            self.head.pack(fill="x", padx=26, pady=(24, 0), before=self.main_tabs)
+        if r.winfo_height() > room * k + 2:
+            r.geometry(f"{round(r.winfo_width() / k)}x{room}+{frame[0]}+{info[6]}")
+
+    def moved(self, e):
+        if e.widget is self.root:
+            if self.fit_job:
+                self.root.after_cancel(self.fit_job)
+            self.fit_job = self.root.after(400, self.fit_screen)
+
+    def tidy(self, n=0):
+        gc.collect(2 if n % 6 == 5 else 1)
+        self.root.after(10_000, self.tidy, n + 1)
 
     def auto_refresh(self):
         # كل دقيقة: يحدّث المتأخر والتاريخ والترحيب (إلا لو تعدّل شي)
@@ -768,7 +899,7 @@ class App:
     def build(self):
         r = self.root
 
-        head = ctk.CTkFrame(r, fg_color="transparent")
+        head = self.head = ctk.CTkFrame(r, fg_color="transparent")
         head.pack(fill="x", padx=26, pady=(24, 0))
         self.hello = ctk.CTkLabel(head, text="", font=font(28, "bold"), text_color=TEXT, anchor="e")
         self.hello.pack(fill="x")
@@ -778,7 +909,7 @@ class App:
         self.main_tabs = self.seg(r, ["الفريق", "التذكيرات", "المهام"], self.switch_section, height=44)
         self.main_tabs.pack(fill="x", padx=26, pady=(16, 0))
 
-        prog = ctk.CTkFrame(r, corner_radius=18, fg_color=CARD)
+        prog = self.prog = ctk.CTkFrame(r, corner_radius=18, fg_color=CARD)
         prog.pack(fill="x", padx=26, pady=(12, 0))
         row = ctk.CTkFrame(prog, fg_color="transparent")
         row.pack(fill="x", padx=18, pady=(14, 6))
@@ -820,6 +951,8 @@ class App:
                                            scrollbar_button_color=FIELD,
                                            scrollbar_button_hover_color=MUTED)
         self.list.pack(fill="both", expand=True, padx=(18, 14), pady=(8, 8))
+        self.rows = cards.Rows(self, BG)
+        self.curtain = cards.Curtain(self, IS_MAC)
 
     def entry(self, parent, placeholder, cmd):
         e = ctk.CTkEntry(parent, height=44, corner_radius=12, fg_color=FIELD, border_width=0,
@@ -1073,6 +1206,7 @@ class App:
         self.flash_job = self.root.after(4000, lambda: self.flash_lbl.configure(text=""))
 
     def switch_section(self, section):
+        self.curtain.close()
         self.section = section
         self.main_tabs.set(section)
         self.task_form.pack_forget()
@@ -1089,13 +1223,17 @@ class App:
         self.refresh()
 
     def show_view(self, view):
+        self.curtain.close()
         self.view = view
         self.refresh()
 
     def team_changed(self):
         # تعديل جا من واحد من الفريق (وما نمسح شي قاعد تكتبه)
-        if self.section == "الفريق" and (not self.editing or TEAM.state != "none"):
+        if self.section == "الفريق" and (not self.editing or TEAM.state != "none") and self.team_view.stale():
             self.refresh()
+        self.team_view.news()
+        if self.web:
+            self.web.send(cmd="changed")
 
     def focus_input(self):
         if self.section == "الفريق":
@@ -1104,36 +1242,40 @@ class App:
         (self.task_title if self.section == "المهام" else self.title).focus()
 
     # ---------- كروت ----------
-    def base_card(self, it, done, title_color, meta, meta_color, toggle):
-        c = ctk.CTkFrame(self.list, corner_radius=16, fg_color=CARD)
-        c.pack(fill="x", pady=5, padx=(0, 4))
-        ctk.CTkButton(
-            c, text="✓" if done else "", width=30, height=30, corner_radius=15,
-            fg_color=GREEN if done else "transparent", hover_color=GREEN if done else FIELD,
-            border_width=2, border_color=GREEN if done else MUTED, text_color="#06130d", border_spacing=0,
-            font=font(14, "bold"), command=toggle).pack(side="right", padx=(8, 16), pady=16)
-        mid = ctk.CTkFrame(c, fg_color="transparent")
-        mid.pack(side="right", fill="x", expand=True, pady=12)
-        lbl = ctk.CTkLabel(mid, text=it["title"], anchor="e", justify="right", wraplength=240,
-                           text_color=title_color, font=font(15, "bold", overstrike=done))
-        lbl.pack(fill="x")
-        lbl.bind("<Double-Button-1>", lambda e: self.start_edit(it, mid, lbl))
-        if meta:
-            ctk.CTkLabel(mid, text=meta, anchor="e", font=font(12), text_color=meta_color).pack(fill="x")
-        left = ctk.CTkFrame(c, fg_color="transparent")
-        left.pack(side="left", padx=10)
-        ctk.CTkButton(left, text="✕", width=30, height=30, corner_radius=15, fg_color="transparent",
-                      hover_color="#3a2128", text_color=MUTED, font=font(13),
-                      command=lambda: self.delete(it)).pack()
-        return c, left
+    @property
+    def box(self):
+        return self.rows.holder()
 
-    def start_edit(self, it, parent, lbl):
+    def card(self, width=None, master=None):
+        return cards.Card(self, sys.modules[__name__], team.rtl, width, master)
+
+    def base_card(self, it, done, title_color, meta, meta_color, toggle, flag=None):
+        c = self.card()
+        w = c.width - 4
+        right, left = w - 54, 52
+        title = c.lines(it["title"], 15, True, right - left - 6, over=done)
+        th, mh = c.height(title, 15, True), c.height("م", 12) if meta else 0
+        h = max(62, th + mh + 24)
+        top = 5 + (h - th - mh) / 2
+        c.text(right, top, title, 15, title_color, True, over=done)
+        if meta:
+            c.text(right, top + th, team.rtl(meta), 12, meta_color)
+        c.tick(w - 31, 5 + h / 2, done, toggle)
+        y = 5 + h / 2 - (29 if flag else 15)
+        c.button(10, y, "✕", lambda: self.delete(it), MUTED)
+        if flag:
+            c.button(10, y + 30, flag[0], lambda: self.toggle_urgent(it), flag[1], h=26)
+        c.back(0, 5, w, 5 + h, 16, CARD)
+        c.bind("<Double-Button-1>", lambda e: left * c.k < e.x < right * c.k and self.start_edit(it, c, left, right, 5 + h / 2))
+        c.done(h + 10)
+
+    def start_edit(self, it, c, left, right, y):
         self.editing = True
-        e = ctk.CTkEntry(parent, height=34, corner_radius=10, fg_color=FIELD, border_width=1,
+        self.rows.spoil(it["id"])
+        e = ctk.CTkEntry(c, width=right - left, height=34, corner_radius=10, fg_color=FIELD, border_width=1,
                          border_color=ACCENT, justify="right", font=font(15, "bold"), text_color=TEXT)
         e.insert(0, it["title"])
-        e.pack(fill="x", before=lbl)
-        lbl.pack_forget()
+        c.create_window(c.px(right), c.px(y), window=e, anchor="e")
         e.focus()
         e.select_range(0, "end")
 
@@ -1156,14 +1298,13 @@ class App:
         # لو نعرض كل الأقسام، نكتب اسم قسم المهمة تحتها بلونه
         p = self.projects_by_id().get(it.get("project")) if self.project is None else None
         meta, meta_color = (f"●  {p['name']}", p["color"]) if p else ("", MUTED)
-        c, left = self.base_card(it, done, MUTED if done else TEXT, meta, MUTED if done else meta_color,
-                                 lambda: self.toggle_task(it))
-        if not done:
-            urgent = it.get("urgent", False)
-            ctk.CTkButton(left, text="🔥" if urgent else "⚑", width=30, height=26, corner_radius=13,
-                          fg_color="transparent", hover_color=FIELD,
-                          text_color=URGENT if urgent else MUTED, font=font(13),
-                          command=lambda: self.toggle_urgent(it)).pack()
+        self.rows.add(it["id"], (id(it), it["title"], done, it.get("urgent"), meta, meta_color),
+                      lambda: self.draw_task(it, done, meta, meta_color))
+
+    def draw_task(self, it, done, meta, meta_color):
+        flag = None if done else ("🔥", URGENT) if it.get("urgent") else ("⚑", MUTED)
+        self.base_card(it, done, MUTED if done else TEXT, meta, MUTED if done else meta_color,
+                       lambda: self.toggle_task(it), flag)
 
     def reminder_card(self, it, show_day):
         now = datetime.now()
@@ -1190,23 +1331,39 @@ class App:
         elif not done and due_dt(it) < now:
             meta += "  •  فات وقته"
             color = RED
-        self.base_card(it, done, MUTED if done else TEXT, meta, color,
-                       lambda: self.toggle_reminder(it))
+        self.rows.add(it["id"], (id(it), it["title"], done, meta, color), lambda: self.base_card(
+            it, done, MUTED if done else TEXT, meta, color, lambda: self.toggle_reminder(it)))
 
     def group_title(self, text, color, count, action=None):
-        row = ctk.CTkFrame(self.list, fg_color="transparent")
-        row.pack(fill="x", pady=(12, 2), padx=6)
-        ctk.CTkLabel(row, text=text, font=font(14, "bold"), text_color=color).pack(side="right")
-        ctk.CTkLabel(row, text=str(count), font=font(12), text_color=MUTED).pack(side="right", padx=8)
+        self.rows.add(f"title {text}", (text, color, count), lambda: self.draw_title(text, color, count, action))
+
+    def draw_title(self, text, color, count, action):
+        c = self.card()
+        x = c.width - 10
+        c.text(x, 14, team.rtl(text), 14, color, True)
+        c.text(x - c.measure(team.rtl(text), 14, True) - 8, 16, team.rtl(str(count)), 12, MUTED)
         if action:
-            label, cmd = action
-            ctk.CTkButton(row, text=label, width=70, height=26, corner_radius=13, fg_color="transparent",
-                          hover_color=FIELD, text_color=MUTED, font=font(12), command=cmd).pack(side="left")
+            c.button(6, 11, action[0], action[1], MUTED, size=12, h=26, w=40, back=BG)
+        c.done(38)
+
+    def label(self, key, text, color, size=12, bold=True, y=(10, 2), side="center"):
+        """سطر كلام في القائمة."""
+        def draw():
+            c = self.card()
+            x, anchor = {"center": (c.width / 2, "n"), "left": (10, "nw")}[side]
+            c.text(x, y[0], text, size, color, bold, anchor=anchor, justify="center")
+            c.done(y[0] + y[1] + c.height(text, size, bold))
+        self.rows.add(key, (text, color), draw)
 
     def empty(self, msg):
-        ctk.CTkLabel(self.list, text=msg, font=font(15), text_color=MUTED).pack(pady=50)
+        self.label("empty", msg if "\u202b" in msg else team.rtl(msg), MUTED, 15, False, (50, 50))
 
     def refresh(self):
+        if self.web:  # الصفحات في النافذة الثانية، وهنا بس الويدجت والأيقونة
+            self.editing = False
+            self.render_widget()
+            self.tray_title()
+            return
         now = datetime.now()
         today = now.strftime("%Y-%m-%d")
         greet = "صباح الخير" if 4 <= now.hour < 12 else "مساء الخير" if now.hour < 18 else "هلا والله"
@@ -1214,8 +1371,8 @@ class App:
         self.date_lbl.configure(text=f"{DAYS[now.weekday()]}، {now.day} {MONTHS[now.month - 1]} {now.year}")
 
         self.editing = False
-        for w in self.list.winfo_children():
-            w.destroy()
+        view = {"المهام": self.project, "الفريق": self.team_view.view}.get(self.section, self.view)
+        self.rows.begin((self.section, view))
 
         if self.section == "المهام":
             self.refresh_tasks()
@@ -1223,8 +1380,13 @@ class App:
             self.team_view.render()
         else:
             self.refresh_reminders(today)
+        self.rows.end()
 
+        self.team_view.paint_badge()
         self.render_widget()
+        self.tray_title()
+
+    def tray_title(self):
         pending = sum(1 for i in self.items if kind(i) == "task" and not i["done"])
         if getattr(self, "tray", None):
             self.tray.title = f"تذكيراتي — {pending} مهام باقية" if pending else "تذكيراتي"
@@ -1287,6 +1449,29 @@ class App:
             self.empty("يومك فاضي 🎉\nأضف تذكير من فوق" if self.view == "اليوم" else "ما فيه تذكيرات بعد")
 
     # ---------- المزامنة ----------
+    def background(self, work, done):
+        """ينفذ شي على النت بدون ما يجمّد النافذة. done تاخذ الخطأ، أو None لو زبط."""
+        out = []
+
+        def run():
+            try:
+                work()
+                out.append(None)
+            except Exception as err:  # noqa: BLE001
+                out.append(err)
+
+        def check():
+            if out:
+                done(out[0])
+            else:
+                self.root.after(40, check)
+        threading.Thread(target=run, daemon=True).start()
+        check()
+
+    @staticmethod
+    def net_error(err):
+        return cloud.auth_message(err) if isinstance(err, cloud.AuthError) else "ما قدرت أتصل، تأكد من النت"
+
     def paint_cloud(self):
         if not CLOUD.logged_in:
             self.cloud_btn.configure(text="☁️  سجّل دخول للمزامنة", text_color=URGENT)
@@ -1332,16 +1517,17 @@ class App:
             if len(p) < 6:
                 msg.configure(text="قصيرة، خلها 6 حروف أو أكثر", text_color=RED)
                 return
-            try:
-                CLOUD.change_password(p)
-            except cloud.AuthError as err:
-                msg.configure(text=cloud.auth_message(err), text_color=RED)
-                return
-            except OSError:
-                msg.configure(text="ما قدرت أتصل، تأكد من النت", text_color=RED)
-                return
-            msg.configure(text="✓ تغيّرت. ادخل فيها من الجوال", text_color=GREEN)
-            w.after(2500, w.destroy)
+
+            def done(err):
+                if not w.winfo_exists():
+                    return
+                if err:
+                    msg.configure(text=self.net_error(err), text_color=RED)
+                    return
+                msg.configure(text="✓ تغيّرت. ادخل فيها من الجوال", text_color=GREEN)
+                w.after(2500, w.destroy)
+            msg.configure(text="لحظة...", text_color=MUTED)
+            self.background(lambda: CLOUD.change_password(p), done)
 
         ctk.CTkButton(w, text="حفظ", height=40, corner_radius=12, fg_color=ACCENT, hover_color=ACCENT_HOVER,
                       font=font(14, "bold"), command=go).pack(fill="x", padx=24, pady=(8, 0))
@@ -1349,6 +1535,9 @@ class App:
         w.after(100, lambda: (w.lift(), w.focus_force(), pw.focus()))
 
     def open_login(self):
+        if self.web:
+            self.show()
+            return
         if self.login_win is not None:
             self.login_win.lift()
             return
@@ -1378,31 +1567,39 @@ class App:
                            justify="right", anchor="e")
         msg.pack(fill="x", padx=26, pady=(8, 0))
 
+        busy, entered = [], []
+
         def go(new):
             e, p = email.get().strip(), pw.get()
             if not e or not p:
                 msg.configure(text="اكتب الإيميل وكلمة المرور", text_color=RED)
                 return
+            if busy:
+                return
+            busy.append(1)
             msg.configure(text="لحظة...", text_color=MUTED)
-            w.update_idletasks()
-            try:
-                if new and not CLOUD.signup(e, p):
-                    msg.configure(text="✓ انرسل لك إيميل تأكيد. اضغط الرابط اللي فيه، "
-                                       "وبعدها ارجع هنا واضغط دخول", text_color=GREEN)
-                    return
-                if not new:
+
+            def work():
+                if new:
+                    entered.append(CLOUD.signup(e, p))
+                else:
                     CLOUD.login(e, p)
-            except cloud.AuthError as err:
-                msg.configure(text=cloud.auth_message(err), text_color=RED)
-                return
-            except OSError:
-                msg.configure(text="ما قدرت أتصل، تأكد من النت", text_color=RED)
-                return
-            self.close_login()
-            CLOUD.track(self.items)
-            CLOUD.start()
-            self.paint_cloud()
-            self.refresh()
+                    entered.append(True)
+
+            def done(err):
+                busy.clear()
+                ok = entered.pop() if entered else False
+                if err or not ok:
+                    if w.winfo_exists():
+                        msg.configure(text=self.net_error(err) if err else "✓ انرسل لك إيميل تأكيد. اضغط الرابط اللي فيه، "
+                                      "وبعدها ارجع هنا واضغط دخول", text_color=RED if err else GREEN)
+                    return
+                self.close_login()
+                CLOUD.track(self.items)
+                CLOUD.start()
+                self.paint_cloud()
+                self.refresh()
+            self.background(work, done)
 
         row = ctk.CTkFrame(w, fg_color="transparent")
         row.pack(fill="x", padx=26, pady=(12, 0))
@@ -1443,6 +1640,8 @@ class App:
         save(self.items, sync=False)
         CLOUD.accept_remote(self.items)
         self.paint_cloud()
+        if self.web:
+            self.web.send(cmd="changed")
         if not self.editing:
             self.refresh()
 
@@ -1476,8 +1675,6 @@ class App:
 
     def paint_projects(self):
         bar = self.proj_bar
-        for c in bar.winfo_children():
-            c.destroy()
         projects = self.projects()
         if self.project is not None and self.project not in {p["id"] for p in projects}:
             self.project = None  # انحذف القسم من جهاز ثاني
@@ -1485,32 +1682,38 @@ class App:
         for i in self.items:
             if kind(i) == "task" and not i["done"]:
                 counts[i.get("project")] = counts.get(i.get("project"), 0) + 1
+        sig = repr((projects, counts, self.project, self.sub_holder.winfo_width()))
+        if sig == getattr(bar, "sig", None):
+            return
+        bar.sig = sig
+        for c in bar.winfo_children():
+            c.destroy()
+
+        k = cards.scale_of(self.root)
+        c = self.card(max(self.sub_holder.winfo_width(), round(488 * k)) / k, bar)
+        c.pack(fill="x")
+        x = c.width
 
         def chip(text, on, color, cmd, pid=None):
-            b = ctk.CTkButton(bar, text=text, height=32, corner_radius=16, font=font(13, "bold" if on else "normal"),
-                              width=10, fg_color=color if on else FIELD, hover_color=FIELD_HOVER,
-                              text_color="#0d0e13" if on else TEXT, command=cmd)
-            b.pack(side="right", padx=(0, 6))
+            nonlocal x
+            tag = f"b{c.n + 1}"
+            x = c.button(x, 0, team.rtl(text), cmd, "#0d0e13" if on else color if pid else TEXT, bold=on,
+                         fill=color if on else FIELD, h=32, side="right") - 6
             if pid:
-                b.bind("<Button-3>", lambda e: self.project_menu(pid, e))
-                if IS_MAC:
-                    b.bind("<Button-2>", lambda e: self.project_menu(pid, e))
-            return b
+                for key in ("<Button-3>", "<Button-2>") if IS_MAC else ("<Button-3>",):
+                    c.tag_bind(tag, key, lambda e: self.project_menu(pid, e))
 
         total = sum(counts.values())
         chip(f"الكل  {total}" if total else "الكل", self.project is None, ACCENT, lambda: self.pick_project(None))
         for p in projects:
             n = counts.get(p["id"], 0)
-            on = self.project == p["id"]
-            label = f"●  {p['name']}" + (f"  {n}" if n else "")
-            b = chip(label, on, p["color"], lambda pid=p["id"]: self.pick_project(pid), p["id"])
-            if not on:
-                b.configure(text_color=p["color"])
-        ctk.CTkButton(bar, text="＋  قسم", height=32, width=10, corner_radius=16, font=font(13),
-                      fg_color="transparent", border_width=1, border_color=FIELD_HOVER, hover_color=FIELD,
-                      text_color=MUTED, command=self.new_project).pack(side="right")
+            chip(f"●  {p['name']}" + (f"  {n}" if n else ""), self.project == p["id"], p["color"],
+                 lambda pid=p["id"]: self.pick_project(pid), p["id"])
+        c.button(x, 0, team.rtl("＋  قسم"), self.new_project, MUTED, h=32, side="right", back=BG, line=FIELD_HOVER)
+        c.done(33)
 
     def pick_project(self, pid):
+        self.curtain.close()
         self.project = pid
         p = self.projects_by_id().get(pid)
         self.task_title.configure(placeholder_text=f"مهمة جديدة في «{p['name']}»" if p else

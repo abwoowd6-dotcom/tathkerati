@@ -1,4 +1,4 @@
-﻿const CACHE = "reminders-v5";
+const CACHE = "reminders-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -11,40 +11,50 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// ط§ظ„ظ†طھ ط£ظˆظ„ ط¹ط´ط§ظ† ط§ظ„طھط­ط¯ظٹط«ط§طھ طھظˆطµظ„طŒ ظˆط§ظ„ظ†ط³ط®ط© ط§ظ„ظ…ط­ظپظˆط¸ط© ظ„ظˆ ظ…ط§ ظپظٹظ‡ ظ†طھ
+// النت أول عشان التحديثات توصل، والنسخة المحفوظة لو ما فيه نت
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.hostname.endsWith("supabase.co")) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (res.ok && (url.origin === location.origin || url.hostname === "cdn.jsdelivr.net")) {
+        if (res.ok && !url.search && (url.origin === location.origin || url.hostname === "cdn.jsdelivr.net")) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
 
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data.json(); } catch { d = { title: e.data?.text() || "طھط°ظƒظٹط±" }; }
-  e.waitUntil(self.registration.showNotification(d.head || "âڈ° طھط°ظƒظٹط±", {
-    body: d.title + (d.when ? `\n${d.when}` : ""),
-    tag: d.tag,
-    icon: "icon-192.png",
-    badge: "icon-192.png",
-  }));
+  try { d = e.data.json(); } catch { d = { title: e.data?.text() || "تذكير" }; }
+  e.waitUntil((async () => {
+    await self.registration.showNotification(d.head || "⏰ تذكير", {
+      body: d.title + (d.when ? `\n${d.when}` : ""),
+      tag: d.tag,
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      requireInteraction: !!d.important,
+      data: { open: d.open },
+    });
+    // رسالة عادية والتطبيق مفتوح قدامك: بتشوفها داخله، فما يحتاج الإشعار يظل
+    if (d.open !== "chat" || d.important) return;
+    const list = await self.clients.matchAll({ type: "window" });
+    if (!list.some((c) => c.visibilityState === "visible")) return;
+    for (const n of await self.registration.getNotifications({ tag: d.tag })) n.close();
+  })());
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  const open = e.notification.data?.open;
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const c of list) if ("focus" in c) return c.focus();
-      return self.clients.openWindow("./");
+      for (const c of list) if ("focus" in c) { if (open) c.postMessage({ open }); return c.focus(); }
+      return self.clients.openWindow(open ? `./?open=${open}` : "./");
     })
   );
 });

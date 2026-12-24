@@ -3,11 +3,13 @@
 الملف المحلي يظل نسخة على الجهاز: لو انقطع النت البرنامج يشتغل عادي،
 والتعديلات تنتظر في الطابور لين يرجع النت.
 """
+import base64
 import json
 import os
 import ssl
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -71,6 +73,7 @@ class Cloud:
         self.session_file = os.path.join(app_dir, "session.json")
         self.state_file = os.path.join(app_dir, "sync_state.json")
         self.lock = threading.Lock()
+        self.token_lock = threading.Lock()  # تجديد الدخول مرة وحدة، حتى لو طلبه أكثر من خيط
         self.session = self._read(self.session_file, None)
         st = self._read(self.state_file, {})
         self.since = st.get("since")          # آخر وقت سحبنا فيه من السيرفر
@@ -78,6 +81,7 @@ class Cloud:
         self.known = st.get("known")          # آخر نسخة معروفة من كل عنصر، عشان نعرف وش تغيّر
         self.on_remote = None                 # تنادى بالعناصر الجاية من السيرفر
         self.on_logout = None
+        self.on_pushed = None                 # انحفظ شي من هذا الجهاز في السيرفر
         self.team = None                      # مزامنة قسم الفريق (team.py)
         self.online = False
         self._wake = threading.Event()
@@ -110,6 +114,14 @@ class Cloud:
     @property
     def email(self):
         return (self.session or {}).get("email", "")
+
+    def who(self):
+        """رقم وإيميل المسجّل، أو None."""
+        if not self.session:
+            return None
+        part = self.session["access_token"].split(".")[1]
+        info = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return {"uid": info["sub"], "email": self.email}
 
     def _store_session(self, res):
         self.session = {
@@ -151,6 +163,10 @@ class Cloud:
             self.team.logout()
 
     def _token(self):
+        with self.token_lock:
+            return self._fresh_token()
+
+    def _fresh_token(self):
         s = self.session
         if not s:
             raise AuthError("not logged in")
@@ -218,6 +234,8 @@ class Cloud:
                     self.on_logout()
             except (OSError, ValueError):
                 self.online = False
+            except Exception:  # noqa: BLE001  خطأ واحد ما يوقف المزامنة لين تقفل البرنامج
+                traceback.print_exc()
 
     def _push(self):
         with self.lock:
@@ -232,6 +250,8 @@ class Cloud:
                 if self.queue.get(k, "missing") == v:  # ما تغيّر وإحنا نرفع
                     del self.queue[k]
             self._save_state()
+        if self.on_pushed:
+            self.on_pushed()
 
     def _pull(self):
         q = "select=id,data,deleted,updated_at&order=updated_at.asc"
@@ -240,10 +260,12 @@ class Cloud:
         rows = _request("GET", "/rest/v1/items?" + q, token=self._token()) or []
         if not rows:
             return
+        last = max(r["updated_at"] for r in rows)
         with self.lock:
-            self.since = max(r["updated_at"] for r in rows)
             # اللي عندنا تعديل محلي عليه لسا ما انرفع، نخليه (المحلي أحدث)
             rows = [r for r in rows if r["id"] not in self.queue]
-            self._save_state()
         if rows and self.on_remote:
             self.on_remote([(r["id"], None if r["deleted"] else r["data"]) for r in rows])
+        with self.lock:
+            self.since = last  # بعد ما وصلت للواجهة، عشان ما يضيع شي لو تعثّر التسليم
+            self._save_state()

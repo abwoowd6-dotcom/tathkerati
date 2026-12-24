@@ -35,7 +35,7 @@ echo "  $PY"
 # ---------- ملفات البرنامج ----------
 say "أنزّل البرنامج"
 mkdir -p "$APP"
-for f in reminders.pyw cloud.py team.py icon.ico icon.png; do
+for f in reminders.pyw cloud.py team.py board.py cards.py window.py icon.ico icon.png; do
   curl -fsSL "$BASE/$f?v=$(date +%s)" -o "$APP/$f"
 done
 
