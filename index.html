@@ -7,7 +7,7 @@
 <title>تذكيراتي</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تذكيراتي">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -110,7 +110,6 @@
   .badge { position: absolute; top: 1px; inset-inline-start: calc(50% + 8px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #ff7d7d; color: #2a0606;
            font-size: 11.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--band); }
   .typing .tabbar { display: none; }
-  .typing .panel { border-radius: 24px 24px 0 0; }
 
   /* ---------- الأعضاء وحالتهم ---------- */
   .mark { position: relative; flex: none; width: var(--s); height: var(--s); border-radius: 34%; display: grid; place-items: center; background: var(--c); color: #1d1206; }
@@ -354,13 +353,13 @@
   .board-card b { display: block; margin: 7px 6px 0; font-weight: 600; overflow-wrap: anywhere; line-height: 1.4; }
   .board-card small { display: block; margin: 0 6px; font-size: 13px; color: var(--muted); }
   .board { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: var(--band); color: var(--on-band); }
-  .board-head { display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; }
+  .board-head { display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 4px) 8px 6px; }
   .board-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 650; min-height: 44px; }
   .board-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .board-area { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 24px; background: var(--bg); }
   .board-area canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   .board-hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 3px 12px; border-radius: 11px; background: color-mix(in srgb, var(--bg) 84%, transparent); text-align: center; text-wrap: balance; font-size: 13.5px; color: var(--muted); pointer-events: none; }
-  .board-bar { padding: 10px 8px calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 10px); }
+  .board-bar { padding: 10px 8px max(10px, calc(env(safe-area-inset-bottom) - 10px)); }
   .board-row { display: flex; justify-content: center; gap: 2px; }
   .board-row + .board-row { margin-top: 8px; }
   .board-row .color { margin: 0 6px; }
@@ -414,6 +413,41 @@
   .col + .col { display: none; }
   .home-rem .col { display: none; }
   .home-rem .col + .col { display: block; }
+
+  /* ---------- الجوال ----------
+     الآيفون (26 وفوق) يحط بلور على أول الصفحة، إلا إذا الصفحة نفسها هي اللي تتحرك والعنوان مثبت فوقها بلون ثابت.
+     عشان كذا هنا: المستند يتحرك، والعنوان والتنقل وخانة الكتابة مثبتة (position: fixed). لا ترجعها لصندوق يتحرك داخل الصفحة. */
+  @media (max-width: 899.98px) {
+    html, body { height: auto; overflow: visible; }
+    html { min-height: 100%; overscroll-behavior-y: none; }
+    body { min-height: 100vh; background: var(--bg); }
+    html:has(.dialog), html:has(.sheet.open), html.locked { overflow: hidden; }
+    #app { position: static; display: block; background: none; }
+    .band { position: fixed; top: var(--vt, 0px); left: 0; right: 0; z-index: 20; background-color: var(--band); padding: calc(env(safe-area-inset-top) + 4px) 0 10px; }
+    .band-row { min-height: 42px; }
+    .band-title h1 { line-height: 1.2; }
+    .band-title small { line-height: 1.35; }
+    .band .seg { margin-top: 6px; }
+    .crew { margin-top: 4px; }
+    .panel { display: block; min-height: 100vh; overflow: visible; border-radius: 0; padding: var(--band-h, 0px) 0 var(--foot-h, 0px); }
+    .page { overflow: visible; }
+    .under { position: sticky; top: calc(var(--vt, 0px) + var(--band-h, 0px)); z-index: 10; background: var(--bg); }
+    /* الزوايا المدورة للصفحة: يرسمها الإطار فوقها */
+    .band::after, .tabbar::before { content: ""; position: absolute; left: 0; right: 0; height: 24px; pointer-events: none;
+      background: radial-gradient(circle at 100% var(--ry), transparent 23.5px, var(--band) 24px) left / 24px 24px no-repeat, radial-gradient(circle at 0 var(--ry), transparent 23.5px, var(--band) 24px) right / 24px 24px no-repeat; }
+    .band::after { top: calc(100% - .5px); --ry: 100%; }
+    .tabbar::before { bottom: calc(100% - .5px); --ry: 0%; }
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; background: var(--band); padding: 6px 10px max(8px, calc(env(safe-area-inset-bottom) - 14px)); }
+    .tab { height: 50px; }
+    .composer { position: fixed; bottom: var(--nav-h, 0px); left: 0; right: 0; z-index: 12; background: var(--bg); padding-top: 6px; }
+    .typing .composer { bottom: var(--kb, 0px); }
+    .fab { position: fixed; bottom: calc(var(--nav-h, 0px) + 16px); }
+    .board-head { position: sticky; top: 0; z-index: 1; background-color: var(--band); }
+    .typing .fab { display: none; }
+    .toast { top: calc(env(safe-area-inset-top) + 14px); }
+  }
+  /* آيفون 26: التطبيق المثبت يبدأ بشاشة أقصر من الحقيقية، وما تكبر إلا لو المستند بطول الشاشة كاملة */
+  @media (max-width: 899.98px) and (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); } }
 
   /* ---------- الشاشة العريضة ----------
      التنقل عمود على الجنب، والعنوان والأعضاء في سطر واحد، والمحتوى ياخذ العرض كامل */
@@ -949,10 +983,11 @@ function icon(name, size = 18) {
   return s;
 }
 
-// الصفحة بس هي اللي تتحرك، والإطار ثابت
-const page = $("page");
-const toTop = () => { page.scrollTop = 0; };
-const toBottom = () => { page.scrollTop = page.scrollHeight; };
+// الإطار ثابت واللي يتحرك الصفحة: في الجوال المستند نفسه (الآيفون يحتاجها كذا)، وفي الشاشة العريضة الصندوق اللي داخل
+const wideMq = matchMedia("(min-width: 900px)");
+const page = $("page"), mover = () => (wideMq.matches ? page : document.scrollingElement);
+const toTop = () => { mover().scrollTop = 0; };
+const toBottom = () => { mover().scrollTop = mover().scrollHeight; };
 
 let toastTimer;
 function toast(text) {
@@ -1061,8 +1096,7 @@ function empty(list, ic, text) {
 
 // ---------- الإطار: العنوان، والشريط اللي تحته، والتنقل ----------
 let lastMine = "tasks", chipsKey = "";
-const wideMq = matchMedia("(min-width: 900px)"); // شاشة عريضة: المهام والتذكيرات جنب بعض
-wideMq.addEventListener("change", () => { chipsKey = ""; if (userId) render(); });
+wideMq.addEventListener("change", () => { chipsKey = ""; fitFrame(); if (userId) render(); });
 const place = () => (tab === "settings" ? "settings" : tab === "team" ? teamView : "mine");
 function go(where) {
   closeSheet();
@@ -1675,9 +1709,9 @@ function teamTask(t) {
 }
 
 function renderTeam() {
-  const y = page.scrollTop;
+  const y = mover().scrollTop;
   drawTeam();
-  if (chatOpen() && chatStick) toBottom(); else page.scrollTop = y;
+  if (chatOpen() && chatStick) toBottom(); else mover().scrollTop = y;
 }
 
 // ---------- الأعضاء ومين شغال الحين ----------
@@ -2180,9 +2214,9 @@ function renderChat(box) {
   if (list.length > shown.length) {
     const b = el("button", "btn soft wide", "رسائل أقدم");
     b.onclick = () => {
-      const fromEnd = page.scrollHeight - page.scrollTop;
+      const fromEnd = mover().scrollHeight - mover().scrollTop;
       chatShown += CHAT_PAGE; chatStick = false; render();
-      page.scrollTop = page.scrollHeight - fromEnd;
+      mover().scrollTop = mover().scrollHeight - fromEnd;
     };
     log.append(b);
   }
@@ -2320,20 +2354,29 @@ function fitKeyboard() {
   root.style.setProperty("--kb", open ? `${up}px` : "0px");
   root.style.setProperty("--vt", open ? `${v.offsetTop}px` : "0px");
   root.classList.toggle("typing", open);
-  if (!open && scrollY) scrollTo(0, 0); // الآيفون أحيانًا يترك الصفحة مرفوعة بعد الكيبورد
+  if (!open && wideMq.matches && scrollY) scrollTo(0, 0); // الآيباد أحيانًا يترك الصفحة مرفوعة بعد الكيبورد
+  fitFrame();
+}
+// الأجزاء المثبتة تغطي المستند، فنترك تحتها مساحة بقدها بالضبط
+function fitFrame() {
+  const root = document.documentElement, set = (k, v) => { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); };
+  const nav = document.querySelector(".tabbar").offsetHeight, typing = root.classList.contains("typing");
+  set("--band-h", `${document.querySelector(".band").offsetHeight}px`);
+  set("--nav-h", `${nav}px`);
+  set("--foot-h", typing ? `calc(var(--kb) + ${$("composer").offsetHeight}px)` : `${nav + $("composer").offsetHeight}px`);
+  toEnd();
 }
 visualViewport?.addEventListener("resize", fitKeyboard);
 visualViewport?.addEventListener("scroll", fitKeyboard);
 addEventListener("focusout", () => setTimeout(fitKeyboard, 120));
-page.addEventListener("scroll", () => {
-  if (chatOpen()) chatStick = page.clientHeight + page.scrollTop >= page.scrollHeight - 120;
-}, { passive: true });
+const onMove = () => { const m = mover(); if (chatOpen()) chatStick = m.clientHeight + m.scrollTop >= m.scrollHeight - 120; };
+page.addEventListener("scroll", onMove, { passive: true });
+addEventListener("scroll", onMove, { passive: true });
 
 // تغيّر مقاس النافذة وهو على آخر رسالة: يظل على آخر رسالة
 const toEnd = () => { if (chatOpen() && chatStick && !boardUi) toBottom(); };
-const sizes = new ResizeObserver(toEnd);
-sizes.observe(page);
-sizes.observe($("team"));
+const sizes = new ResizeObserver(fitFrame);
+for (const x of [page, $("team"), $("composer"), document.querySelector(".band"), document.querySelector(".tabbar")]) sizes.observe(x);
 
 function paintUnread() {
   const n = unread().length;
