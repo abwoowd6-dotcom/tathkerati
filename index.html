@@ -159,7 +159,7 @@
             padding: 6px 12px calc(env(safe-area-inset-bottom) + 4px);
             background: var(--bar); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
             border-top: 1px solid var(--line); }
-  .tabbar-inner { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; margin: 0 auto; }
+  .tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; }
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 52px;
          font-size: 11px; font-weight: 600; color: var(--faint); border-radius: 14px; }
   .tab svg { width: 24px; height: 24px; }
@@ -222,6 +222,21 @@
   .color.on { border-color: var(--surface); outline-color: var(--text); }
   .note { font-size: 12px; color: var(--faint); margin: 8px 8px 0; line-height: 1.6; }
 
+  /* ---------- الفريق ---------- */
+  .team-name { font-size: 21px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+  .item.doing { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .tools .go { width: auto; padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--surface-2); }
+  .note-card { display: block; }
+  .note-top { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 12px; color: var(--muted); }
+  .note-top b { color: var(--accent); font-size: 14px; }
+  .note-top button { margin-inline-start: auto; width: 32px; height: 28px; }
+  .note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: 15px; margin-top: 4px; }
+  .dialog-box { max-height: 88vh; overflow-y: auto; }
+  .dialog-box h4 { overflow-wrap: anywhere; }
+  .dialog-box .btn { white-space: normal; }
+  .dialog-box .btn:disabled { opacity: .6; cursor: default; }
+  textarea.field, select.field { font: inherit; font-size: 16px; color: inherit; resize: vertical; }
+
   /* ---------- الدخول ---------- */
   #login { max-width: 400px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14vh) 22px 40px; }
   #login .logo { width: 72px; height: 72px; border-radius: 20px; box-shadow: var(--shadow); }
@@ -258,6 +273,7 @@
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l.8.8L6.5 5M4 12l.8.8 1.7-1.8M4 18l.8.8 1.7-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.3a3.5 3.5 0 010 6.4M18 14.2a6.5 6.5 0 013.5 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8l1.6 2.4 2.8-.6.9 2.7 2.7.9-.6 2.8 2.4 1.6-2.4 1.6.6 2.8-2.7.9-.9 2.7-2.8-.6L12 21.2l-1.6-2.4-2.8.6-.9-2.7-2.7-.9.6-2.8L2.2 12l2.4-1.6-.6-2.8 2.7-.9.9-2.7 2.8.6L12 2.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -273,7 +289,7 @@
   <img class="logo" src="icon-192.png" alt="">
   <h1>تذكيراتي</h1>
   <p>سجّل دخول بنفس الإيميل وكلمة المرور اللي في برنامج الكمبيوتر</p>
-  <input id="email" class="field" type="email" autocomplete="username" placeholder="الإيميل" value="abwoowd2@gmail.com">
+  <input id="email" class="field" type="email" autocomplete="username" placeholder="الإيميل">
   <div class="pw-wrap">
     <input id="password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور"
            autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -294,6 +310,9 @@
       </div>
       <div class="sync" id="sync"><i></i><span>…</span></div>
     </header>
+
+    <!-- الفريق -->
+    <div id="team" class="hidden"></div>
 
     <!-- المهام والتذكيرات -->
     <div id="home">
@@ -394,6 +413,7 @@
     <div class="tabbar-inner">
       <button class="tab" data-tab="tasks"><svg width="24" height="24"><use href="#i-tasks"/></svg>المهام</button>
       <button class="tab" data-tab="reminders"><svg width="24" height="24"><use href="#i-bell"/></svg>التذكيرات</button>
+      <button class="tab" data-tab="team"><svg width="24" height="24"><use href="#i-team"/></svg>الفريق</button>
       <button class="tab" data-tab="settings"><svg width="24" height="24"><use href="#i-gear"/></svg>الإعدادات</button>
     </div>
   </nav>
@@ -715,10 +735,12 @@ function render() {
   $("today").textContent = `${DAYS[now.getDay()]}، ${now.getDate()} ${MONTHS[now.getMonth()]}`;
 
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  $("home").classList.toggle("hidden", tab === "settings");
+  $("home").classList.toggle("hidden", tab === "settings" || tab === "team");
+  $("team").classList.toggle("hidden", tab !== "team");
   $("settings").classList.toggle("hidden", tab !== "settings");
-  $("fab").classList.toggle("hidden", tab === "settings");
+  $("fab").classList.toggle("hidden", tab === "settings" || (tab === "team" && team.state !== "ok"));
   if (tab === "settings") return renderSettings();
+  if (tab === "team") return renderTeam();
 
   const all = Object.values(items);
   const tasks = all.filter((i) => kind(i) === "task");
@@ -951,6 +973,347 @@ function finish(it) {
   change(next);
 }
 
+// ---------- الفريق: خطة ومهام وملاحظات مشتركة (منفصلة تمامًا عن التذكيرات الخاصة) ----------
+let team = { state: "loading", info: null, items: {}, queue: {}, since: null, ...store.get("team", {}) };
+let teamView = "plan", teamWho = null, teamChecked = 0, teamBusy = false, lastPhase = null;
+const saveTeam = () => store.set("team", team);
+const resetTeam = (info) => { team = { state: info ? "ok" : "none", info, items: {}, queue: {}, since: null }; };
+const nowIso = () => new Date().toISOString().slice(0, 19) + "Z";
+const newId = () => crypto.randomUUID().replaceAll("-", "");
+const memberName = (id) => (id ? team.info.members.find((m) => m.id === id)?.name || "عضو سابق" : "");
+const teamOf = (k) => Object.entries(team.items).filter(([, d]) => d.kind === k).map(([id, d]) => ({ ...d, id }))
+  .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.at || "").localeCompare(b.at || "") || a.id.localeCompare(b.id));
+
+function setTeam(info) {
+  const changed = JSON.stringify(info) !== JSON.stringify(team.info) || team.state !== (info ? "ok" : "none");
+  if (info?.id !== team.info?.id) resetTeam(info);
+  team.info = info;
+  team.state = info ? "ok" : "none";
+  teamChecked = Date.now();
+  saveTeam();
+  return changed;
+}
+
+function teamChange(id, patch) {
+  team.items[id] = { ...team.items[id], ...patch };
+  team.queue[id] = { data: { ...team.queue[id]?.data, ...patch }, deleted: false };
+  saveTeam();
+  render();
+  teamSync();
+}
+function teamAdd(k, data) {
+  const id = newId();
+  teamChange(id, { kind: k, by: team.info.me, at: nowIso(), ...data });
+  return id;
+}
+function teamRemove(id) {
+  delete team.items[id];
+  team.queue[id] = { data: {}, deleted: true };
+  saveTeam();
+  render();
+  teamSync();
+}
+
+async function teamRpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) throw error;
+  return data;
+}
+function teamError(e) {
+  const m = (e?.message || "").toLowerCase();
+  if (m.includes("wrong code")) return "الكود غلط، تأكد منه";
+  if (m.includes("already in a team")) return "أنت داخل فريق من قبل";
+  if (m.includes("owner cannot leave")) return "أنت صاحب الفريق، ما تقدر تطلع وفيه أحد غيرك";
+  if (m.includes("check constraint")) return "الاسم طويل أو فاضي";
+  if (m.includes("fetch")) return "ما قدرت أتصل، تأكد من النت";
+  return e?.message || "ما زبطت، جرب مرة ثانية";
+}
+
+async function teamSync() {
+  if (teamBusy || !userId) return;
+  teamBusy = true;
+  const user = userId;
+  let changed = false;
+  try {
+    if (Date.now() - teamChecked > 20000) {
+      const info = await teamRpc("my_team");
+      if (user !== userId) return;
+      changed = setTeam(info);
+    }
+    if (team.info) {
+      const tid = team.info.id, batch = { ...team.queue }, ids = Object.keys(batch);
+      if (ids.length) {
+        await teamRpc("team_save", { p_team: tid, p_items: ids.map((id) => ({ id, ...batch[id] })) });
+        for (const id of ids) if (team.queue[id] === batch[id]) delete team.queue[id];
+      }
+      let q = sb.from("team_items").select("id,data,deleted,updated_at").eq("team_id", tid).order("updated_at");
+      // نرجع نص دقيقة: لو اثنين حفظوا بنفس اللحظة ما يفوتنا واحد منهم
+      if (team.since) q = q.gte("updated_at", new Date(new Date(team.since) - 30000).toISOString());
+      const { data, error } = await q;
+      if (error) throw error;
+      if (user !== userId || team.info?.id !== tid) return;
+      const before = JSON.stringify(team.items);
+      for (const r of data) {
+        const mine = team.queue[r.id];
+        if (r.deleted || mine?.deleted) delete team.items[r.id];
+        else team.items[r.id] = { ...r.data, ...mine?.data };
+      }
+      if (data.length) team.since = data[data.length - 1].updated_at;
+      changed ||= JSON.stringify(team.items) !== before;
+      saveTeam();
+    }
+  } catch (e) {
+    teamChecked = 0; // يمكن طلع من الفريق: نتأكد المرة الجاية
+    if (e?.code === "PGRST202" && team.state !== "ok" && team.state !== "setup") { team.state = "setup"; changed = true; }
+  } finally {
+    teamBusy = false;
+    if (changed && tab === "team") render();
+  }
+}
+
+function whenText(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : `${dayLabel(ymd(d))} ${fmt12(hm(d))}`;
+}
+
+// نافذة عامة: حقول + حفظ. onOk ترجّع نص الخطأ لو فيه
+function formBox(title, sub, fields, okText, onOk, extra) {
+  const d = el("div", "dialog"), box = el("div", "dialog-box");
+  box.append(el("h4", "", title));
+  if (sub) box.append(el("p", "", sub));
+  const inputs = fields.map((f) => {
+    const i = el(f.long ? "textarea" : "input", "field");
+    if (f.long) i.rows = 4;
+    i.placeholder = f.hint;
+    i.setAttribute("aria-label", f.hint);
+    i.value = f.value || "";
+    i.maxLength = f.max || 80;
+    box.append(i);
+    return i;
+  });
+  const picks = {};
+  for (const p of extra || []) {
+    const s = el("select", "field");
+    s.setAttribute("aria-label", p.label);
+    for (const [v, t] of p.options) { const o = el("option", "", t); o.value = v; s.append(o); }
+    s.value = p.value || "";
+    box.append(s);
+    picks[p.key] = s;
+  }
+  const msg = el("div", "flash"), acts = el("div", "sheet-actions");
+  msg.style.color = "var(--red)";
+  const ok = el("button", "btn", okText), no = el("button", "btn soft", "إلغاء");
+  acts.append(ok, no);
+  box.append(msg, acts);
+  d.append(box);
+  document.body.append(d);
+  const close = () => d.remove();
+  no.onclick = close;
+  ok.onclick = async () => {
+    const vals = inputs.map((i) => i.value.trim());
+    if (vals.some((v) => !v)) { msg.textContent = "عبّ الخانات الفاضية"; return inputs[vals.findIndex((v) => !v)].focus(); }
+    ok.disabled = true;
+    const err = await onOk(vals, Object.fromEntries(Object.entries(picks).map(([k, s]) => [k, s.value || null])));
+    if (err) { msg.textContent = err; ok.disabled = false; } else close();
+  };
+  for (const i of inputs) if (i.tagName === "INPUT") i.onkeydown = (e) => { if (e.key === "Enter") ok.click(); };
+  setTimeout(() => inputs[0]?.focus(), 50);
+  return close;
+}
+
+// قائمة أزرار تطلع من تحت
+function menuBox(title, rows) {
+  const d = el("div", "dialog"), box = el("div", "dialog-box");
+  box.append(el("h4", "", title));
+  const close = () => d.remove();
+  for (const [text, fn, cls] of rows) {
+    const b = el("button", "btn wide " + (cls || "soft"), text);
+    b.style.marginTop = "10px";
+    if (fn) b.onclick = () => { close(); fn(); }; else b.disabled = true;
+    box.append(b);
+  }
+  d.append(box);
+  d.onclick = (e) => { if (e.target === d) close(); };
+  document.body.append(d);
+}
+
+const whoPick = (value) => ({ key: "who", label: "المسؤول", value, options: [["", "المسؤول: بدون"], ...team.info.members.map((m) => [m.id, `المسؤول: ${m.name}`])] });
+const phasePick = (value) => ({ key: "phase", label: "المرحلة", value, options: [["", "المرحلة: بدون"], ...teamOf("phase").map((p) => [p.id, `المرحلة: ${p.name}`])] });
+
+function openTeamAdd() {
+  if (teamView === "notes") {
+    return formBox("ملاحظة للفريق", "", [{ hint: "اكتب ملاحظتك", long: true, max: 4000 }], "إضافة", ([text]) => { teamAdd("note", { text }); });
+  }
+  formBox("مهام للفريق", "كل سطر مهمة، فتقدر تلصق الخطة كاملة", [{ hint: "وش المهمة؟", long: true, max: 8000 }], "إضافة", ([text], p) => {
+    const titles = text.split("\n").map((l) => l.replace(/^[\s\-*•▪–]+/, "").trim().slice(0, 300)).filter(Boolean);
+    if (!titles.length) return "اكتب المهمة أول";
+    lastPhase = p.phase;
+    let order = Math.max(0, ...teamOf("task").map((t) => t.order || 0));
+    for (const title of titles) teamAdd("task", { title, status: "todo", urgent: false, order: ++order, ...p });
+    toast(titles.length > 1 ? `✓ انضافت ${titles.length} مهام` : "✓ انضافت المهمة");
+  }, [phasePick(lastPhase), whoPick(null)]);
+}
+
+function phaseMenu(p) {
+  const move = (step) => {
+    const ps = teamOf("phase"), i = ps.findIndex((x) => x.id === p.id);
+    if (!ps[i + step]) return;
+    [ps[i], ps[i + step]] = [ps[i + step], ps[i]];
+    ps.forEach((x, n) => { if (x.order !== n + 1) teamChange(x.id, { order: n + 1 }); });
+  };
+  menuBox(p.name, [
+    ["تغيير الاسم", () => formBox("اسم المرحلة", "", [{ hint: "الاسم", value: p.name }], "حفظ", ([name]) => { teamChange(p.id, { name }); })],
+    ["فوق", () => move(-1)], ["تحت", () => move(1)],
+    ["حذف المرحلة", async () => { if (await confirmBox("حذف المرحلة؟", "بتنحذف عند الفريق كله. مهامها تبقى بدون مرحلة", "حذف")) teamRemove(p.id); }, "danger"],
+  ]);
+}
+
+function taskMenu(t) {
+  menuBox(t.title, [
+    ["تعديل", () => formBox("تعديل المهمة", "", [{ hint: "المهمة", value: t.title, max: 300 }], "حفظ",
+      ([title], p) => { teamChange(t.id, { title, ...p }); }, [phasePick(t.phase), whoPick(t.who)])],
+    [t.urgent ? "شيل المستعجلة" : "🔥 مستعجلة", () => teamChange(t.id, { urgent: !t.urgent })],
+    ["حذف", async () => { if (await confirmBox("حذف المهمة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(t.id); }, "danger"],
+  ]);
+}
+
+const teamCode = () => team.info.code.match(/.{4}/g).join("-");
+async function copyCode() {
+  try { await navigator.clipboard.writeText(teamCode()); toast("✓ انتسخ الكود"); } catch { toast(teamCode()); }
+}
+
+function teamMenu() {
+  const { info } = team, owner = info.me === info.owner;
+  const kick = async (id, title, text, okText) => {
+    if (!(await confirmBox(title, text, okText))) return;
+    try { setTeam(await teamRpc("team_remove", { p_user: id })); } catch (e) { toast(teamError(e)); }
+    render();
+  };
+  const rows = [[`نسخ كود الدخول: ${teamCode()}`, copyCode, "x"]];
+  for (const m of info.members) {
+    rows.push(owner && m.id !== info.me
+      ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف الخطة بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), "danger"]
+      : [m.name + (m.id === info.owner ? " (صاحب الفريق)" : ""), null]);
+  }
+  if (!owner) rows.push(["الخروج من الفريق", () => kick(info.me, "تطلع من الفريق؟", "ما بتشوف الخطة إلا لو دخلت بالكود مرة ثانية", "خروج"), "danger"]);
+  else if (info.members.length === 1) rows.push(["حذف الفريق", () => kick(info.me, "حذف الفريق؟", "بتنحذف خطته وملاحظاته نهائيًا", "حذف"), "danger"]);
+  menuBox(info.name, rows);
+}
+
+function teamTask(t) {
+  const done = t.status === "done", doing = t.status === "doing";
+  const row = el("div", "item" + (doing ? " doing" : ""));
+  const tick = el("button", "tick" + (done ? " on" : t.urgent ? " urgent" : ""));
+  tick.setAttribute("aria-label", done ? "رجّعها" : "خلصت");
+  if (done) tick.append(icon("check", 15));
+  tick.onclick = () => teamChange(t.id, done ? { status: "todo", done_by: null, done_at: null } : { status: "done", done_by: team.info.me, done_at: nowIso() });
+  const body = el("div", "body"), who = memberName(t.who);
+  body.append(el("div", "title" + (done ? " done" : ""), (t.urgent && !done ? "🔥 " : "") + t.title));
+  const meta = el("div", "meta", done ? `خلّصها ${memberName(t.done_by)} • ${whenText(t.done_at)}` : doing ? `${who} شغال عليها` : who ? `على ${who}` : "محد ماسكها");
+  meta.style.color = done ? "var(--green)" : doing ? "var(--accent)" : who ? "" : "var(--orange)";
+  body.append(meta);
+  const tools = el("div", "tools");
+  if (!done) {
+    const go = el("button", "go", doing ? "وقّف" : "ابدأ");
+    go.onclick = async () => {
+      if (doing) return teamChange(t.id, { status: "todo" });
+      if (t.who && t.who !== team.info.me && !(await confirmBox("المهمة على غيرك", `هذي على ${who}. تاخذها أنت؟`, "آخذها", false))) return;
+      teamChange(t.id, { status: "doing", who: team.info.me });
+    };
+    tools.append(go);
+  }
+  const more = el("button", "", "⋯");
+  more.setAttribute("aria-label", "خيارات");
+  more.onclick = () => taskMenu(t);
+  tools.append(more);
+  row.append(tick, body, tools);
+  return row;
+}
+
+function renderTeam() {
+  const box = $("team");
+  box.replaceChildren();
+  if (team.state === "loading") return empty(box, "⏳", "لحظة...");
+  if (team.state === "setup") return empty(box, "🛠️", "قسم الفريق لسا ما تفعّل على السيرفر");
+  if (team.state === "none") {
+    empty(box, "👥", "خطة وملاحظات مشتركة مع أصحابك. تذكيراتك الخاصة ما يشوفها أحد");
+    const go = (fn, keys) => async (vals) => {
+      try { setTeam(await teamRpc(fn, Object.fromEntries(keys.map((k, i) => [k, vals[i]])))); render(); teamSync(); } catch (e) { return teamError(e); }
+    };
+    const a = el("button", "btn wide", "عندي كود"), b = el("button", "btn soft wide", "فريق جديد");
+    b.style.marginTop = "10px";
+    a.onclick = () => formBox("دخول الفريق", "خذ الكود من صاحبك اللي سوا الفريق", [{ hint: "الكود" }, { hint: "اسمك", max: 40 }], "دخول", go("team_join", ["p_code", "p_member"]));
+    b.onclick = () => formBox("فريق جديد", "تسويه أنت وترسل الكود لأصحابك", [{ hint: "اسم الفريق", max: 60 }, { hint: "اسمك", max: 40 }], "إنشاء", go("team_create", ["p_name", "p_member"]));
+    return box.append(a, b);
+  }
+  const tasks = teamOf("task"), phases = teamOf("phase"), nDone = tasks.filter((t) => t.status === "done").length;
+  const head = el("div", "section-head"), seg = el("div", "seg");
+  const name = el("button", "team-name", `${team.info.name} ▾`);
+  name.onclick = teamMenu;
+  for (const [v, t] of [["plan", "الخطة"], ["notes", "الملاحظات"]]) {
+    const b = el("button", teamView === v ? "on" : "", t);
+    b.onclick = () => { teamView = v; render(); };
+    seg.append(b);
+  }
+  head.append(name, seg);
+  box.append(head);
+  if (team.info.members.length === 1) {
+    const b = el("button", "btn soft wide", "انسخ كود الدخول وأرسله لأصحابك");
+    b.style.marginTop = "12px";
+    b.onclick = copyCode;
+    box.append(b);
+  }
+  if (teamView === "notes") return renderNotes(box);
+
+  const bar = el("div", "progress"), fill = el("i");
+  fill.style.width = tasks.length ? `${(nDone / tasks.length) * 100}%` : "0";
+  bar.append(fill);
+  box.append(bar, el("div", "progress-label", tasks.length ? `خلّصتوا ${nDone} من ${tasks.length}` : ""));
+  if (teamWho && !team.info.members.some((m) => m.id === teamWho)) teamWho = null;
+  const chips = el("div", "projects"), left = (id) => tasks.filter((t) => t.status !== "done" && (!id || t.who === id)).length;
+  chips.append(pchip("الكل", null, !teamWho, left(null), () => { teamWho = null; render(); }));
+  for (const m of team.info.members) chips.append(pchip(m.id === team.info.me ? "لي" : m.name, null, teamWho === m.id, left(m.id), () => { teamWho = m.id; render(); }));
+  const add = el("button", "pchip add", "＋ مرحلة");
+  add.onclick = () => formBox("مرحلة جديدة", "", [{ hint: "مثلاً: فيز البوابات" }], "إضافة", ([n]) => {
+    lastPhase = teamAdd("phase", { name: n, order: Math.max(0, ...phases.map((p) => p.order || 0)) + 1 });
+  });
+  chips.append(add);
+  box.append(chips);
+  if (!tasks.length && !phases.length) return empty(box, "🗺️", "ما فيه خطة للحين. اضغط ＋ تحت والصق خطتكم، كل سطر مهمة");
+  const ids = new Set(phases.map((p) => p.id)), rank = { doing: 0, todo: 1, done: 2 };
+  let any = false;
+  for (const p of [...phases, null]) {
+    const every = tasks.filter((t) => (p ? t.phase === p.id : !ids.has(t.phase)));
+    const shown = every.filter((t) => !teamWho || t.who === teamWho).sort((a, b) => rank[a.status] - rank[b.status] || !!b.urgent - !!a.urgent);
+    if (!shown.length && (!p || teamWho)) continue;
+    any = true;
+    const n = every.filter((t) => t.status === "done").length, full = every.length && n === every.length;
+    group(box, (full ? "✓ " : "") + (p ? p.name : "بدون مرحلة"), full ? "var(--green)" : "var(--accent)", every.length ? `${n} من ${every.length}` : "فاضية", p && ["⋯", () => phaseMenu(p)]);
+    for (const t of shown) box.append(teamTask(t));
+  }
+  if (!any) empty(box, "👌", "ما فيه مهام عليه");
+}
+
+function renderNotes(box) {
+  const notes = teamOf("note").sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+  if (!notes.length) return empty(box, "📝", "ما فيه ملاحظات للحين. اضغط ＋ تحت");
+  for (const n of notes) {
+    const c = el("div", "item note-card"), top = el("div", "note-top");
+    top.append(el("b", "", memberName(n.by)), el("span", "", whenText(n.at) + (n.edited ? " • معدّلة" : "")));
+    if (n.by === team.info.me) {
+      const more = el("button", "", "⋯");
+      more.setAttribute("aria-label", "خيارات");
+      more.onclick = () => menuBox("ملاحظتك", [
+        ["تعديل", () => formBox("تعديل الملاحظة", "", [{ hint: "الملاحظة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); })],
+        ["حذف", async () => { if (await confirmBox("حذف الملاحظة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(n.id); }, "danger"],
+      ]);
+      top.append(more);
+    }
+    c.append(top, el("div", "note-text", n.text));
+    box.append(c);
+  }
+}
+
 document.querySelectorAll(".tab").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); scrollTo(0, 0); }; });
 $("view").onclick = (e) => { if (e.target.dataset.v) { view = e.target.dataset.v; render(); } };
 
@@ -1000,7 +1363,7 @@ function closeSheet() {
   $("add-title").blur();
 }
 
-$("fab").onclick = openSheet;
+$("fab").onclick = () => (tab === "team" ? openTeamAdd() : openSheet());
 $("backdrop").onclick = closeSheet;
 $("sheet-cancel").onclick = closeSheet;
 $("add-kind").onclick = (e) => { if (e.target.dataset.v) { addKind = e.target.dataset.v; paintSheet(); $("add-title").focus(); } };
@@ -1173,6 +1536,7 @@ $("logout").onclick = async () => {
   await sb.auth.signOut();
   items = {}; queue = {}; since = null;
   persist();
+  resetTeam(null); team.state = "loading"; teamChecked = 0; saveTeam();
   tab = "tasks";
   checkSession();
 };
@@ -1203,8 +1567,10 @@ $("login-btn").onclick = async () => {
     return;
   }
   msg.textContent = "";
+  store.set("email", email);
   start();
 };
+$("email").value = store.get("email", "");
 $("password").onkeydown = (e) => { if (e.key === "Enter") $("login-btn").click(); };
 $("pw-eye").onclick = () => {
   const p = $("password");
@@ -1234,16 +1600,17 @@ async function start() {
   render();
   paintNotify();
   sync();
+  teamSync();
   clearInterval(timer);
   clearInterval(ticker);
-  timer = setInterval(() => { if (!document.hidden) sync(); }, 4000);
+  timer = setInterval(() => { if (!document.hidden) { sync(); teamSync(); } }, 4000);
   ticker = setInterval(() => { if (tab !== "settings") render(); }, 30000);
 }
 
 // سفاري الآيفون ما يشغّل :active إلا لو فيه مستمع لمس
 document.addEventListener("touchstart", () => {}, { passive: true });
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && userId) { sync(); render(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && userId) { sync(); teamSync(); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 start();
 </script>

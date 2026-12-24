@@ -78,6 +78,7 @@ class Cloud:
         self.known = st.get("known")          # آخر نسخة معروفة من كل عنصر، عشان نعرف وش تغيّر
         self.on_remote = None                 # تنادى بالعناصر الجاية من السيرفر
         self.on_logout = None
+        self.team = None                      # مزامنة قسم الفريق (team.py)
         self.online = False
         self._wake = threading.Event()
         self._thread = None
@@ -146,6 +147,8 @@ class Cloud:
                     os.remove(p)
                 except OSError:
                     pass
+        if self.team:
+            self.team.logout()
 
     def _token(self):
         s = self.session
@@ -208,6 +211,8 @@ class Cloud:
                 self._push()
                 self._pull()
                 self.online = True
+                if self.team:
+                    self.team.sync()
             except AuthError:
                 if not self.session and self.on_logout:
                     self.on_logout()

@@ -24,8 +24,10 @@ else:
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
 import cloud  # noqa: E402
+import team  # noqa: E402
 
 CLOUD = cloud.Cloud(APP_DIR)
+TEAM = CLOUD.team = team.Team(CLOUD, APP_DIR)
 DATA_FILE = os.path.join(APP_DIR, "reminders.json")
 ICON_FILE = os.path.join(APP_DIR, "icon.ico")
 ICON_PNG = os.path.join(APP_DIR, "icon.png")
@@ -361,6 +363,7 @@ class App:
         self.login_win = None
         CLOUD.on_remote = lambda changes: self.root.after(0, self.apply_remote, changes)
         CLOUD.on_logout = lambda: self.root.after(0, self.paint_cloud)
+        TEAM.on_change = lambda: self.root.after(0, self.team_changed)
         if CLOUD.logged_in:
             CLOUD.track(self.items)
             CLOUD.start()
@@ -772,7 +775,7 @@ class App:
         self.date_lbl = ctk.CTkLabel(head, text="", font=font(13), text_color=MUTED, anchor="e")
         self.date_lbl.pack(fill="x")
 
-        self.main_tabs = self.seg(r, ["التذكيرات", "المهام"], self.switch_section, height=44)
+        self.main_tabs = self.seg(r, ["الفريق", "التذكيرات", "المهام"], self.switch_section, height=44)
         self.main_tabs.pack(fill="x", padx=26, pady=(16, 0))
 
         prog = ctk.CTkFrame(r, corner_radius=18, fg_color=CARD)
@@ -796,6 +799,8 @@ class App:
         self.sub_tabs = self.seg(self.sub_holder, ["الكل", "اليوم"], self.show_view, height=34)
         self.sub_tabs.set("اليوم")
         self.build_projects_bar()
+        self.cloud = CLOUD
+        self.team_view = team.TeamView(self, TEAM, sys.modules[__name__])
 
         foot = ctk.CTkFrame(r, fg_color="transparent")
         foot.pack(side="bottom", fill="x", padx=26, pady=(0, 14))
@@ -1074,10 +1079,11 @@ class App:
         self.rem_form.pack_forget()
         self.sub_tabs.pack_forget()
         self.proj_bar.pack_forget()
+        self.team_view.pack_forget()
         if section == "المهام":
             self.task_form.pack(fill="x")
             self.proj_bar.pack(fill="x", pady=(12, 0))
-        else:
+        elif section != "الفريق":
             self.rem_form.pack(fill="x")
             self.sub_tabs.pack(fill="x", pady=(14, 0))
         self.refresh()
@@ -1086,7 +1092,15 @@ class App:
         self.view = view
         self.refresh()
 
+    def team_changed(self):
+        # تعديل جا من واحد من الفريق (وما نمسح شي قاعد تكتبه)
+        if self.section == "الفريق" and (not self.editing or TEAM.state != "none"):
+            self.refresh()
+
     def focus_input(self):
+        if self.section == "الفريق":
+            self.team_view.focus()
+            return
         (self.task_title if self.section == "المهام" else self.title).focus()
 
     # ---------- كروت ----------
@@ -1205,6 +1219,8 @@ class App:
 
         if self.section == "المهام":
             self.refresh_tasks()
+        elif self.section == "الفريق":
+            self.team_view.render()
         else:
             self.refresh_reminders(today)
 
@@ -1293,6 +1309,7 @@ class App:
     def logout(self):
         CLOUD.logout()
         self.paint_cloud()
+        self.refresh()
 
     def change_password(self):
         w = ctk.CTkToplevel(self.root, fg_color=BG)
@@ -1354,7 +1371,7 @@ class App:
                      text_color=TEXT)
         email = ctk.CTkEntry(w, placeholder_text="الإيميل", **field)
         email.pack(fill="x", padx=26, pady=(16, 8))
-        email.insert(0, CLOUD.email or "abwoowd2@gmail.com")
+        email.insert(0, CLOUD.email)
         pw = ctk.CTkEntry(w, placeholder_text="كلمة المرور", show="•", justify="right", **field)
         pw.pack(fill="x", padx=26)
         msg = ctk.CTkLabel(w, text="", font=font(12, "bold"), text_color=RED, wraplength=340,
@@ -1385,6 +1402,7 @@ class App:
             CLOUD.track(self.items)
             CLOUD.start()
             self.paint_cloud()
+            self.refresh()
 
         row = ctk.CTkFrame(w, fg_color="transparent")
         row.pack(fill="x", padx=26, pady=(12, 0))
