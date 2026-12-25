@@ -446,7 +446,7 @@
     .typing .composer { bottom: var(--kb, 0px); }
     .fab { position: fixed; bottom: calc(var(--nav-h, 0px) + 16px); }
     .board-head { position: sticky; top: 0; z-index: 1; background-color: var(--band); }
-    .typing .fab { display: none; }
+    .typing .fab, .typing #band-extra { display: none; }
     .toast { top: calc(env(safe-area-inset-top) + 14px); }
   }
   /* آيفون 26: التطبيق المثبت يبدأ بشاشة أقصر من الحقيقية، وما تكبر إلا لو المستند بطول الشاشة كاملة */
@@ -2363,14 +2363,20 @@ addEventListener("drop", (e) => {
 });
 
 // كيبورد الجوال: التطبيق ياخذ المساحة اللي فوقه بالضبط
-let kbNow = ["0px", "0px"];
+let kbNow = ["0px", "0px", false], tall = [0, 0]; // tall: عرض الشاشة وأطول ارتفاع لها بدون كيبورد
 function fitKeyboard() {
-  const v = visualViewport, up = v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0, open = up > 120, root = document.documentElement;
+  const v = visualViewport, root = document.documentElement;
+  if (!v) return;
+  if (tall[0] !== innerWidth) tall = [innerWidth, 0];
+  tall[1] = Math.max(tall[1], innerHeight);
+  // التطبيق المثبت على الآيفون مرة يقصّر الصفحة نفسها مع الكيبورد، ومرة يخليها ويغطيها. نعرف الاثنين
+  const up = Math.max(0, innerHeight - v.height - v.offsetTop), writing = document.activeElement?.matches?.("input, textarea");
+  const open = up > 120 || (writing && matchMedia("(pointer: coarse)").matches && tall[1] - v.height > 120);
   const kb = open ? `${Math.round(up)}px` : "0px", vt = open ? `${Math.round(v.offsetTop)}px` : "0px";
   // الآيفون يرسل هذي الإشارة مع كل سكرول. لو الكيبورد ما تغيّر ما نسوي شي
-  if (kb === kbNow[0] && vt === kbNow[1]) return;
+  if (kb === kbNow[0] && vt === kbNow[1] && open === kbNow[2]) return;
   const same = open === root.classList.contains("typing"), resized = kb !== kbNow[0];
-  kbNow = [kb, vt];
+  kbNow = [kb, vt, open];
   root.style.setProperty("--kb", kb);
   root.style.setProperty("--vt", vt);
   if (same) return void (resized && toEnd());
@@ -2389,7 +2395,9 @@ function fitFrame() {
 }
 visualViewport?.addEventListener("resize", fitKeyboard);
 visualViewport?.addEventListener("scroll", fitKeyboard);
-addEventListener("focusout", () => setTimeout(fitKeyboard, 120));
+for (const e of ["focusin", "focusout"]) addEventListener(e, () => setTimeout(fitKeyboard, 120));
+addEventListener("resize", fitKeyboard);
+fitKeyboard();
 // يتبع آخر رسالة لين يطلع فوق بنفسه، ويرجع يتبعها إذا نزل لآخر الشات
 let lastTop = 0;
 const onMove = () => {
