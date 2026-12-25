@@ -27,6 +27,7 @@ MAX_TITLE, MAX_NOTE = 300, 4000
 PAGE = 1000      # أكثر عدد يعطيه السيرفر في المرة
 PUSH_MODES = (("all", "كل شي"), ("important", "المهم بس (تنبيه لك أو مهمة عليك)"), ("off", "بدون"))
 CHAT_PAGE = 30   # كم رسالة تطلع في الشات
+GENERAL = "general"  # شات الرسائل اللي ما لها موضوع، أو موضوعها انحذف
 
 
 def now_iso():
@@ -38,7 +39,7 @@ def new_id():
 
 
 def lines_of(text):
-    """كل سطر مهمة، عشان تقدر تلصق الخطة كاملة مرة وحدة."""
+    """كل سطر مهمة، عشان تقدر تلصق القائمة كاملة مرة وحدة."""
     rows = (line.strip().lstrip("-*•▪– \t").strip()[:MAX_TITLE] for line in text.splitlines())
     return [r for r in rows if r]
 
@@ -122,22 +123,62 @@ class Team:
         """رسائل الشات بالترتيب، واللي لسا ما انرفعت في الآخر."""
         return sorted(self.of_kind("note"), key=lambda n: (n["id"] in self.queue, n.get("at") or "", n.get("order", 0)))
 
-    def seen_at(self, uid):
-        return self.items.get(f"seen-{uid}", {}).get("at") or ""
+    def room_of(self, n):
+        about = n.get("about")
+        return about if about == "plan" or about in self.items else GENERAL
+
+    def rooms(self):
+        """كل الشاتات، الأحدث كلامًا أول."""
+        last = {t["id"]: t.get("at") or "" for t in self.of_kind("topic")}
+        talked = {}
+        for n in self.notes():
+            talked[self.room_of(n)] = n.get("at") or ""
+        last.update(talked)
+        return sorted(last, key=lambda r: last[r], reverse=True) or [GENERAL]
+
+    def seen_at(self, uid, room):
+        """آخر رسالة شافها في شات معين: at للكل، و r_<الشات> لكل شات لحاله."""
+        s = self.items.get(f"seen-{uid}", {})
+        return max(s.get("at") or "", s.get(f"r_{room}") or "")
 
     def unread(self):
         if self.state != "ok":
             return []
-        mine = self.seen_at(self.me)
-        return [n for n in self.of_kind("note") if n.get("by") != self.me and (n.get("at") or "") > mine]
+        return [n for n in self.of_kind("note")
+                if n.get("by") != self.me and (n.get("at") or "") > self.seen_at(self.me, self.room_of(n))]
 
-    def mark_seen(self, shown):
-        """نعلّم إني شفت الجديد، لو كله طلع قدامي (shown=None يعني الشات كامل). يرجّع True لو تغيّر شي."""
-        new = self.unread()
-        if not new or (shown is not None and any(n["id"] not in shown for n in new)):
+    def mark_seen(self, room):
+        """نعلّم إني شفت الجديد في هذا الشات. يرجّع True لو تغيّر شي."""
+        every = self.unread()
+        new = [n for n in every if self.room_of(n) == room]
+        if not new:
             return False
-        self.change(f"seen-{self.me}", {"kind": "seen", "at": max(n["at"] for n in new)})
+        at = max(n["at"] for n in new)
+        patch = {"kind": "seen", f"r_{room}": at}
+        if len(new) == len(every):
+            patch["at"] = at  # ما بقى شي جديد في أي شات
+        self.change(f"seen-{self.me}", patch)
         return True
+
+    # علامة الصح والتصويت: عنصر واحد لكل عضو على كل رسالة، نفس الجوال
+    @staticmethod
+    def act_id(note, uid):
+        return f"act-{note[:20]}-{uid.replace('-', '')}"
+
+    def act(self, note, uid):
+        a = self.items.get(self.act_id(note, uid)) or {}
+        return a if a.get("note") == note else {}
+
+    def set_act(self, note, **patch):
+        self.change(self.act_id(note, self.me), {"kind": "act", "note": note, **patch})
+
+    def poll_lines(self, n):
+        """خيارات التصويت ومين اختار كل واحد."""
+        out = []
+        for i, o in enumerate((n.get("poll") or {}).get("o") or []):
+            who = [m["name"] for m in self.members() if i in (self.act(n["id"], m["id"]).get("picks") or [])]
+            out.append(f"{'●' if i in (self.act(n['id'], self.me).get('picks') or []) else '○'} {o}  ({len(who)}{': ' + '، '.join(who) if who else ''})")
+        return out
 
     def for_me(self, n):
         return n.get("alert") in ("all", self.me)
@@ -159,14 +200,16 @@ class Team:
 
     def preview(self, n):
         """كلام الرسالة، أو إنها صورة."""
-        return n.get("text") or ("📷 صورة" if n.get("photos") else "")
+        return ("📊 " if n.get("poll") else "") + (n.get("text") or ("📷 صورة" if n.get("photos") else ""))
 
     def about(self, id_):
         """اسم الشي اللي الرسالة عنه."""
         if not id_:
             return ""
         if id_ == "plan":
-            return "الخطة"
+            return "المهام"
+        if id_ == GENERAL:
+            return "عام"
         it = self.items.get(id_)
         return (it.get("title") or it.get("name") or "") if it else "شي انحذف"
 
@@ -315,9 +358,9 @@ class Team:
             if not d or r.get("updated_by") == self.me:
                 continue
             if d.get("kind") == "note":
-                if was is None and d.get("by") != self.me and (d.get("at") or "") > self.seen_at(self.me):
+                if was is None and d.get("by") != self.me and (d.get("at") or "") > self.seen_at(self.me, self.room_of(d)):
                     out.append({"type": "note", "id": r["id"], "by": d.get("by"), "loud": self.for_me(d) or self._reply_to_me(d),
-                                "reply": self._reply_to_me(d), "about": self.about(d.get("about")), "text": self.preview(d)})
+                                "reply": self._reply_to_me(d), "about": self.about(self.room_of(d)), "text": self.preview(d)})
             elif d.get("kind") == "status":
                 old = was or {}
                 if r["id"] != f"status-{self.me}" and d.get("on") is True and self._age(d.get("since")) < 900 \
@@ -346,13 +389,12 @@ class TeamView:
     def __init__(self, app, team, ui):
         self.app, self.team, self.ui = app, team, ui
         self.view = "الشات"
-        self.chat_about = None   # اللي معروض في الشات: None = الكل، "!alert" = التنبيهات
+        self.chat_about = None   # الشات المفتوح (None = لسا ما اخترنا)
         self.chat_max = CHAT_PAGE
         self.older_asked = False
         self.scroll_job, self.down_until = None, 0.0
         self.new_line = None
         self.stick = True        # نزّل الشات لآخر رسالة
-        self.msg_about = None
         self.msg_alert = None
         self.chips_sig = None
         self.shown = None        # بصمة آخر رسم، عشان ما نعيده لو ما تغيّر شي يخصه
@@ -364,7 +406,6 @@ class TeamView:
         self.new_phase = None
         self.new_who = None
         self.painter = board.Painter(ui, rtl)
-        self.on_screen = set()  # الرسائل المعروضة
         self.build()
         app.root.bind_all("<MouseWheel>", self.wheel, add="+")
 
@@ -386,7 +427,7 @@ class TeamView:
         # لو الخانات مخفية، الإطار الفاضي يحتفظ بارتفاعه القديم، فنحط فيه شي صغير يصغّره
         self.gaps = [ctk.CTkFrame(h, height=1, fg_color="transparent") for h in (a.form_holder, a.sub_holder)]
         self.task_form = ctk.CTkFrame(self.form, corner_radius=18, fg_color=u.CARD)
-        self.title = a.entry(self.task_form, "مهمة للفريق (أو الصق الخطة، كل سطر مهمة)", self.add_tasks)
+        self.title = a.entry(self.task_form, "مهمة للفريق (أو الصق قائمة، كل سطر مهمة)", self.add_tasks)
         row = ctk.CTkFrame(self.task_form, fg_color="transparent")
         row.pack(fill="x", padx=16, pady=(0, 16))
         self.button(row, "＋  إضافة", self.add_tasks, main=True, width=100, height=40).pack(side="right")
@@ -400,7 +441,7 @@ class TeamView:
                                   text_color="#1a0508", font=u.font(11, "bold"))
 
         self.bar = ctk.CTkFrame(a.sub_holder, fg_color="transparent")
-        self.tabs = a.seg(self.bar, ["الرسم", "الخطة", "الشات"], self.show_view, height=34)
+        self.tabs = a.seg(self.bar, ["الرسم", "المهام", "الشات"], self.show_view, height=34)
         self.tabs.set(self.view)
         self.tabs.pack(fill="x")
         self.chips = ctk.CTkFrame(self.bar, fg_color="transparent", height=36)
@@ -412,11 +453,8 @@ class TeamView:
         f = self.composer = ctk.CTkFrame(self.app.root, corner_radius=18, fg_color=u.CARD)
         top = ctk.CTkFrame(f, fg_color="transparent")
         top.pack(fill="x", padx=14, pady=(12, 8))
-        self.about_btn = self.button(top, "", lambda: self.popup(
-            self.about_menu(self.msg_about, self.set_msg_about), self.about_btn), height=30, corner_radius=15)
-        self.about_btn.pack(side="right")
         self.alert_btn = self.button(top, "", self.alert_menu, height=30, corner_radius=15)
-        self.alert_btn.pack(side="right", padx=8)
+        self.alert_btn.pack(side="right")
         row = ctk.CTkFrame(f, fg_color="transparent")
         row.pack(fill="x", padx=14, pady=(0, 14))
         self.button(row, "إرسال", self.send, main=True, width=74, height=44).pack(side="left", anchor="s")
@@ -462,21 +500,19 @@ class TeamView:
         self.canvas().yview_moveto(0)
         self.app.refresh()
 
-    def open_chat(self, about=None):
-        self.chat_about, self.chat_max = about, CHAT_PAGE
-        if about != "!alert":
-            self.msg_about = about
+    def open_chat(self, room):
+        self.chat_about, self.chat_max = room, CHAT_PAGE
         self.show_view("الشات")
 
     def focus(self):
         if self.view != "الرسم":
-            (self.title if self.view == "الخطة" else self.note).focus()
+            (self.title if self.view == "المهام" else self.note).focus()
 
     def print_of(self):
-        """اللي يهم الشاشة الحالية بس: لو صاحبك يرسم، ما يحتاج نعيد رسم الخطة."""
+        """اللي يهم الشاشة الحالية بس: لو صاحبك يرسم، ما يحتاج نعيد رسم المهام."""
         t = self.team
         with t.lock:
-            kinds = {"الرسم": ("board", "stroke", "note")}.get(self.view, ("note", "seen", "task", "phase", "topic", "board"))
+            kinds = {"الرسم": ("board", "stroke", "note")}.get(self.view, ("note", "seen", "act", "task", "phase", "topic", "board"))
             rows = {k: d for k, d in t.items.items() if d.get("kind") in kinds}
             wait = [k for k in t.queue if t.items.get(k, {}).get("kind") == "note"]
             return json.dumps([t.team, t.state, rows, wait], sort_keys=True)
@@ -488,6 +524,8 @@ class TeamView:
     def render(self):
         t, u = self.team, self.ui
         ready = self.app.cloud.logged_in and t.state == "ok"
+        if ready and self.chat_about not in (GENERAL, "plan") and self.chat_about not in t.items:
+            self.chat_about = t.rooms()[0]
         for w in [w for i, w in self.boards.items() if i not in t.items]:
             w.close()  # انحذفت الرسمة أو طلعنا من الفريق
         if not ready:
@@ -519,7 +557,7 @@ class TeamView:
                 self.app.rows.add("code", 1, lambda: self.button(
                     self.app.box, "انسخ كود الدخول وأرسله لأصحابك", lambda: self.copy(self.code()),
                     text_color=u.ACCENT).pack(fill="x", pady=(4, 6), padx=(0, 4)))
-            {"الخطة": lambda: self.render_plan(tasks), "الرسم": self.render_boards}.get(self.view, self.render_chat)()
+            {"المهام": lambda: self.render_plan(tasks), "الرسم": self.render_boards}.get(self.view, self.render_chat)()
         self.shown = self.print_of()
 
     def render_join(self):
@@ -562,7 +600,7 @@ class TeamView:
             self.app.rows.add(args[0], 1, lambda args=args: card(*args))
 
     def paint_form(self):
-        plan, chat = self.view == "الخطة", self.view == "الشات"
+        plan, chat = self.view == "المهام", self.view == "الشات"
         self.show_progress(plan)
         # ما نعيد رسم الخانة وأنت تكتب فيها
         if plan and not self.form.winfo_manager():
@@ -587,8 +625,8 @@ class TeamView:
         u = self.ui
         about = self.team.items.get(self.chat_about, {})
         sig = repr((self.app.sub_holder.winfo_width(), self.view, self.who, self.chat_about, about.get("name"), about.get("title"), self.team.members(),
-                    [(i.get("who"), i.get("status") == "done") for i in tasks] if self.view == "الخطة" else
-                    [(n.get("alert")) for n in self.team.unread()]))
+                    [(i.get("who"), i.get("status") == "done") for i in tasks] if self.view == "المهام" else
+                    [[(r, self.team.about(r)) for r in self.team.rooms()], sorted(self.team.room_of(n) for n in self.team.unread())]))
         if sig == self.chips_sig:
             return
         self.chips_sig = sig
@@ -598,7 +636,7 @@ class TeamView:
         c = self.bar_card = self.app.card(max(self.app.sub_holder.winfo_width(), round(488 * k)) / k, self.chips)
         c.pack(fill="x")
         self.chip_x = c.width
-        if self.view == "الخطة":
+        if self.view == "المهام":
             left = {}
             for i in tasks:
                 if i.get("status") != "done":
@@ -612,7 +650,7 @@ class TeamView:
         elif self.view == "الرسم":
             self.chip("＋  رسمة جديدة", True, 0, self.add_board)
         x = c.button(0, 0, "👥", self.team_menu, u.MUTED, w=36, h=32, back=u.BG) + 6
-        if self.view == "الخطة":
+        if self.view == "المهام":
             c.button(x, 0, rtl("＋  مرحلة"), self.add_phase, u.MUTED, h=32, back=u.BG, line=u.FIELD_HOVER)
         c.done(33)
 
@@ -632,7 +670,7 @@ class TeamView:
         ids = {p["id"] for p in phases}
         shown = [i for i in tasks if self.who is None or i.get("who") == self.who]
         if not tasks and not phases:
-            self.app.empty(rtl("ما فيه خطة للحين\nأضف مرحلة، أو اكتب مهمة من فوق"))
+            self.app.empty(rtl("ما فيه مهام للحين\nأضف مرحلة، أو اكتب مهمة من فوق"))
             return
         if not shown and self.who is not None:
             self.app.empty("ما فيه مهام عليه")
@@ -693,19 +731,10 @@ class TeamView:
         c.done(h + 10)
 
     # ---------- الشات ----------
-    def set_msg_about(self, v):
-        self.msg_about = v
-        self.paint_composer()
-
     def paint_composer(self):
         t, u = self.team, self.ui
-        if self.msg_about and self.msg_about != "plan" and self.msg_about not in t.items:
-            self.msg_about = None
         if self.msg_alert and self.msg_alert != "all" and all(m["id"] != self.msg_alert for m in t.members()):
             self.msg_alert = None
-        about = t.about(self.msg_about)
-        self.about_btn.configure(text=rtl(f"عن: {short(about, 22)}") + "  ▾" if about else "عن أيش؟  ▾",
-                                 text_color=u.ACCENT if about else u.MUTED)
         who = self.msg_alert
         self.alert_btn.configure(text="🔔  " + ("تنبيه" if not who else "نبّه الكل" if who == "all" else f"نبّه {short(t.name_of(who), 12)}"),
                                  text_color=u.URGENT if who else u.MUTED)
@@ -721,30 +750,19 @@ class TeamView:
             m.add_command(label=("✓  " if v == self.msg_alert else "     ") + label, command=lambda v=v: set_(v))
         self.popup(m, self.alert_btn)
 
-    def about_menu(self, current, cmd, none="عام"):
-        """قائمة "عن أيش": الخطة والمواضيع والمراحل والرسمات والمهام."""
-        m = tk.Menu(self.app.root, tearoff=0)
-
-        def add(menu, id_, name):
-            menu.add_command(label=("✓  " if id_ == current else "     ") + short(name, 46), command=lambda: cmd(id_))
-        add(m, None, none)
-        add(m, "plan", "الخطة كلها")
+    def rooms_menu(self, current, cmd):
+        """قائمة الشاتات، ومعها العدد الجديد في كل واحد."""
+        m, un = tk.Menu(self.app.root, tearoff=0), [self.team.room_of(n) for n in self.team.unread()]
+        for r in self.team.rooms():
+            n = un.count(r)
+            m.add_command(label=("✓  " if r == current else "     ") + short(self.team.about(r), 46) + (f"  ({n})" if n else ""),
+                          command=lambda r=r: cmd(r))
         m.add_separator()
-        for t in self.team.of_kind("topic"):
-            add(m, t["id"], t["name"])
-        m.add_command(label="＋  موضوع جديد", command=lambda: self.add_topic(cmd))
-        m.add_separator()
-        tasks = [i for i in self.team.of_kind("task") if i.get("status") != "done"]
-        for label, rows in (("مرحلة", self.team.of_kind("phase")), ("رسمة", self.team.of_kind("board")), ("مهمة", tasks)):
-            if rows:
-                sub = tk.Menu(m, tearoff=0)
-                for r in rows:
-                    add(sub, r["id"], r.get("title") or r.get("name") or "")
-                m.add_cascade(label=label, menu=sub)
+        m.add_command(label="＋  شات جديد", command=lambda: self.add_topic(cmd))
         return m
 
     def add_topic(self, cmd):
-        name = self.ask("موضوع جديد", "اسم الموضوع (مثلاً: الشخصيات):")[:60]
+        name = self.ask("شات جديد", "اسم الشات (مثلاً: الشخصيات):")[:60]
         if name:
             old = next((t["id"] for t in self.team.of_kind("topic") if t["name"] == name), None)
             cmd(old or self.team.add("topic", name=name))
@@ -753,11 +771,10 @@ class TeamView:
         t = {**self.team.items.get(id_, {}), "id": id_}
 
         def drop():
-            self.chat_about = self.msg_about = None
-            self.delete(t, "الموضوع")
+            self.delete(t, "الشات")
         m = tk.Menu(self.app.root, tearoff=0)
-        m.add_command(label="تغيير اسم الموضوع", command=lambda: self.edit(t, "name", "اسم الموضوع"))
-        m.add_command(label="حذف الموضوع (رسائله تبقى)", command=drop)
+        m.add_command(label="تغيير اسم الشات", command=lambda: self.edit(t, "name", "اسم الشات"))
+        m.add_command(label="حذف الشات (رسائله تنتقل لشات عام)", command=drop)
         self.popup(m)
 
     def talk_count(self, id_):
@@ -765,14 +782,16 @@ class TeamView:
             return sum(1 for d in self.team.items.values() if d.get("kind") == "note" and d.get("about") == id_)
 
     def chat_chips(self):
-        un, at = self.team.unread(), self.chat_about
-        topic = at if at != "!alert" else None
-        self.chip("الكل", at is None, len(un), self.open_chat)
-        self.chip("التنبيهات", at == "!alert", sum(1 for n in un if self.team.for_me(n)), lambda: self.open_chat("!alert"))
-        self.chip("▾  " + (short(self.team.about(topic), 18) or "موضوع معين"), bool(topic), 0,
-                  lambda: self.popup(self.about_menu(topic, self.open_chat, "الكل")))
-        if self.team.items.get(topic, {}).get("kind") == "topic":
-            self.bar_card.button(self.chip_x, 0, "⋯", lambda: self.topic_menu(topic), self.ui.MUTED, h=32, side="right", back=self.ui.BG)
+        un, at = [self.team.room_of(n) for n in self.team.unread()], self.chat_about
+        # المفتوح أول، وبعده اللي فيه جديد، والباقي في القائمة
+        shown = [at] + sorted((r for r in self.team.rooms() if r != at), key=lambda r: r not in un)
+        for r in shown:
+            if self.chip_x < 250 and r != at:
+                break
+            self.chip(short(self.team.about(r), 14), r == at, un.count(r), lambda r=r: self.open_chat(r))
+            if r == at and self.team.items.get(at, {}).get("kind") == "topic":
+                self.chip_x = self.bar_card.button(self.chip_x, 0, "⋯", lambda: self.topic_menu(at), self.ui.MUTED, h=32, side="right", back=self.ui.BG)
+        self.chip("▾  الشاتات", False, 0, lambda: self.popup(self.rooms_menu(at, self.open_chat)))
 
     def active(self):
         """الشات مفتوح قدامي الحين؟"""
@@ -787,7 +806,7 @@ class TeamView:
 
     def focused(self):
         """رجعت للنافذة والشات مفتوح: اللي قدامي صار مقروء."""
-        if not self.app.web and self.team.unread() and self.active() and self.team.mark_seen(self.on_screen if self.chat_about else None):
+        if not self.app.web and self.team.unread() and self.active() and self.team.mark_seen(self.chat_about):
             self.paint_badge()
             if self.active():
                 self.paint_chips([])
@@ -805,23 +824,19 @@ class TeamView:
         self.stick, extra, count = False, self.older_asked, len(rows.order)
         self.older_asked = False
         about = self.chat_about
-        if about not in (None, "!alert", "plan") and about not in t.items:
-            about = self.chat_about = None
-        notes = [n for n in t.notes() if not about or (n.get("alert") if about == "!alert" else n.get("about") == about)]
+        notes = [n for n in t.notes() if t.room_of(n) == about]
         shown = notes[-self.chat_max:]
-        self.on_screen = {n["id"] for n in shown}
         rows.from_end = True
 
         if not notes:
-            self.app.empty("ما فيه تنبيهات" if about == "!alert" else "ما فيه كلام عن هذا للحين" if about else
-                           rtl("ابدأوا الكلام من هنا\nاكتب تحت، وحدد رسالتك عن أيش"))
+            self.app.empty(rtl(f"ما فيه كلام في «{t.about(about)}» للحين\nاكتب أول رسالة تحت"))
         if len(notes) > len(shown):
             def older():
                 c = self.app.card()
                 c.button(c.width / 2 - 55, 4, "رسائل أقدم", self.older, u.MUTED, fill=u.FIELD, w=110)
                 c.done(42)
             rows.add("older", 1, older)
-        new = min((n["at"] for n in t.unread() if n["id"] in self.on_screen), default=None)
+        new = min((n["at"] for n in t.unread() if t.room_of(n) == about), default=None)
         self.new_line = self.new_line or new  # علامة "جديد" تظل مكانها لين تطلع من الشات وترجع
         day, prev = None, None
         for n in shown:
@@ -834,11 +849,11 @@ class TeamView:
                 self.app.label("new", rtl("جديد"), u.ACCENT, y=(6, 0))
             same = bool(prev) and not n.get("alert") and not prev.get("alert") and all(prev.get(k) == n.get(k) for k in ("by", "about"))
             wait = n["id"] in t.queue
-            rows.add(n["id"], repr((n, same, wait, n.get("about") == about, t.about(n.get("about")), t.name_of(n.get("by")), t.name_of(n.get("alert")))),
+            rows.add(n["id"], repr((n, same, wait, t.name_of(n.get("by")), t.name_of(n.get("alert")), t.poll_lines(n), self.ticks(n))),
                      lambda n=n, same=same, wait=wait: self.bubble(n, same, wait))
             prev = n
         if shown and shown[-1].get("by") == t.me and shown[-1]["id"] not in t.queue:
-            who = [m["name"] for m in t.members() if m["id"] != t.me and t.seen_at(m["id"]) >= shown[-1]["at"]]
+            who = [m["name"] for m in t.members() if m["id"] != t.me and t.seen_at(m["id"], about) >= shown[-1]["at"]]
             if who:
                 self.app.label("seen", rtl("شافها: " + "، ".join(who)), u.MUTED, 11, False, (2, 2), "left")
 
@@ -870,41 +885,40 @@ class TeamView:
         self.older_asked = True
         self.app.refresh()
 
+    def ticks(self, n):
+        return [m["name"] for m in self.team.members() if self.team.act(n["id"], m["id"]).get("tick")]
+
     def bubble(self, n, same, wait):
         t, u = self.team, self.ui
         mine, alert = n.get("by") == t.me, n.get("alert")
         fill = "#1d4540" if mine else u.CARD
-        about = None if same or n.get("about") == self.chat_about else n.get("about")
         c = self.app.card()
         body, source = [n["text"]] if n.get("text") else [], t.items.get(n.get("reply") or "")
         if n.get("photos"):
             body.insert(0, "📷 صورة (تنفتح من الجوال أو الموقع)")
         if n.get("reply"):
             body.insert(0, f"↩ {t.name_of(source.get('by'))}: {short(' '.join(t.preview(source).split()), 60)}" if source else "↩ رسالة انحذفت")
+        body += t.poll_lines(n)
+        if self.ticks(n):
+            body.append("✓ " + "، ".join(self.ticks(n)))
         text = c.lines("\n".join(body), 14, False, min(400, c.width * .74))
         clock = " ".join(self.when(n.get("at")).rsplit(" ", 2)[1:])
         foot = rtl(clock + ("  •  معدّلة" if n.get("edited") else "") + ("  •  تنرسل..." if wait else ""))
         head = "" if same or mine else rtl(t.name_of(n.get("by")))
-        tag = rtl(short(t.about(about), 30)) if about else ""
         bell = "" if not alert else rtl("🔔 تنبيه " + (
             "للكل" if alert == "all" else "لك" if alert == t.me else f"لـ {t.name_of(alert)}"))
         # العرض على قد أطول سطر
-        tag_w = c.measure(tag, 11, True) + 16 if tag else 0
         w = 28 + max(c.measure(text, 14), c.measure(foot, 11) + 46, c.measure(bell, 12, True) if bell else 0,
-                     (c.measure(head, 13, True) + 8 if head else 0) + tag_w)
+                     c.measure(head, 13, True) if head else 0)
         gap = 2 if same else 8
         x0 = 0 if mine else c.width - 4 - w
         x, y = x0 + w - 14, gap + 8
         if bell:
             c.text(x, y, bell, 12, u.URGENT, True)
             y += 22
-        if head or tag:
-            if head:
-                i = next((k for k, m in enumerate(t.members()) if m["id"] == n.get("by")), 0)
-                c.text(x, y, head, 13, u.PROJECT_COLORS[i % len(u.PROJECT_COLORS)], True)
-            if tag:
-                c.button(x - (c.measure(head, 13, True) + 8 if head else 0), y - 1, tag, lambda: self.open_chat(about), u.TEXT,
-                         size=11, bold=True, fill=u.FIELD_HOVER if mine else u.FIELD, h=21, side="right")
+        if head:
+            i = next((k for k, m in enumerate(t.members()) if m["id"] == n.get("by")), 0)
+            c.text(x, y, head, 13, u.PROJECT_COLORS[i % len(u.PROJECT_COLORS)], True)
             y += 23
         c.text(x, y, text, 14, u.TEXT)
         y += c.height(text, 14) + 3
@@ -919,6 +933,13 @@ class TeamView:
     def note_menu(self, n):
         m = tk.Menu(self.app.root, tearoff=0)
         text = n.get("text", "")
+        poll, mine = n.get("poll") or {}, self.team.act(n["id"], self.team.me)
+        picks = mine.get("picks") or []
+        for i, o in enumerate(poll.get("o") or []):
+            new = [p for p in picks if p != i] if i in picks else [*picks, i] if poll.get("multi") else [i]
+            m.add_command(label=f"{'شيل صوتي عن' if i in picks else 'صوّت:'} {short(o, 40)}", command=lambda new=new: self.act(n, picks=new))
+        m.add_command(label="شيل علامة الصح" if mine.get("tick") else "علّم عليها صح", command=lambda: self.act(n, tick=not mine.get("tick")))
+        m.add_separator()
         m.add_command(label="نسخ", command=lambda: self.copy(text))
         for url in re.findall(r"https?://[^\s<>\"]+", text)[:3]:
             m.add_command(label=f"افتح {short(url, 40)}", command=lambda url=url: webbrowser.open(url))
@@ -926,10 +947,14 @@ class TeamView:
         if n.get("by") == self.team.me:
             m.add_separator()
             m.add_command(label="تعديل", command=lambda: self.edit(n, "text", "تعديل الرسالة"))
-            m.add_command(label="غيّر عن أيش", command=lambda: self.popup(
-                self.about_menu(n.get("about"), lambda v: self.change(n, about=v))))
+            m.add_command(label="انقلها لشات ثاني", command=lambda: self.popup(
+                self.rooms_menu(self.team.room_of(n), lambda r: self.change(n, about=None if r == GENERAL else r))))
             m.add_command(label="حذف", command=lambda: self.delete(n, "الرسالة"))
         return m
+
+    def act(self, n, **patch):
+        self.team.set_act(n["id"], **patch)
+        self.app.refresh()
 
     def note_to_task(self, n):
         def done(title):
@@ -939,7 +964,7 @@ class TeamView:
             phase = n.get("about") if self.team.items.get(n.get("about"), {}).get("kind") == "phase" else None
             order = max((i.get("order", 0) for i in self.team.of_kind("task")), default=0) + 1
             self.team.add("task", title=title, status="todo", phase=phase, who=None, urgent=False, order=order)
-            self.show_view("الخطة")
+            self.show_view("المهام")
         self.write("مهمة من الرسالة", n.get("text", "").split("\n")[0], done)
 
     # ---------- إشعارات الكمبيوتر ----------
@@ -981,14 +1006,16 @@ class TeamView:
         items, self.toast, self.toast_items = self.toast_items, None, []
         if opened:
             chat = any(i["type"] in ("note", "working") for i in items)
-            self.app.show("chat" if chat else "plan")
+            notes = [i for i in items if i["type"] == "note"]
+            last = next((i["id"] for i in reversed(notes) if i["loud"]), notes[-1]["id"] if notes else None)  # نفس اللي ينقري في الإشعار
+            self.app.show((f"chat:{last}" if last else "chat") if chat else "plan")
             if self.app.web:
                 return
             self.app.switch_section("الفريق")
             if chat:
-                self.open_chat()
+                self.open_chat(self.team.room_of(self.team.items.get(last, {})) if last else self.chat_about)
             else:
-                self.show_view("الخطة")
+                self.show_view("المهام")
 
     def paint_badge(self):
         n = len(self.team.unread()) if self.app.cloud.logged_in else 0
@@ -1008,7 +1035,7 @@ class TeamView:
     def render_boards(self):
         u, boards = self.ui, self.team.of_kind("board")
         if not boards:
-            self.app.empty(rtl("ارسموا الخطة مع بعض: مربعات وأسهم وكلام\nاضغط «رسمة جديدة»"))
+            self.app.empty(rtl("ارسموا أفكاركم مع بعض: مربعات وأسهم وكلام\nاضغط «رسمة جديدة»"))
         for i in range(0, len(boards), 2):
             pair = [(b, self.strokes(b["id"]), self.talk_count(b["id"])) for b in boards[i:i + 2]]
             self.app.rows.add(f"boards {i}", repr(pair), lambda pair=pair: [self.board_card(*x) for x in pair])
@@ -1081,11 +1108,8 @@ class TeamView:
             self.note.focus()
             return
         self.note.delete("1.0", "end")
-        about, alert = self.msg_about, self.msg_alert
+        about, alert = None if self.chat_about == GENERAL else self.chat_about, self.msg_alert
         self.msg_alert, self.stick, self.new_line = None, True, None
-        if self.chat_about != about:
-            self.chat_about = None  # عشان تشوف رسالتك
-        self.msg_about = self.chat_about  # الرسالة الجاية ما تنحسب على نفس الموضوع بالغلط
         self.team.add("note", text=text, about=about, alert=alert, order=round(time.time() * 1000))
         self.app.refresh()
 
@@ -1246,7 +1270,7 @@ class TeamView:
             if t.me == owner and x["id"] != owner:
                 sub = tk.Menu(m, tearoff=0)
                 sub.add_command(label="طلّعه من الفريق", command=lambda x=x: self.kick(
-                    x["id"], f"بيطلع {x['name']} وما يشوف الخطة. مهامه تبقى، والكود بيتغيّر."))
+                    x["id"], f"بيطلع {x['name']} وما يشوف المهام والشات. مهامه تبقى، والكود بيتغيّر."))
                 m.add_cascade(label=label, menu=sub)
             else:
                 m.add_command(label=label, state="disabled")
@@ -1254,7 +1278,7 @@ class TeamView:
         alone = t.me == owner and len(t.members()) == 1
         if alone or t.me != owner:
             m.add_command(label="حذف الفريق" if alone else "الخروج من الفريق", command=lambda: self.kick(
-                t.me, "بينحذف الفريق وخطته وملاحظاته نهائيًا." if alone else "بتطلع من الفريق وما تشوف الخطة."))
+                t.me, "بينحذف الفريق ومهامه ورسائله نهائيًا." if alone else "بتطلع من الفريق وما تشوف المهام والشات."))
         self.popup(m)
 
     def copy(self, text):

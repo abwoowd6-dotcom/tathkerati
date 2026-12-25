@@ -195,6 +195,47 @@
   .fab { position: absolute; z-index: 5; left: max(16px, calc(50% - 324px)); bottom: 16px; width: 58px; height: 58px; border-radius: 34%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .28); }
 
   /* ---------- الشات ---------- */
+  .band-title h1:has(.back) { display: flex; align-items: center; gap: 2px; }
+  .band-title .back { flex: none; justify-content: center; width: 40px; margin-inline-start: -10px; color: var(--on-band-2); }
+  .band-title .room-name { min-width: 0; }
+  .band-title .room-name svg { flex: none; color: var(--on-band-2); }
+
+  .rooms { border-radius: 20px; background: var(--surface); overflow: hidden; }
+  .room { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 10px 14px; text-align: start; }
+  .rooms .room + .room { border-top: 1px solid var(--line); }
+  .room > i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 34%; background: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); color: var(--ink); }
+  .room-tx { flex: 1; min-width: 0; display: block; }
+  .room-top, .room-low { display: flex; align-items: center; gap: 8px; }
+  .room b { flex: 1; min-width: 0; font-weight: 600; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room time { flex: none; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .room small { flex: 1; min-width: 0; font-size: 13.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-low svg { color: var(--orange); }
+  .room em { flex: none; font-style: normal; min-width: 21px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 700; line-height: 21px; text-align: center; }
+  .room.new b { font-weight: 700; }
+  .room.new small { color: var(--text); }
+  .room.new time { color: var(--ink); }
+
+  .ticks { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 28px; margin: 4px 0 3px; padding: 2px 10px 2px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .ticks::after { content: ""; position: absolute; inset: -8px 0; }
+  .ticks svg { color: var(--ink); }
+  .ticks.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  .poll { display: grid; gap: 6px; width: min(340px, 66vw); margin: 7px 0 5px; }
+  .poll small { font-size: 12.5px; color: color-mix(in srgb, var(--text) 68%, var(--surface)); margin-top: 1px; }
+  .opt { position: relative; overflow: hidden; display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 7px 11px; border-radius: 13px; text-align: start; background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .opt > i { position: absolute; inset-block: 0; inset-inline-start: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); transition: width .3s cubic-bezier(.2, .8, .3, 1); }
+  .opt > :not(i) { position: relative; }
+  .opt b { flex: 1; min-width: 0; font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; }
+  .opt em { flex: none; min-width: 1ch; font-style: normal; font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .opt-box { flex: none; width: 21px; height: 21px; border-radius: 34%; border: 2px solid color-mix(in srgb, var(--text) 55%, transparent); display: grid; place-items: center; }
+  .opt-box.one { border-radius: 50%; }
+  .opt.on .opt-box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .opt-who { flex: none; display: flex; }
+  .opt-who .mark { --under: var(--surface); box-shadow: 0 0 0 2px var(--surface); }
+  .opt-who .mark + .mark { margin-inline-start: -5px; }
+  .poll-new { display: grid; }
+  .dialog-box .poll-new .field { margin-top: 9px; }
+  .poll-multi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; font-size: 14.5px; }
+
   .chat-log { display: flex; flex-direction: column; }
   .day { align-self: center; margin: 16px 0 6px; font-size: 13px; font-weight: 550; color: var(--muted); }
   .day.new { align-self: stretch; display: flex; align-items: center; gap: 10px; color: var(--ink); }
@@ -211,8 +252,6 @@
   .bubble-alert { display: flex; align-items: center; gap: 5px; color: var(--orange); font-size: 13px; font-weight: 650; margin-bottom: 3px; }
   .bubble-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; margin-bottom: 2px; }
   .bubble-top b { font-weight: 650; }
-  .about { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 26px; padding: 2px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 550; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
-  .about span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
   .bubble a { color: var(--ink); text-underline-offset: 3px; }
   .bubble-foot { font-size: 12px; color: color-mix(in srgb, var(--text) 68%, var(--surface)); line-height: 1.4; margin-top: 1px; font-variant-numeric: tabular-nums; }
@@ -225,7 +264,6 @@
   .photos:not(.many) .photo { width: min(270px, 62vw); }
   .many .photo { aspect-ratio: 1 !important; width: min(140px, 32vw); }
   .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .photo-gone { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 3px 0; }
   .msg-acts { align-self: center; display: flex; opacity: 0; transition: opacity .12s; }
   .msg-acts button { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--muted); }
   .msg-acts:focus-within { opacity: 1; }
@@ -250,8 +288,7 @@
   #c-alert { margin-inline-end: auto; }
   .c-chip { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 4px 11px; border-radius: 13px; font-size: 14px; font-weight: 550; color: var(--muted); }
   .c-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #c-photo, #c-alert { flex: none; }
-  #c-about.on { color: var(--ink); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+  #c-photo, #c-poll, #c-alert { flex: none; }
   #c-alert.on { color: var(--orange); background: color-mix(in srgb, var(--orange) 15%, transparent); }
   .c-send { width: 44px; height: 44px; flex: none; border-radius: 34%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
   .c-reply { display: flex; align-items: center; gap: 8px; padding: 5px 11px; margin: 3px 2px 0; border-radius: 15px; background: var(--surface-2); }
@@ -478,24 +515,23 @@
     .fab { left: 24px; bottom: 24px; }
     .boards { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
 
-    /* الشات: المواضيع قائمة ثابتة، والكلام جنبها */
-    .chatting .panel { display: grid; grid-template: minmax(0, 1fr) auto / 268px minmax(0, 1fr); }
+    /* الشات: قائمة الشاتات ثابتة، والكلام جنبها */
+    .chatting .panel { display: grid; grid-template: minmax(0, 1fr) auto / 292px minmax(0, 1fr); }
     .chatting .under { grid-row: 1 / 3; min-height: 0; border: 0; border-inline-end: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 45%, var(--bg)); }
     .chatting .chips { flex-direction: column; gap: 3px; height: 100%; padding: 14px 12px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent; }
     .chatting .rail { display: none; }
-    .chatting .pchip { width: 100%; min-height: 44px; padding: 7px 12px; gap: 10px; border-radius: 13px; background: none; font-size: 15px; }
-    .chatting .pchip > b { flex: 1; min-width: 0; text-align: start; font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
-    .chatting .pchip > svg { width: 17px; height: 17px; color: var(--muted); }
-    .chatting .pchip.on { background: var(--accent); }
-    .chatting .pchip.on > svg { color: inherit; }
-    .chatting .pchip:not(.on) > span { min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 650; text-align: center; }
-    .chatting .pchip.add { box-shadow: none; color: var(--ink); }
+    .chatting .room { flex: none; min-height: 62px; padding: 8px 10px; gap: 11px; border-radius: 16px; }
+    .chatting .room > i { width: 40px; height: 40px; }
+    .chatting .room.on { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+    .chatting .room.on > i { background: var(--accent); color: var(--on-accent); }
+    .chatting .room.add { min-height: 54px; }
+    .chatting .room.add > i { background: none; box-shadow: inset 0 0 0 1px var(--line); }
     .chatting .page > div { max-width: 1280px; margin: 0 auto; padding: 16px 24px 12px; }
     .composer { padding: 4px 24px 18px; }
     .c-inner { max-width: 1232px; }
     .bubble { max-width: min(72%, 620px); }
 
-    /* الخطة: كل مرحلة عمود. يومي: المهام جنب التذكيرات */
+    /* المهام: كل مرحلة عمود. يومي: المهام جنب التذكيرات */
     .phases { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 4px 24px; align-items: start; }
     #team > .prog { max-width: 520px; }
     #cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
@@ -509,7 +545,7 @@
     .board-bar { display: flex; justify-content: center; align-items: center; gap: 36px; padding: 10px; }
     .board-row + .board-row { margin: 0; }
   }
-  @media (min-width: 900px) and (hover: hover) { .chatting .pchip:not(.on):hover { background: var(--surface-2); } }
+  @media (hover: hover) { .room:not(.on):hover { background: var(--surface-2); } .opt:hover { background: color-mix(in srgb, var(--text) 13%, transparent); } }
 </style>
 </head>
 <body>
@@ -561,7 +597,9 @@
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2.500L5 13.500h5.500L9.500 21.500 19 10h-6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4.500 5.500L12 21 2.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 5h13M5 12h8M5 19h11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>
+
 
 <!-- ---------- الدخول ---------- -->
 <section id="login" class="hidden">
@@ -715,7 +753,7 @@
         <textarea id="c-text" rows="1" maxlength="4000" placeholder="اكتب للفريق" aria-label="رسالة للفريق"></textarea>
         <div class="c-bar">
           <button type="button" class="c-chip" id="c-photo" aria-label="صورة"><svg width="21" height="21"><use href="#i-image"/></svg></button>
-          <button type="button" class="c-chip" id="c-about"></button>
+          <button type="button" class="c-chip" id="c-poll" aria-label="تصويت"><svg width="21" height="21"><use href="#i-poll"/></svg></button>
           <button type="button" class="c-chip" id="c-alert"></button>
           <button class="c-send" id="c-send" aria-label="إرسال"><svg width="22" height="22"><use href="#i-send"/></svg></button>
         </div>
@@ -729,7 +767,7 @@
     <div class="tabbar-inner">
       <button class="tab" data-go="mine"><i><svg width="22" height="22"><use href="#i-check"/></svg></i>يومي</button>
       <button class="tab" data-go="chat"><i><svg width="22" height="22"><use href="#i-chat"/></svg></i>الشات<span class="badge hidden" id="team-badge"></span></button>
-      <button class="tab" data-go="plan"><i><svg width="22" height="22"><use href="#i-tasks"/></svg></i>الخطة</button>
+      <button class="tab" data-go="plan"><i><svg width="22" height="22"><use href="#i-tasks"/></svg></i>المهام</button>
       <button class="tab" data-go="boards"><i><svg width="22" height="22"><use href="#i-pen"/></svg></i>الرسم</button>
     </div>
   </nav>
@@ -1115,7 +1153,8 @@ wideMq.addEventListener("change", () => { chipsKey = ""; fitFrame(); if (userId)
 const place = () => (tab === "settings" ? "settings" : tab === "team" ? teamView : "mine");
 function go(where) {
   closeSheet();
-  chatStick = true; newLine = null;
+  chatStick = true; newLine = null; wantNote = null;
+  if (where === "chat" && !wideMq.matches) leaveRoom(); // زر الشات يرجعك للقائمة
   if (where === "mine") tab = lastMine;
   else if (where === "settings") tab = "settings";
   else { tab = "team"; teamView = where; }
@@ -1128,14 +1167,24 @@ function paintBand() {
   document.querySelectorAll(".tab").forEach((b) => { b.classList.toggle("on", b.dataset.go === at); b.setAttribute("aria-current", b.dataset.go === at ? "page" : "false"); });
   $("gear").classList.toggle("on", at === "settings");
   $("subtitle").textContent = "";
-  if (at === "chat" && ok) {
+  const room = chatOpen() && !wideMq.matches ? aboutOf(chatRoom) : null;
+  if (room) {
+    const back = el("button", "back"), b = el("button", "room-name");
+    back.append(icon("side", 22));
+    back.setAttribute("aria-label", "كل الشاتات");
+    back.onclick = () => { leaveRoom(); render(); toTop(); };
+    b.append(el("span", "", room.name), icon("down", 18));
+    b.setAttribute("aria-label", `خيارات ${room.name}`);
+    b.onclick = () => roomMenu(chatRoom);
+    title.replaceChildren(back, b);
+  } else if (at === "chat" && ok) {
     const b = el("button");
     b.append(el("span", "", team.info.name), icon("down", 20));
     b.firstChild.dir = "auto";
     b.setAttribute("aria-label", `${team.info.name}: كود الدخول والأعضاء`);
     b.onclick = teamMenu;
     title.replaceChildren(b);
-  } else title.textContent = { mine: h >= 4 && h < 12 ? "صباح الخير" : h < 18 && h >= 12 ? "مساء الخير" : "هلا والله", chat: "الشات", plan: "الخطة", boards: "الرسم", settings: "الإعدادات" }[at];
+  } else title.textContent = { mine: h >= 4 && h < 12 ? "صباح الخير" : h < 18 && h >= 12 ? "مساء الخير" : "هلا والله", chat: "الشات", plan: "المهام", boards: "الرسم", settings: "الإعدادات" }[at];
   if (at === "mine") {
     $("subtitle").textContent = `${DAYS[now.getDay()]}، ${now.getDate()} ${MONTHS[now.getMonth()]}`;
     const left = (k) => Object.values(items).filter((i) => kind(i) === k && !i.done && (k === "task" || i.date <= todayStr())).length;
@@ -1148,7 +1197,7 @@ function paintBand() {
       seg.append(b);
     }
     extra.replaceChildren(...(wideMq.matches ? [] : [seg]));
-  } else if (ok && at === "chat") extra.replaceChildren(crew());
+  } else if (ok && at === "chat" && !room) extra.replaceChildren(crew());
   else extra.replaceChildren();
 }
 
@@ -1191,6 +1240,10 @@ addEventListener("pointerup", () => setTimeout(() => { pull = null; }));
 chipRow.addEventListener("click", (e) => { if (pull?.far) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 function render() {
+  if (inChat()) {
+    if (chatRoom && chatRoom !== GENERAL && chatRoom !== "plan" && !team.items[chatRoom]) leaveRoom(); // انحذف
+    if (!chatRoom && wideMq.matches) enterRoom(rooms()[0].id); // الشاشة العريضة: القائمة والشات جنب بعض
+  }
   const now = new Date(), at = place(), ok = team.state === "ok";
   if (tab === "tasks" || tab === "reminders") lastMine = tab;
   paintBand();
@@ -1198,7 +1251,7 @@ function render() {
   $("team").classList.toggle("hidden", tab !== "team");
   $("settings").classList.toggle("hidden", at !== "settings");
   $("app").classList.toggle("chatting", chatOpen());
-  $("fab").classList.toggle("hidden", at === "settings" || (tab === "team" && (!ok || at === "chat")));
+  $("fab").classList.toggle("hidden", at === "settings" || (tab === "team" && (!ok || chatOpen())));
   paintUnread();
   paintComposer();
   const both = at === "mine" && wideMq.matches;
@@ -1530,7 +1583,11 @@ async function teamSync() {
       const was = data.length ? { ...team.items } : null, before = was && JSON.stringify(was);
       for (const r of data) {
         const mine = team.queue[r.id];
-        if (r.deleted || mine?.deleted) delete team.items[r.id];
+        if (r.deleted || mine?.deleted) {
+          const pics = team.items[r.id]?.photos;
+          if (pics?.length) dropPhotos(pics.map((p) => p.p));
+          delete team.items[r.id];
+        }
         else team.items[r.id] = { ...r.data, ...mine?.data };
       }
       // فريق جديد وفاضي: أول رسالة تجي بعد كذا تعتبر جديدة
@@ -1547,6 +1604,8 @@ async function teamSync() {
   } finally {
     teamBusy = false;
     if (changed) whenStill(() => { if (tab === "team") render(); else paintUnread(); paintBoard(); });
+    photoRound();
+    if (wantNote && team.items[wantNote]) { const id = roomOf(team.items[wantNote]); wantNote = null; openChat(id); }
     if (teamAgain) { teamAgain = false; teamSync(); } // فيه شي انكتب وإحنا نزامن
   }
 }
@@ -1624,7 +1683,8 @@ const phasePick = (value) => ({ key: "phase", label: "المرحلة", value, op
 
 function openTeamAdd() {
   if (teamView === "boards") return newBoard();
-  formBox("مهام للفريق", "كل سطر مهمة، فتقدر تلصق الخطة كاملة", [{ hint: "وش المهمة؟", long: true, max: 8000 }], "إضافة", ([text], p) => {
+  if (teamView === "chat") return newTopic(openChat);
+  formBox("مهام للفريق", "كل سطر مهمة، فتقدر تلصق القائمة كاملة", [{ hint: "وش المهمة؟", long: true, max: 8000 }], "إضافة", ([text], p) => {
     const titles = text.split("\n").map((l) => l.replace(/^[\s\-*•▪–]+/, "").trim().slice(0, 300)).filter(Boolean);
     if (!titles.length) return "اكتب المهمة أول";
     lastPhase = p.phase;
@@ -1674,11 +1734,11 @@ function teamMenu() {
   const rows = [[`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
   for (const m of info.members) {
     rows.push(owner && m.id !== info.me
-      ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف الخطة بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), mark(m.id, 24), "danger"]
+      ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف المهام والشات بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), mark(m.id, 24), "danger"]
       : [m.name + (m.id === info.owner ? " (صاحب الفريق)" : ""), null, mark(m.id, 24)]);
   }
-  if (!owner) rows.push(["الخروج من الفريق", () => kick(info.me, "تطلع من الفريق؟", "ما بتشوف الخطة إلا لو دخلت بالكود مرة ثانية", "خروج"), "out", "danger"]);
-  else if (info.members.length === 1) rows.push(["حذف الفريق", () => kick(info.me, "حذف الفريق؟", "بتنحذف خطته وملاحظاته نهائيًا", "حذف"), "trash", "danger"]);
+  if (!owner) rows.push(["الخروج من الفريق", () => kick(info.me, "تطلع من الفريق؟", "ما بتشوف المهام والشات إلا لو دخلت بالكود مرة ثانية", "خروج"), "out", "danger"]);
+  else if (info.members.length === 1) rows.push(["حذف الفريق", () => kick(info.me, "حذف الفريق؟", "بتنحذف مهامه ورسائله نهائيًا", "حذف"), "trash", "danger"]);
   menuBox(info.name, rows);
 }
 
@@ -1763,8 +1823,8 @@ function crew() {
 function mateBox(m) {
   const w = workOf(m.id);
   menuBox(m.name, [
-    ["أرسل له تنبيه", () => { openChat(chatAbout === "!alert" ? null : chatAbout); msgAlert = m.id; paintComposer(); $("c-text").focus(); }, "bell"],
-    ["مهامه في الخطة", () => { teamWho = m.id; go("plan"); }, "tasks"],
+    ["أرسل له تنبيه", () => { openChat(chatRoom || rooms()[0].id); msgAlert = m.id; paintComposer(); $("c-text").focus(); }, "bell"],
+    ["مهامه", () => { teamWho = m.id; go("plan"); }, "tasks"],
   ], w ? `شغال ${agoText(w.since)}${w.text ? `: ${w.text}` : ""}` : "مو شغال الحين");
 }
 
@@ -1804,7 +1864,7 @@ function drawTeam() {
   if (team.state === "loading") return empty(box, "clock", "لحظة...");
   if (team.state === "setup") return empty(box, "gear", "قسم الفريق لسا ما تفعّل على السيرفر");
   if (team.state === "none") {
-    empty(box, "team", "خطة وشات ورسم مع أصحابك. تذكيراتك الخاصة ما يشوفها أحد");
+    empty(box, "team", "مهام وشات ورسم مع أصحابك. تذكيراتك الخاصة ما يشوفها أحد");
     const enter = (fn, keys) => async (vals) => {
       try { setTeam(await teamRpc(fn, Object.fromEntries(keys.map((k, i) => [k, vals[i]])))); render(); teamSync(); } catch (e) { return teamError(e); }
     };
@@ -1819,7 +1879,10 @@ function drawTeam() {
     b.onclick = copyCode;
     box.append(b);
   }
-  if (teamView === "chat") { setChips(chatChips(chatNotes()), `chat ${chatAbout}`); return renderChat(box); }
+  if (teamView === "chat") {
+    if (chatRoom) renderChat(box); else renderRooms(box); // أول، عشان العدد يختفي من القائمة مع فتح الشات
+    return setChips(wideMq.matches ? [...rooms().map(roomRow), addRoomRow()] : null, `chat ${chatRoom}`);
+  }
   if (teamView === "boards") return renderBoards(box);
 
   const tasks = teamOf("task"), phases = teamOf("phase"), nDone = tasks.filter((t) => t.status === "done").length;
@@ -1839,7 +1902,7 @@ function drawTeam() {
     p.append(bar, el("span", "", `خلّصتوا ${nDone} من ${tasks.length}`));
     box.append(p);
   }
-  if (!tasks.length && !phases.length) return empty(box, "tasks", "ما فيه خطة للحين. اضغط زر الزائد والصق خطتكم، كل سطر مهمة");
+  if (!tasks.length && !phases.length) return empty(box, "tasks", "ما فيه مهام للحين. اضغط زر الزائد والصق مهامكم، كل سطر مهمة");
   const ids = new Set(phases.map((p) => p.id)), rank = { doing: 0, todo: 1, done: 2 };
   let any = false;
   const cols = el("div", "phases");
@@ -1859,40 +1922,136 @@ function drawTeam() {
 }
 
 // ---------- مركز التواصل: الشات ----------
-// الرسالة هي نفسها "note" القديمة، ومعها: about (عن أيش) و alert (تنبيه للكل أو لواحد)
+// كل موضوع شات لحاله. الرسالة هي "note"، ومعها: about (في أي شات) و alert (تنبيه للكل أو لواحد)
 const CHAT_PAGE = 60;
-let chatAbout = null, chatShown = CHAT_PAGE, chatStick = true, newLine = null; // chatAbout: null = الكل، "!alert" = التنبيهات
-let msgAbout = null, msgAlert = null, msgReply = null;
-const chatOpen = () => tab === "team" && teamView === "chat" && team.state === "ok";
+const GENERAL = "general"; // الرسائل اللي ما لها موضوع، أو موضوعها انحذف
+let chatRoom = null, chatShown = CHAT_PAGE, chatStick = true, newLine = null; // chatRoom: null = قائمة الشاتات
+let msgAlert = null, msgReply = null, wantNote = null; // wantNote: ضغط على إشعار رسالة لسا ما نزلت
+const unsent = new Map(); // شات -> كلام مكتوب وما انرسل
+const inChat = () => tab === "team" && teamView === "chat" && team.state === "ok";
+const chatOpen = () => inChat() && !!chatRoom;
 const pending = (id) => id in team.queue;
 const chatNotes = () => teamOf("note").sort((a, b) => pending(a.id) - pending(b.id) || (a.at || "").localeCompare(b.at || "") || (a.order || 0) - (b.order || 0));
-const seenAt = (uid) => team.items[`seen-${uid}`]?.at || "";
+const roomOf = (n) => (n.about && (n.about === "plan" || team.items[n.about]) ? n.about : GENERAL);
+// آخر رسالة شافها: at للكل، و r_<الشات> لكل شات لحاله
+function seenAt(uid, room) {
+  const s = team.items[`seen-${uid}`] || {}, a = s.at || "", b = s[`r_${room}`] || "";
+  return a > b ? a : b;
+}
 const forMe = (n) => n.alert === "all" || n.alert === team.info.me;
-const unread = () => (team.state === "ok" ? teamOf("note").filter((n) => n.by !== team.info.me && (n.at || "") > seenAt(team.info.me)) : []);
+const isUnread = (n) => n.by !== team.info.me && (n.at || "") > seenAt(team.info.me, roomOf(n));
+const unread = () => (team.state === "ok" ? teamOf("note").filter(isUnread) : []);
 const ABOUT_ICON = { task: "check", phase: "flag", board: "pen", topic: "hash" };
 
 function aboutOf(id) {
   if (!id) return null;
-  if (id === "plan") return { name: "الخطة", icon: "tasks" };
+  if (id === GENERAL) return { name: "عام", icon: "chat" };
+  if (id === "plan") return { name: "المهام", icon: "tasks" };
   const it = team.items[id];
   return it ? { name: it.title || it.name, icon: ABOUT_ICON[it.kind] || "hash", kind: it.kind } : { name: "شي انحذف", icon: "hash" };
 }
 const notesAbout = (id) => teamOf("note").filter((n) => n.about === id).length;
 
-function openChat(about = null) {
-  tab = "team"; teamView = "chat"; chatAbout = about; chatShown = CHAT_PAGE; chatStick = true; newLine = null;
-  if (about !== "!alert") msgAbout = about;
+function enterRoom(id) {
+  if (id === chatRoom) return;
+  const box = $("c-text");
+  if (chatRoom) unsent.set(chatRoom, box.value);
+  chatRoom = id; msgAlert = msgReply = null; chatShown = CHAT_PAGE; chatStick = true; newLine = null;
+  box.value = unsent.get(id) || "";
+  growText();
+}
+const leaveRoom = () => enterRoom(null);
+function openChat(id = null) {
+  tab = "team"; teamView = "chat"; chatStick = true; newLine = null;
+  enterRoom(id);
   render();
+  if (!chatOpen()) toTop();
 }
 
-function markSeen(shown) {
+function markSeen() {
   if (document.hidden || (desk && (deskAway || !document.hasFocus()))) return; // مو قدامه، فما شافها
-  const ids = new Set(shown.map((n) => n.id)), un = unread();
-  if (!un.length || (chatAbout && un.some((n) => !ids.has(n.id)))) return; // باقي رسائل ما طلعت في هذي القائمة
-  const id = `seen-${team.info.me}`, patch = { kind: "seen", at: un.map((n) => n.at).sort().at(-1) };
-  team.items[id] = patch;
-  team.queue[id] = { data: patch, deleted: false };
+  const all = unread(), un = all.filter((n) => roomOf(n) === chatRoom);
+  if (!un.length) return;
+  const at = un.map((n) => n.at).sort().at(-1), id = `seen-${team.info.me}`, patch = { kind: "seen", [`r_${chatRoom}`]: at };
+  if (un.length === all.length) patch.at = at; // ما بقى شي جديد في أي شات
+  team.items[id] = { ...team.items[id], ...patch };
+  team.queue[id] = { data: { ...team.queue[id]?.data, ...patch }, deleted: false };
   saveTeam();
+  clearPushed((n) => un.some((x) => n.tag === `team-${x.id}`));
+}
+
+// ---------- علامة الصح والتصويت: عنصر واحد لكل عضو على كل رسالة، فما أحد يمسح اختيار غيره ----------
+const actId = (note, uid) => `act-${note.slice(0, 20)}-${uid.replaceAll("-", "")}`;
+const actOf = (note, uid) => { const a = team.items[actId(note, uid)]; return a?.note === note ? a : {}; };
+const setAct = (note, patch) => { if (navigator.vibrate) navigator.vibrate(8); teamChange(actId(note, team.info.me), { kind: "act", note, ...patch }); };
+const ticked = (id) => team.info.members.filter((m) => actOf(id, m.id).tick).map((m) => m.id);
+const toggleTick = (id) => setAct(id, { tick: !actOf(id, team.info.me).tick });
+
+function tickLine(n) {
+  const who = ticked(n.id);
+  if (!who.length) return null;
+  const me = team.info.me, b = el("button", "ticks" + (who.includes(me) ? " on" : ""));
+  b.append(icon("check", 14), el("span", "", who.map((id) => (id === me ? "أنت" : memberName(id))).join("، ")));
+  b.setAttribute("aria-label", `علّم عليها: ${who.map(memberName).join("، ")}`);
+  b.onclick = () => toggleTick(n.id);
+  return b;
+}
+
+function pollBody(n) {
+  const me = team.info.me, { o, multi } = n.poll, box = el("div", "poll");
+  const picks = (uid) => (actOf(n.id, uid).picks || []).filter((i) => i < o.length), mine = picks(me);
+  const votes = o.map((_, i) => team.info.members.filter((m) => picks(m.id).includes(i))), voters = team.info.members.filter((m) => picks(m.id).length).length;
+  o.forEach((text, i) => {
+    const on = mine.includes(i), b = el("button", "opt" + (on ? " on" : "")), fill = el("i"), box2 = el("span", "opt-box" + (multi ? "" : " one")), marks = el("span", "opt-who");
+    fill.style.width = `${voters ? (votes[i].length / voters) * 100 : 0}%`;
+    if (on) box2.append(icon("check", 13));
+    for (const m of votes[i]) marks.append(mark(m.id, 20));
+    b.append(fill, box2, el("b", "", text), marks, el("em", "", String(votes[i].length)));
+    b.setAttribute("role", multi ? "checkbox" : "radio");
+    b.setAttribute("aria-checked", on);
+    b.setAttribute("aria-label", `${text}، ${votes[i].length} صوت${votes[i].length ? `: ${votes[i].map((m) => m.name).join("، ")}` : ""}`);
+    b.onclick = () => setAct(n.id, { picks: on ? mine.filter((x) => x !== i) : multi ? [...mine, i] : [i] });
+    box.append(b);
+  });
+  box.append(el("small", "", `${multi ? "تقدر تختار أكثر من واحد" : "اختيار واحد"} • صوّت ${voters} من ${team.info.members.length}`));
+  return box;
+}
+
+const POLL_MAX = 8;
+function pollBox() {
+  const d = el("div", "dialog"), box = el("div", "dialog-box"), close = () => d.remove(), list = el("div", "poll-new");
+  const input = (hint, max) => { const f = el("input", "field"); f.placeholder = hint; f.setAttribute("aria-label", hint); f.maxLength = max; return f; };
+  const q = input("وش السؤال؟", 300), opts = [];
+  q.value = $("c-text").value.trim().slice(0, 300);
+  const more = () => {
+    const f = input(`الخيار ${opts.length + 1}`, 100);
+    f.oninput = () => { if (f === opts.at(-1) && f.value.trim() && opts.length < POLL_MAX) more(); }; // خانة جديدة تطلع لحالها
+    f.onkeydown = (e) => { if (e.key === "Enter") (opts[opts.indexOf(f) + 1] || ok).focus(); };
+    opts.push(f);
+    list.append(f);
+  };
+  more(); more();
+  const row = el("label", "poll-multi"), sw = el("span", "switch"), check = el("input");
+  check.type = "checkbox";
+  sw.append(check, el("i"));
+  row.append(el("span", "", "تقدرون تختارون أكثر من واحد"), sw);
+  const msg = el("div", "flash"), acts = el("div", "sheet-actions"), ok = el("button", "btn", "إرسال"), no = el("button", "btn soft", "إلغاء");
+  msg.style.color = "var(--red)";
+  no.onclick = close;
+  d.onclick = (e) => { if (e.target === d && !q.value.trim() && !opts.some((f) => f.value.trim())) close(); };
+  ok.onclick = () => {
+    const text = q.value.trim(), o = [...new Set(opts.map((f) => f.value.trim()).filter(Boolean))];
+    if (!text) { msg.textContent = "اكتب السؤال أول"; return q.focus(); }
+    if (o.length < 2) { msg.textContent = "حط خيارين مختلفين على الأقل"; return (opts.find((f) => !f.value.trim()) || opts[1]).focus(); }
+    close();
+    if ($("c-text").value.trim().slice(0, 300) === text) { $("c-text").value = ""; growText(); }
+    addNote({ text, poll: { o, multi: check.checked } });
+  };
+  acts.append(ok, no);
+  box.append(el("h4", "", "تصويت جديد"), q, list, row, msg, acts);
+  d.append(box);
+  document.body.append(d);
+  setTimeout(() => (q.value ? opts[0] : q).focus(), 50);
 }
 
 // روابط تنضغط، وكل شي ثاني نص عادي
@@ -1907,26 +2066,28 @@ function linkText(text) {
   return out;
 }
 
-const noteLine = (n) => (n.text ? n.text.replace(/\s+/g, " ").slice(0, 160) : n.photos?.length ? "صورة" : "");
+const noteLine = (n) => (n.poll ? "تصويت: " : "") + (n.text ? n.text.replace(/\s+/g, " ").slice(0, 160) : n.photos?.length ? "صورة" : "");
 
 function noteMenu(n) {
   if (document.querySelector(".dialog")) return;
   const mine = n.by === team.info.me;
   menuBox(mine ? "رسالتك" : `رسالة ${memberName(n.by)}`, [
+    [actOf(n.id, team.info.me).tick ? "شيل علامة الصح" : "علّم عليها صح", () => toggleTick(n.id), "check"],
     ["رد عليها", () => replyTo(n.id), "reply"],
     n.text && ["نسخ الكلام", async () => { try { await navigator.clipboard.writeText(n.text); toast("انتسخ"); } catch { toast("ما انتسخ، جرب مرة ثانية"); } }, "copy"],
     n.text && ["حوّلها مهمة", () => {
       const phase = team.items[n.about]?.kind === "phase" ? n.about : null;
       formBox("مهمة من الرسالة", "", [{ hint: "المهمة", value: n.text.split("\n")[0].slice(0, 300), max: 300 }], "إضافة", ([title], p) => {
         teamAdd("task", { title, status: "todo", urgent: false, order: Math.max(0, ...teamOf("task").map((t) => t.order || 0)) + 1, ...p });
-        toast("انضافت للخطة");
+        toast("انضافت للمهام");
       }, [phasePick(phase), whoPick(null)]);
     }, "tasks"],
     mine && n.text && ["تعديل", () => formBox("تعديل الرسالة", "", [{ hint: "الرسالة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); }), "pen"],
-    mine && ["غيّر عن أيش", () => aboutPicker(n.about, (about) => teamChange(n.id, { about })), "hash"],
+    mine && ["انقلها لشات ثاني", () => roomPicker(n), "hash"],
     mine && ["حذف", async () => {
       if (!(await confirmBox("حذف الرسالة؟", "بتنحذف عند الفريق كله", "حذف"))) return;
-      if (n.photos?.length) sb.storage.from(PHOTOS).remove(n.photos.map((p) => p.p)).catch(() => {}); // ولو ما زبط تنحذف بعد يوم
+      if (n.photos?.length) sb.storage.from(PHOTOS).remove(n.photos.map((p) => p.p)).catch(() => {}); // ولو ما زبط السيرفر يمسحها بعد كم ساعة
+      if (n.photos?.length) dropPhotos(n.photos.map((p) => p.p));
       teamRemove(n.id);
     }, "trash", "danger"],
   ]);
@@ -1937,7 +2098,6 @@ function replyTo(id) {
   const n = team.items[id];
   if (!n) return;
   msgReply = id;
-  if (!msgAbout && n.about && (n.about === "plan" || team.items[n.about])) msgAbout = n.about; // نفس موضوعها
   paintComposer();
   $("c-text").focus();
 }
@@ -1954,55 +2114,123 @@ function quote(id, onClick) {
 }
 function goToNote(id) {
   const find = () => document.querySelector(`.msg-row[data-id="${CSS.escape(id)}"]`);
-  chatStick = false;
   if (!find()) {
-    chatAbout = null;
-    const all = chatNotes();
+    enterRoom(roomOf(team.items[id]));
+    chatStick = false;
+    const all = chatNotes().filter((n) => roomOf(n) === chatRoom);
     chatShown = Math.max(chatShown, all.length - all.findIndex((n) => n.id === id) + 10);
     render();
   }
+  chatStick = false;
   const row = find();
   if (!row) return;
   row.scrollIntoView({ block: "center" });
   row.classList.add("lit");
 }
 
-// ---------- الصور المؤقتة ----------
-// الصورة ملف لحالها في مخزن الملفات، وتنمسح بعد يوم. الرسالة فيها اسم الملف بس
-const PHOTOS = "team-photos", PHOTO_LIFE = 24 * 3600e3, PHOTO_MAX = 4;
-const photoReady = new Map(), photoBusy = new Map(), photoFailed = new Map();
+// ---------- الصور ----------
+// الصورة ملف لحالها في مخزن الملفات، والرسالة فيها اسمه بس. كل جهاز يحفظها عنده أول ما توصله ويعلّم إنها وصلت،
+// وجهاز اللي أرسلها يمسحها من السيرفر بعد ما توصل لكل الأجهزة. واللي ما وصلت لجهاز خلال 12 ساعة تروح عليه.
+const PHOTOS = "team-photos", PHOTO_LIFE = 12 * 3600e3, PHOTO_MAX = 4;
+const DEVICE_LIVE = 7 * 24 * 3600e3; // الجهاز اللي ما انفتح من أسبوع ما ننتظره
+const photoReady = new Map(), photoBusy = new Map(), photoFailed = new Map(); // photoReady: اسم الملف -> رابط للعرض
 let draft = [], sending = false;
-const photoLeft = (n) => PHOTO_LIFE - (Date.now() - new Date(n.at));
-const leftText = (ms) => (ms > 3600e3 ? `${Math.round(ms / 3600e3)} س` : `${Math.max(1, Math.floor(ms / 60000))} د`);
+const photoAge = (n) => Date.now() - new Date(n.at);
+
+// مخزن الجهاز
+let vaultOpen = null;
+const vault = () => (vaultOpen ||= new Promise((done, fail) => {
+  const r = indexedDB.open("photos", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("files");
+  r.onsuccess = () => done(r.result);
+  r.onerror = () => { vaultOpen = null; fail(r.error); };
+}));
+async function vaultDo(mode, fn) {
+  const t = (await vault()).transaction("files", mode), r = fn(t.objectStore("files"));
+  return new Promise((done, fail) => { t.oncomplete = () => done(r?.result); t.onerror = t.onabort = () => fail(t.error); });
+}
+async function keepPhoto(path, blob) {
+  const bytes = await blob.arrayBuffer(); // الآيفون يضيّع الـ Blob المحفوظ أحيانًا
+  await vaultDo("readwrite", (f) => f.put(bytes, path));
+  navigator.storage?.persist?.().catch(() => {});
+}
+const dropPhotos = (paths) => vaultDo("readwrite", (f) => { for (const p of paths) f.delete(p); }).catch(() => {});
 
 function loadPhoto(path) {
   if (!photoBusy.has(path)) {
-    photoBusy.set(path, sb.storage.from(PHOTOS).download(path).then(({ data, error }) => {
-      if (error) throw error;
-      photoReady.set(path, URL.createObjectURL(data));
+    photoBusy.set(path, (async () => {
+      const bytes = await vaultDo("readonly", (f) => f.get(path)).catch(() => null);
+      let blob = bytes && new Blob([bytes], { type: "image/jpeg" });
+      if (!blob) {
+        const { data, error } = await sb.storage.from(PHOTOS).download(path);
+        if (error) throw error;
+        blob = data;
+        await keepPhoto(path, blob).catch(() => {}); // ما فيه مساحة: تنعرض بس ما نعلّم إنها انحفظت
+      }
+      photoReady.set(path, URL.createObjectURL(blob));
       photoFailed.delete(path);
-    }).catch((e) => { photoFailed.set(path, Date.now()); throw e; }).finally(() => photoBusy.delete(path)));
+    })().catch((e) => { photoFailed.set(path, Date.now()); throw e; }).finally(() => photoBusy.delete(path)));
   }
   return photoBusy.get(path);
 }
 
-function photoGrid(n) {
-  const left = photoLeft(n);
-  if (left <= 0) {
-    for (const p of n.photos) if (photoReady.has(p.p)) { URL.revokeObjectURL(photoReady.get(p.p)); photoReady.delete(p.p); }
-    const gone = el("div", "photo-gone");
-    gone.append(icon("image", 17), n.photos.length > 1 ? "الصور انمسحت بعد يوم" : "الصورة انمسحت بعد يوم");
-    return gone;
+// رقم هذا الجهاز، عشان نعرف الصورة وصلت لوين
+const device = store.get("device", null) || newId().slice(0, 12);
+store.set("device", device);
+const gotKey = `g_${device}`;
+function quiet(changes) { // حفظ بدون ما نعيد رسم الصفحة
+  for (const [id, patch] of changes) {
+    team.items[id] = { ...team.items[id], ...patch };
+    team.queue[id] = { data: { ...team.queue[id]?.data, ...patch }, deleted: false };
   }
+  if (changes.length) { saveTeam(); teamSync(); }
+}
+let photoWork = false;
+async function photoRound() {
+  if (photoWork || team.state !== "ok") return;
+  photoWork = true;
+  try {
+    const me = team.info.me, tid = team.info.id, dev = `dev-${device}`, reg = team.items[dev];
+    if (reg?.uid !== me || Date.now() - new Date(reg.at) > 12 * 3600e3) quiet([[dev, { kind: "device", uid: me, at: nowIso() }]]);
+    const waiting = teamOf("note").filter((n) => n.photos?.length && !n.kept && !pending(n.id)), live = waiting.filter((n) => photoAge(n) < PHOTO_LIFE);
+    const saved = live.length ? new Set(await vaultDo("readonly", (f) => f.getAllKeys())) : new Set(), got = [];
+    // ١) نحفظ الجديد هنا
+    for (const n of live) {
+      if (actOf(n.id, me)[gotKey]) continue;
+      for (const p of n.photos) if (!saved.has(p.p) && Date.now() - (photoFailed.get(p.p) || 0) > 60000) await loadPhoto(p.p).then(() => vaultDo("readonly", (f) => f.getKey(p.p))).then((k) => k && saved.add(p.p)).catch(() => {});
+      if (team.info?.id !== tid || team.info.me !== me) return;
+      if (n.photos.every((p) => saved.has(p.p))) got.push([actId(n.id, me), { kind: "act", note: n.id, [gotKey]: true }]);
+    }
+    quiet(got);
+    // ٢) اللي أرسلتها أنا ووصلت للكل، أو خلص وقتها، نمسحها من السيرفر
+    const alive = teamOf("device").filter((d) => Date.now() - new Date(d.at) < DEVICE_LIVE);
+    for (const n of waiting) {
+      if (n.by !== me || photoAge(n) < PHOTO_LIFE && !team.info.members.every((m) => {
+        const mine = alive.filter((d) => d.uid === m.id);
+        return mine.length && mine.every((d) => actOf(n.id, m.id)[`g_${d.id.slice(4)}`]);
+      })) continue;
+      const { error } = await sb.storage.from(PHOTOS).remove(n.photos.map((p) => p.p));
+      if (team.info?.id !== tid || team.info.me !== me) return;
+      if (!error && team.items[n.id]) quiet([[n.id, { kept: true }]]);
+    }
+  } catch { /* نعيد الدورة الجاية */ } finally { photoWork = false; }
+}
+
+function photoGrid(n) {
   const grid = el("div", "photos" + (n.photos.length > 1 ? " many" : ""));
   for (const p of n.photos) {
     const b = el("button", "photo");
     b.style.aspectRatio = `${p.w || 4} / ${p.h || 3}`;
     b.setAttribute("aria-label", `صورة من ${memberName(n.by)}`);
     const show = () => { const i = el("img"); i.alt = ""; i.draggable = false; i.src = photoReady.get(p.p); b.replaceChildren(i); };
-    const wait = () => { b.textContent = "لحظة..."; loadPhoto(p.p).then(show, () => { b.textContent = "ما انفتحت، اضغط تعيد"; }); };
+    const failed = () => { // انمسحت من السيرفر قبل ما يفتح هذا الجهاز، أو النت
+      const gone = n.kept || photoAge(n) > PHOTO_LIFE;
+      b.textContent = gone ? "مو محفوظة على هذا الجهاز" : "ما انفتحت، اضغط تعيد";
+      b.disabled = gone;
+    };
+    const wait = () => { b.textContent = "لحظة..."; loadPhoto(p.p).then(show, failed); };
     if (photoReady.has(p.p)) show();
-    else if (Date.now() - (photoFailed.get(p.p) || 0) < 20000) b.textContent = "ما انفتحت، اضغط تعيد";
+    else if (Date.now() - (photoFailed.get(p.p) || 0) < 20000) failed();
     else wait();
     b.onclick = () => (photoReady.has(p.p) ? viewPhoto(n, p) : wait());
     grid.append(b);
@@ -2017,7 +2245,7 @@ function viewPhoto(n, p) {
   x.onclick = () => d.remove();
   img.src = photoReady.get(p.p);
   img.alt = `صورة من ${memberName(n.by)}`;
-  head.append(x, el("span", "", `${memberName(n.by)} • تنمسح بعد ${leftText(photoLeft(n))}`));
+  head.append(x, el("span", "", `${memberName(n.by)} • ${whenText(n.at)}`));
   d.append(head, img);
   d.onclick = (e) => { if (e.target === d) d.remove(); };
   document.body.append(d);
@@ -2079,22 +2307,18 @@ function bubble(n, prev) {
   if (!same) {
     const top = el("div", "bubble-top");
     if (!mine) { const w = el("b", "", memberName(n.by)); w.style.color = nameColor(n.by); top.append(w); }
-    const about = n.about !== chatAbout && aboutOf(n.about);
-    if (about) {
-      const t = el("button", "about");
-      t.append(icon(about.icon, 13), el("span", "", about.name));
-      t.onclick = () => openChat(n.about);
-      top.append(t);
-    }
     if (top.childNodes.length) box.append(top);
   }
   if (n.reply) box.append(quote(n.reply));
   if (Array.isArray(n.photos) && n.photos.length) box.append(photoGrid(n));
   if (n.text) box.append(linkText(n.text));
+  if (Array.isArray(n.poll?.o)) box.append(pollBody(n));
+  const ticks = tickLine(n);
+  if (ticks) box.append(ticks);
   const d = new Date(n.at);
   box.append(el("div", "bubble-foot", (isNaN(d) ? "" : fmt12(hm(d))) + (n.edited ? " • معدّلة" : "") + (pending(n.id) ? " • تنرسل..." : "")));
   const acts = el("div", "msg-acts");
-  for (const [ic, label, fn] of [["reply", "رد", () => replyTo(n.id)], ["dots", "خيارات الرسالة", () => noteMenu(n)]]) {
+  for (const [ic, label, fn] of [["check", "علامة صح", () => toggleTick(n.id)], ["reply", "رد", () => replyTo(n.id)], ["dots", "خيارات الرسالة", () => noteMenu(n)]]) {
     const b = el("button");
     b.append(icon(ic, 19));
     b.setAttribute("aria-label", label);
@@ -2144,86 +2368,94 @@ function touchNote(row, n) {
   row.addEventListener("touchcancel", back);
 }
 
-function chatChips(notes) {
-  const chips = [], un = unread(), n = (id) => un.filter((x) => (id === "!alert" ? forMe(x) : x.about === id)).length;
-  const chip = (id, text, count, again) => {
-    const c = pchip(text, null, chatAbout === id, count, () => (chatAbout === id && again ? again() : openChat(id)));
-    chips.push(c);
-    return c;
-  };
-  chip(null, "الكل", un.length);
-  if (notes.some((x) => x.alert)) chip("!alert", "التنبيهات", n("!alert"));
-  // المواضيع كلها، ومعها أي مهمة أو مرحلة أو رسمة انكتب عنها، الأحدث أول
+// الشاتات، الأحدث كلامًا أول
+function rooms() {
   const last = {};
-  for (const x of notes) if (x.about && (x.about === "plan" || team.items[x.about])) last[x.about] = x.at;
-  for (const t of teamOf("topic")) last[t.id] ||= t.at;
-  if (chatAbout && chatAbout !== "!alert") last[chatAbout] ||= "";
-  const ids = Object.keys(last).sort((a, b) => (last[b] || "").localeCompare(last[a] || "")).slice(0, 12);
-  if (chatAbout && chatAbout !== "!alert" && !ids.includes(chatAbout)) ids.unshift(chatAbout);
-  for (const id of ids) {
-    const a = aboutOf(id), c = chip(id, a.name.length > 22 && !wideMq.matches ? a.name.slice(0, 21) + "…" : a.name, n(id), a.kind === "topic" ? () => topicMenu(id) : a.kind === "board" ? () => openBoard(id) : null);
-    c.prepend(icon(a.icon, 14));
+  for (const t of teamOf("topic")) last[t.id] = null;
+  for (const n of chatNotes()) last[roomOf(n)] = n;
+  if (chatRoom) last[chatRoom] ??= null;
+  if (!Object.keys(last).length) last[GENERAL] = null;
+  return Object.entries(last).map(([id, n]) => ({ id, n, at: n?.at || team.items[id]?.at || "", ...aboutOf(id) })).sort((a, b) => b.at.localeCompare(a.at));
+}
+function roomRow(r) {
+  const un = unread().filter((n) => roomOf(n) === r.id), b = el("button", "room" + (r.id === chatRoom ? " on" : "") + (un.length ? " new" : "")), ic = el("i"), tx = el("span", "room-tx"), top = el("span", "room-top"), low = el("span", "room-low");
+  ic.append(icon(r.icon, 20));
+  top.append(el("b", "", r.name));
+  if (r.n) {
+    const d = new Date(r.n.at), k = isNaN(d) ? "" : ymd(d);
+    top.append(el("time", "", !k ? "" : k === todayStr() ? fmt12(hm(d)) : dayLabel(k)));
   }
-  const add = el("button", "pchip add", "+ موضوع");
-  add.onclick = () => newTopic((id) => openChat(id));
-  chips.push(add);
-  return chips;
+  low.append(el("small", "", r.n ? `${r.n.by === team.info.me ? "أنت" : memberName(r.n.by)}: ${noteLine(r.n)}` : "ما فيه رسائل للحين"));
+  if (un.some(forMe)) low.append(icon("bell", 15));
+  if (un.length) low.append(el("em", "", un.length > 99 ? "99+" : String(un.length)));
+  tx.append(top, low);
+  b.append(ic, tx);
+  b.setAttribute("aria-label", `${r.name}${un.length ? `، ${un.length} جديدة` : ""}`);
+  b.onclick = () => (r.id === chatRoom ? roomMenu(r.id) : openChat(r.id));
+  b.oncontextmenu = (e) => { e.preventDefault(); roomMenu(r.id); };
+  return b;
+}
+function addRoomRow() {
+  const b = el("button", "room add"), ic = el("i"), tx = el("span", "room-tx");
+  ic.append(icon("plus", 19));
+  tx.append(el("b", "", "شات جديد"));
+  b.append(ic, tx);
+  b.onclick = () => newTopic(openChat);
+  return b;
+}
+function renderRooms(box) {
+  if (needPush) {
+    const b = el("div", "banner"), tx = el("div"), go = el("button", "btn", "فعّل");
+    tx.style.flex = "1";
+    tx.append(el("b", "", "إشعارات الشات طافية"), el("p", "", "فعّلها عشان توصلك الرسائل على هذا الجوال"));
+    go.onclick = $("notify-btn").onclick;
+    b.append(tx, go);
+    box.append(b);
+  }
+  const list = el("div", "rooms");
+  list.append(...rooms().map(roomRow));
+  box.append(list);
 }
 
 function newTopic(done) {
-  formBox("موضوع جديد", "", [{ hint: "مثلاً: الشخصيات", max: 60 }], "إضافة", ([name]) => {
+  formBox("شات جديد", "كل الفريق يشوفه", [{ hint: "اسمه، مثلاً: الشخصيات", max: 60 }], "إضافة", ([name]) => {
     const old = teamOf("topic").find((t) => t.name === name);
     done(old ? old.id : teamAdd("topic", { name }));
   });
 }
-function topicMenu(id) {
-  const t = team.items[id];
-  if (!t) return;
-  menuBox(t.name, [
-    ["تغيير الاسم", () => formBox("اسم الموضوع", "", [{ hint: "الاسم", value: t.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); }), "pen"],
-    ["حذف الموضوع", async () => { if (await confirmBox("حذف الموضوع؟", "بينحذف عند الفريق كله. رسائله تبقى", "حذف")) { if (msgAbout === id) msgAbout = null; chatAbout = null; teamRemove(id); } }, "trash", "danger"],
+function roomMenu(id) {
+  const t = team.items[id], a = aboutOf(id);
+  const rename = () => formBox("اسم الشات", "", [{ hint: "الاسم", value: t.name, max: 60 }], "حفظ", ([name]) => { teamChange(id, { name }); });
+  const drop = async () => {
+    const n = teamOf("note").filter((x) => x.about === id).length;
+    if (!(await confirmBox("حذف الشات؟", n ? `بينحذف عند الفريق كله. رسائله (${n}) ما تنمسح، تنتقل لشات «عام»` : "بينحذف عند الفريق كله", "حذف"))) return;
+    if (chatRoom === id) leaveRoom();
+    teamRemove(id);
+  };
+  menuBox(a.name, [
+    a.kind === "topic" && ["تغيير الاسم", rename, "pen"],
+    a.kind === "board" && ["افتح الرسمة", () => openBoard(id), "pen"],
+    (a.kind === "task" || a.kind === "phase" || id === "plan") && ["افتح المهام", () => go("plan"), "tasks"],
+    ["الفريق وكود الدخول", teamMenu, "team"],
+    a.kind === "topic" && ["حذف الشات", drop, "trash", "danger"],
   ]);
 }
 
-// "الرسالة عن أيش؟"
-function aboutPicker(value, onPick) {
-  const d = el("div", "dialog"), box = el("div", "dialog-box");
-  box.append(el("h4", "", "عن أيش؟"));
-  const close = () => d.remove();
-  const section = (title, rows) => {
-    if (!rows.length) return;
-    if (title) box.append(el("div", "pick-title", title));
-    for (const [id, name, ic] of rows) {
-      const b = el("button", "pick-row" + (id === value ? " on" : ""));
-      b.append(icon(ic, 17), el("span", "", name));
-      if (id === value) b.append(icon("check", 15));
-      b.onclick = () => { close(); onPick(id); };
-      box.append(b);
-    }
-  };
-  section("", [[null, "عام", "chat"], ["plan", "الخطة كلها", "tasks"]]);
-  section("المواضيع", teamOf("topic").map((t) => [t.id, t.name, "hash"]));
-  const add = el("button", "pick-row add");
-  add.append(icon("plus", 15), el("span", "", "موضوع جديد"));
-  add.onclick = () => { close(); newTopic(onPick); };
-  box.append(add);
-  section("المراحل", teamOf("phase").map((p) => [p.id, p.name, "flag"]));
-  section("الرسمات", teamOf("board").map((b) => [b.id, b.name, "pen"]));
-  section("المهام الباقية", teamOf("task").filter((t) => t.status !== "done" || t.id === value).map((t) => [t.id, t.title, "check"]));
-  d.append(box);
-  d.onclick = (e) => { if (e.target === d) close(); };
-  document.body.append(d);
+// نقل رسالة لشات ثاني
+function roomPicker(n) {
+  const move = (id) => { teamChange(n.id, { about: id === GENERAL ? null : id }); toast(`انتقلت إلى «${aboutOf(id).name}»`); };
+  menuBox("تنقلها لأي شات؟", [
+    ...rooms().filter((r) => r.id !== roomOf(n)).map((r) => [r.name, () => move(r.id), r.icon]),
+    ["شات جديد", () => newTopic(move), "plus"],
+  ]);
 }
 
 function renderChat(box) {
-  const all = chatNotes();
-  if (chatAbout && chatAbout !== "!alert" && chatAbout !== "plan" && !team.items[chatAbout] && !notesAbout(chatAbout)) chatAbout = null;
-  const list = all.filter((n) => !chatAbout || (chatAbout === "!alert" ? n.alert : n.about === chatAbout));
+  const list = chatNotes().filter((n) => roomOf(n) === chatRoom);
   const shown = list.slice(-chatShown), log = el("div", "chat-log");
   box.append(log);
   if (!list.length) {
-    const a = aboutOf(chatAbout === "!alert" ? null : chatAbout);
-    empty(log, chatAbout === "!alert" ? "bell" : "chat", chatAbout === "!alert" ? "ما فيه تنبيهات" : a ? `ما فيه كلام عن «${a.name}» للحين. اكتب أول رسالة تحت` : "ابدأوا الكلام من هنا. اكتب تحت، وحدد رسالتك عن أيش");
+    empty(log, "chat", `ما فيه كلام في «${aboutOf(chatRoom).name}» للحين. اكتب أول رسالة تحت`);
   }
   if (list.length > shown.length) {
     const b = el("button", "btn soft wide", "رسائل أقدم");
@@ -2234,7 +2466,7 @@ function renderChat(box) {
     };
     log.append(b);
   }
-  newLine ||= unread().filter((n) => shown.some((s) => s.id === n.id)).map((n) => n.at).sort()[0]; // يظل مكانه لين تطلع وترجع
+  newLine ||= shown.filter(isUnread).map((n) => n.at).sort()[0]; // يظل مكانه لين تطلع وترجع
   let day = "", prev = null;
   for (const n of shown) {
     const dd = new Date(n.at), k = isNaN(dd) ? "" : ymd(dd);
@@ -2245,23 +2477,22 @@ function renderChat(box) {
   }
   const mine = shown.at(-1);
   if (mine?.by === team.info.me && !pending(mine.id)) {
-    const who = team.info.members.filter((m) => m.id !== team.info.me && seenAt(m.id) >= mine.at).map((m) => m.name);
+    const who = team.info.members.filter((m) => m.id !== team.info.me && seenAt(m.id, chatRoom) >= mine.at).map((m) => m.name);
     if (who.length) log.append(el("div", "seen", `شافها: ${who.join("، ")}`));
   }
-  markSeen(shown);
+  markSeen();
   paintUnread();
 }
 
 function paintComposer() {
   const on = chatOpen() && !boardUi;
+  const was = $("composer").classList.contains("hidden");
   $("composer").classList.toggle("hidden", !on);
   if (!on) return;
-  if (msgAbout && msgAbout !== "plan" && !team.items[msgAbout]) msgAbout = null;
+  if (was) growText(); // المخفي ما له طول، فنقيسه بعد ما يطلع
   if (msgAlert && msgAlert !== "all" && !team.info.members.some((m) => m.id === msgAlert)) msgAlert = null;
-  const a = aboutOf(msgAbout), c = $("c-about"), al = $("c-alert");
-  c.replaceChildren(icon(a ? a.icon : "hash", 16), el("span", "", a ? a.name : "عن أيش؟"));
-  c.setAttribute("aria-label", a ? `الرسالة عن: ${a.name}` : "الرسالة عن أيش؟");
-  c.classList.toggle("on", !!a);
+  const al = $("c-alert"), name = aboutOf(chatRoom).name;
+  $("c-text").placeholder = `اكتب في «${name.length > 26 ? name.slice(0, 25) + "…" : name}»`;
   al.replaceChildren(icon("bell", 18), ...(msgAlert ? [el("span", "", msgAlert === "all" ? "نبّه الكل" : `نبّه ${memberName(msgAlert)}`)] : []));
   al.setAttribute("aria-label", "تنبيه مع الرسالة");
   al.classList.toggle("on", !!msgAlert);
@@ -2276,14 +2507,15 @@ function paintComposer() {
     i.src = p.url; i.alt = "";
     d.append(i, x("شيل الصورة", () => { draft = draft.filter((q) => q !== p); URL.revokeObjectURL(p.url); paintComposer(); }));
     return d;
-  }), ...(draft.length ? [el("span", "", sending ? "تنرفع..." : "تنمسح بعد يوم")] : []));
+  }), ...(draft.length ? [el("span", "", sending ? "تنرفع..." : "تنحفظ على أجهزتكم")] : []));
   $("composer").classList.toggle("busy", sending);
   if (chatStick && !held()) toBottom();
 }
 
 async function sendNote() {
   const box = $("c-text");
-  if (sending) return;
+  if (sending || !chatRoom) return;
+  const room = chatRoom; // لو طلع من الشات والصورة تنرفع، تظل في شاتها
   if (!box.value.trim() && !draft.length) return box.focus();
   let photos = null;
   if (draft.length) {
@@ -2301,20 +2533,19 @@ async function sendNote() {
         return { p: p.path, w: p.w, h: p.h };
       }));
       if (team.info?.id !== tid) return;
-      for (const p of draft) photoReady.set(p.path, p.url);
+      for (const p of draft) { photoReady.set(p.path, p.url); keepPhoto(p.path, p.blob).catch(() => {}); }
       draft = [];
     } catch (e) { return toast(photoError(e)); } finally { sending = false; paintComposer(); }
   }
-  const text = box.value.trim().slice(0, 4000);
-  box.value = "";
-  growText();
-  const alert = msgAlert, reply = msgReply;
-  msgAlert = msgReply = null; chatStick = true; newLine = null;
-  if (chatAbout && chatAbout !== msgAbout) chatAbout = null; // عشان تشوف رسالتك
-  const about = msgAbout;
-  msgAbout = chatAbout === "!alert" ? null : chatAbout; // الرسالة الجاية ما تنحسب على نفس الموضوع بالغلط
-  teamAdd("note", { text, about, alert, order: Date.now(), ...(reply && { reply }), ...(photos && { photos }) });
+  const typed = room === chatRoom ? box.value : unsent.get(room) || "";
+  if (room === chatRoom) { box.value = ""; growText(); } else unsent.delete(room);
+  addNote({ text: typed.trim().slice(0, 4000), ...(photos && { photos }) }, room);
   box.focus();
+}
+function addNote(data, room = chatRoom) {
+  const here = room === chatRoom, alert = here ? msgAlert : null, reply = here ? msgReply : null;
+  if (here) { msgAlert = msgReply = null; chatStick = true; newLine = null; }
+  teamAdd("note", { about: room === GENERAL ? null : room, alert, order: Date.now(), ...(reply && { reply }), ...data });
 }
 function growText() {
   const t = $("c-text");
@@ -2329,7 +2560,7 @@ $("c-text").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); sendNote(); }
 };
 $("composer").onsubmit = (e) => { e.preventDefault(); sendNote(); };
-$("c-about").onclick = () => aboutPicker(msgAbout, (id) => { msgAbout = id; paintComposer(); });
+$("c-poll").onclick = pollBox;
 $("c-alert").onclick = () => {
   const set = (v) => () => { msgAlert = v; paintComposer(); $("c-text").focus(); };
   menuBox("تنبيه مع الرسالة", [
@@ -2424,15 +2655,15 @@ function paintUnread() {
 
 // وصل شي جديد والتطبيق مفتوح
 function teamNews(before) {
-  const me = team.info.me, isNew = (n) => n.kind === "note" && n.by !== me && (n.at || "") > seenAt(me);
+  const me = team.info.me, isNew = (n) => n.kind === "note" && isUnread(n) && !(chatOpen() && !boardUi && roomOf(n) === chatRoom);
   for (const m of team.info.members) {
     const w = workOf(m.id), was = before[`status-${m.id}`];
     if (m.id !== me && w && !(was?.on === true && was.since === w.since)) return toast(`${m.name} بدأ يشتغل${w.text ? `: ${w.text}` : ""}`);
   }
   const fresh = Object.entries(team.items).filter(([id, n]) => !(id in before) && isNew(n)).map(([, n]) => n);
-  if (!fresh.length || (chatOpen() && !boardUi)) return;
+  if (!fresh.length || (inChat() && !chatRoom && !boardUi)) return; // القائمة قدامه وفيها العدد
   const n = fresh.at(-1);
-  toast(fresh.length > 1 ? `${fresh.length} رسائل جديدة` : `${memberName(n.by)}: ${noteLine(n).slice(0, 60)}`);
+  toast(fresh.length > 1 ? `${fresh.length} رسائل جديدة` : `${memberName(n.by)} في «${aboutOf(roomOf(n)).name}»: ${noteLine(n).slice(0, 60)}`);
 }
 
 // ---------- الرسم ----------
@@ -2547,7 +2778,7 @@ function boardMenu(id) {
 
 function renderBoards(box) {
   const boards = teamOf("board");
-  if (!boards.length) return empty(box, "pen", "ارسموا الخطة مع بعض: مربعات وأسهم وكلام. زر الزائد يفتح أول رسمة");
+  if (!boards.length) return empty(box, "pen", "ارسموا أفكاركم مع بعض: مربعات وأسهم وكلام. زر الزائد يفتح أول رسمة");
   const grid = el("div", "boards");
   for (const b of boards) {
     const c = el("button", "board-card"), n = notesAbout(b.id);
@@ -2855,16 +3086,25 @@ async function currentSub() {
 
 async function saveSub(sub) {
   const json = sub.toJSON();
-  await sb.from("push_subs").upsert({ endpoint: json.endpoint, sub: json }, { onConflict: "endpoint" });
+  const { error } = await sb.from("push_subs").upsert({ endpoint: json.endpoint, sub: json }, { onConflict: "endpoint" });
+  if (error) throw error;
+}
+async function clearPushed(match) {
+  try { for (const n of (await (await navigator.serviceWorker?.getRegistration())?.getNotifications()) || []) if (match(n)) n.close(); } catch { /* المتصفح ما يدعمها */ }
 }
 
 async function enablePush() {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") { toast("لازم تسمح بالتنبيهات من الإعدادات"); return false; }
+  await subscribe();
+  store.set("pushOff", false);
+  return true;
+}
+async function subscribe() {
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) });
   await saveSub(sub);
-  return true;
+  return sub;
 }
 
 async function disablePush() {
@@ -2874,6 +3114,7 @@ async function disablePush() {
   await sub.unsubscribe();
 }
 
+let needPush = false; // الإشعارات ما اشتغلت على هذا الجوال، والقائمة تنبهك
 async function paintNotify() {
   if (desk) return;
   const box = $("notify");
@@ -2886,14 +3127,21 @@ async function paintNotify() {
     }
     return;
   }
-  const sub = await currentSub();
-  box.classList.toggle("hidden", !!sub && Notification.permission === "granted");
-  if (sub) saveSub(sub); // نتأكد إنه محفوظ في السيرفر
+  let sub = await currentSub(), allowed = Notification.permission === "granted";
+  try {
+    // الآيفون أحيانًا يلغي الاشتراك لحاله. إذا أنت سامح بالإشعارات وما طفّيتها، نرجّعه
+    if (!sub && allowed && !store.get("pushOff", false)) sub = await subscribe();
+    else if (sub) await saveSub(sub); // نتأكد إنه محفوظ في السيرفر
+  } catch { /* نعيد المرة الجاية */ }
+  const was = needPush;
+  needPush = !(sub && allowed) && !store.get("pushOff", false);
+  box.classList.toggle("hidden", !!sub && allowed);
+  if (was !== needPush && inChat()) render();
 }
 
 $("notify-btn").onclick = async () => {
   try {
-    if (await enablePush()) { $("notify").classList.add("hidden"); toast("تفعّلت التنبيهات"); }
+    if (await enablePush()) { needPush = false; $("notify").classList.add("hidden"); toast("تفعّلت التنبيهات"); if (inChat()) render(); }
   } catch (e) { toast("ما قدرت أفعّلها: " + e.message); }
 };
 
@@ -2951,7 +3199,7 @@ $("set-theme").onclick = (e) => {
 $("set-push").onchange = async (e) => {
   try {
     if (e.target.checked) { if (await enablePush()) toast("تفعّلت التنبيهات"); }
-    else { await disablePush(); toast("طفّيت التنبيهات على هذا الجوال"); }
+    else { store.set("pushOff", true); await disablePush(); toast("طفّيت التنبيهات على هذا الجوال"); }
   } catch (err) { toast("ما زبطت: " + err.message); }
   renderSettings();
   paintNotify();
@@ -2959,8 +3207,9 @@ $("set-push").onchange = async (e) => {
 $("test-push").onclick = async () => {
   const sub = await currentSub();
   if (!sub) return toast("فعّل التنبيهات أول");
-  const { error } = await sb.functions.invoke("push", { body: { test: true } });
-  toast(error ? "ما انرسل، جرب مرة ثانية" : "انرسل قفّل الجوال وشوف");
+  try { await saveSub(sub); } catch { return toast("ما انحفظ جوالك في السيرفر، تأكد من النت"); }
+  const { data, error } = await sb.functions.invoke("push", { body: { test: true } });
+  toast(error ? "ما انرسل، جرب مرة ثانية" : data?.sent === 0 ? "ما وصل لجوالك. طفّ التنبيهات وشغّلها" : "انرسل، قفّل الجوال وشوف");
 };
 $("change-pw").onclick = async () => {
   const pw = await confirmBox("كلمة مرور جديدة", "6 حروف أو أكثر، وبالأرقام الإنجليزية. استخدمها بعدها في الكمبيوتر والماك", "حفظ", false, true);
@@ -2977,10 +3226,12 @@ $("logout").onclick = async () => {
   persist();
   resetTeam(null); team.state = "loading"; teamChecked = 0; saveTeam();
   closeBoard();
-  chatAbout = msgAbout = msgAlert = msgReply = null;
+  chatRoom = msgAlert = msgReply = wantNote = null;
+  unsent.clear();
   draft = [];
   for (const u of photoReady.values()) URL.revokeObjectURL(u);
   photoReady.clear();
+  vaultDo("readwrite", (f) => f.clear()).catch(() => {}); // الجهاز ممكن يدخله أحد ثاني
   $("c-text").value = "";
   tab = "tasks";
   checkSession();
@@ -3044,8 +3295,9 @@ if (desk) {
   document.documentElement.classList.add("desk");
   let told = "";
   const tell = () => {
-    const now = { focus: document.hasFocus() && !document.hidden, chat: chatOpen() && !boardUi };
-    if (document.hidden || deskAway) return void (told = ""); // المخفية ما لها كلام
+    if (deskAway) return void (told = ""); // البرنامج نفسه أخفاها، وهو يدري
+    // المصغّرة تقول إنها مو قدامه، عشان البرنامج يطلّع إشعار
+    const now = document.hidden ? { focus: false, chat: false } : { focus: document.hasFocus(), chat: inChat() && !boardUi };
     if (JSON.stringify(now) !== told) { told = JSON.stringify(now); window.pywebview.api.state(now); }
   };
   setInterval(tell, 400);
@@ -3088,15 +3340,27 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 
 document.addEventListener("visibilitychange", () => { if (!document.hidden && userId) { sync(); teamSync(); render(); } });
 // ضغط على إشعار الفريق
-function openFrom(where) {
-  if (where === "chat") { closeBoard(); openChat(); } else if (where === "plan") { closeBoard(); tab = "team"; teamView = "plan"; render(); }
+function openFrom(where, note) {
+  [where, note] = [where?.split(":")[0], note || where?.split(":")[1]]; // برنامج الكمبيوتر يرسلها: chat:<الرسالة>
+  if (where === "chat") {
+    closeBoard();
+    const n = team.items[note];
+    openChat(n?.kind === "note" ? roomOf(n) : null);
+    wantNote = n || !note || /^status-/.test(note) ? null : note;
+  } else if (where === "plan") { closeBoard(); tab = "team"; teamView = "plan"; render(); }
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
-  navigator.serviceWorker.addEventListener("message", (e) => openFrom(e.data?.open));
+  navigator.serviceWorker.addEventListener("message", async (e) => {
+    if (!e.data?.pushed) return openFrom(e.data?.open, e.data?.note);
+    // وصلت رسالة والتطبيق قدامك: تشوفها داخله، فنشيل الإشعار. الصفحة نفسها تقرر، لأن الآيفون يقول إنها مفتوحة وهي في الخلفية
+    if (document.hidden || !document.hasFocus()) return;
+    if (userId) await teamSync();
+    clearPushed((n) => n.tag === e.data.pushed);
+  });
 }
-const asked = new URLSearchParams(location.search).get("open");
-if (asked) { history.replaceState(null, "", location.pathname + (DESK ? "?desk=1" : "")); tab = "team"; teamView = asked === "plan" ? "plan" : "chat"; }
+const query = new URLSearchParams(location.search), asked = query.get("open");
+if (asked) { wantNote = query.get("note"); history.replaceState(null, "", location.pathname + (DESK ? "?desk=1" : "")); tab = "team"; teamView = asked === "plan" ? "plan" : "chat"; }
 start();
 </script>
 </body>
