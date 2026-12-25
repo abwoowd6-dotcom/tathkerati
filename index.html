@@ -218,6 +218,7 @@
   .ticks { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 28px; margin: 4px 0 3px; padding: 2px 10px 2px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
   .ticks::after { content: ""; position: absolute; inset: -8px 0; }
   .ticks svg { color: var(--ink); }
+  .dialog-box .pick-note { font-size: 13.5px; margin: 7px 4px 0; }
   .ticks + .ticks { margin-inline-start: 5px; }
   .ticks.claude svg { color: var(--orange); }
   .ticks.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
@@ -1641,6 +1642,7 @@ function formBox(title, sub, fields, okText, onOk, extra) {
     s.value = p.value || "";
     box.append(s);
     picks[p.key] = s;
+    if (p.note) { const t = el("p", "pick-note"), say = () => { t.textContent = p.note(s.value); }; s.onchange = say; say(); box.append(t); }
   }
   const msg = el("div", "flash"), acts = el("div", "sheet-actions");
   msg.style.color = "var(--red)";
@@ -1992,15 +1994,22 @@ function markSeen() {
 // الطلب عنصر: وش المطلوب، وأرقام الرسائل أو المهام. برنامج الكمبيوتر يفتح جلسة كلود، وكلود يقرا الطلب بأداة claude_link.py
 const CLAUDE_STATE = { new: "ينتظر كلود", taken: "كلود يشتغل عليها", done: "كلود خلّصها" };
 const claudeOf = (id) => teamOf("claude").filter((c) => c.refs?.includes(id) && (c.refs.length === 1 || team.items[id]?.kind === "task")).at(-1);
+// جلسات كلود على كمبيوترك: البرنامج يحط أسماءها مع بياناتك الخاصة
+const claudeSessions = () => items[`claudes-${userId}`]?.list || [];
+const sessionName = (id) => claudeSessions().find((s) => s.id === id)?.title;
 async function openClaude(id) {
-  try { await desk("claude", id); toast("افتح برنامج كلود، الطلب مكتوب فيه"); } catch { toast("انحفظ الطلب، بس كلود ما انفتح. حدّث البرنامج"); }
+  const to = sessionName(team.items[id]?.session) && team.items[id].session;
+  try { await desk("claude", id, ...(to ? [to] : [])); toast(to ? `انفتحت «${sessionName(to)}»، الصق الطلب وأرسله` : "انفتح كلود، والطلب مكتوب فيه"); } catch { toast("انحفظ الطلب، بس كلود ما انفتح. حدّث البرنامج"); }
 }
 function toClaude(title, refs) {
   if (!refs.length) return toast("ما فيه شي يترسل");
-  formBox("أرسلها لكلود", title.length > 90 ? title.slice(0, 89) + "…" : title, [{ hint: "وش تبيه يسوي؟ (اختياري)", long: true, max: 2000, optional: true }], desk ? "افتح كلود" : "إرسال", ([text]) => {
-    const id = teamAdd("claude", { title: title.slice(0, 120), text, refs: refs.slice(-60), state: "new", order: Date.now(), pc: !!desk });
+  const list = claudeSessions();
+  formBox("أرسلها لكلود", title.length > 90 ? title.slice(0, 89) + "…" : title, [{ hint: "وش تبيه يسوي؟ (اختياري)", long: true, max: 2000, optional: true }], desk ? "افتح كلود" : "إرسال", ([text], p) => {
+    store.set("claudeSession", p.session);
+    const id = teamAdd("claude", { title: title.slice(0, 120), text, refs: refs.slice(-60), state: "new", order: Date.now(), pc: !!desk, ...(p.session && { session: p.session }) });
     if (desk) openClaude(id); else toast("انحفظت، وتفتحها من الكمبيوتر");
-  });
+  }, list.length ? [{ key: "session", label: "أي جلسة تشتغل عليها؟", value: sessionName(store.get("claudeSession", "")) ? store.get("claudeSession", "") : "", options: [["", "جلسة جديدة"], ...list.map((s) => [s.id, `جلسة: ${s.title}`])],
+    note: (v) => (v ? "تنفتح لك الجلسة والطلب منسوخ. الصقه فيها (Ctrl+V) وأرسله" : "تنفتح جلسة جديدة والطلب مكتوب فيها") }] : null);
 }
 function claudeChip(id) {
   const c = claudeOf(id);
@@ -2011,7 +2020,7 @@ function claudeChip(id) {
   return b;
 }
 function claudeMenu(c) {
-  const mine = c.by === team.info.me, sub = [c.title, c.text && `المطلوب: ${c.text}`, c.result && `النتيجة: ${c.result}`].filter(Boolean).join("\n\n");
+  const mine = c.by === team.info.me, sub = [c.title, c.text && `المطلوب: ${c.text}`, mine && sessionName(c.session) && `الجلسة: ${sessionName(c.session)}`, c.result && `النتيجة: ${c.result}`].filter(Boolean).join("\n\n");
   menuBox(CLAUDE_STATE[c.state], [
     mine && desk && c.state !== "done" && ["افتح كلود", () => openClaude(c.id), "claude"],
     c.result && ["نسخ النتيجة", async () => { try { await navigator.clipboard.writeText(c.result); toast("انتسخت"); } catch { toast("ما انتسخت، جرب مرة ثانية"); } }, "copy"],

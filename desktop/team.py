@@ -962,6 +962,11 @@ class TeamView:
         self.team.set_act(n["id"], **patch)
         self.app.refresh()
 
+    def copy_quiet(self, text):
+        self.app.root.clipboard_clear()
+        self.app.root.clipboard_append(text)
+        self.app.root.update_idletasks()
+
     def to_claude(self, title, refs):
         """نحفظ الطلب ونفتح كلود. الإلغاء من صندوق الكلام يوقف."""
         def done(text):
@@ -1020,7 +1025,7 @@ class TeamView:
         items, self.toast, self.toast_items = self.toast_items, None, []
         if opened and next((i for i in reversed(items) if i["loud"]), items[-1])["type"] == "claude":
             id_ = next(i["id"] for i in reversed(items) if i["type"] == "claude")
-            return claude_link.open_claude(id_)
+            return claude_link.open_claude(id_, self.team.items.get(id_, {}).get("session"), self.copy_quiet)
         if opened:
             chat = any(i["type"] in ("note", "working") for i in items)
             notes = [i for i in items if i["type"] == "note"]

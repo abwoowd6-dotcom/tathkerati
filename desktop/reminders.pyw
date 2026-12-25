@@ -388,6 +388,8 @@ class App:
         self.start_web()
         self.bridge = claude_link.Bridge(TEAM)
         self.watch_claude()
+        self.sessions = claude_link.Sessions()
+        self.root.after(4000, self.claude_sessions)
         if CLOUD.logged_in:
             CLOUD.track(self.items)
             r.after(50, CLOUD.start)  # بعد ما تشتغل النافذة، وإلا أول تحديث يضيع ويوقف المزامنة
@@ -762,7 +764,7 @@ class App:
             self.want_show = ("",)
         self.web = window.Window({
             "session": lambda: CLOUD.who(),
-            "claude": lambda id_: claude_link.open_claude(str(id_)),
+            "claude": lambda id_, session=None: self.on_tk(lambda: claude_link.open_claude(str(id_), session, self.team_view.copy_quiet)),
             "token": lambda: {"token": CLOUD._token(), "exp": CLOUD.session["expires_at"]},
             "login": self.web_login, "logout": lambda: self.on_tk(self.logout),
             "password": CLOUD.change_password, "wake": CLOUD._wake.set,
@@ -843,6 +845,28 @@ class App:
         if self.tray:
             self.tray.stop()
         self.root.destroy()
+
+    def claude_sessions(self):
+        """نحط أسماء الجلسات مع بياناتك الخاصة (مو الفريق)، عشان تختار منها من الجوال بعد."""
+        def look():
+            try:
+                rows = self.sessions.list()
+                self.root.after(0, keep, rows)
+            except Exception:  # noqa: BLE001  القائمة زيادة، وما توقف البرنامج
+                pass
+
+        def keep(rows):
+            if CLOUD.logged_in and TEAM.me:
+                id_ = f"claudes-{TEAM.me}"
+                old = next((i for i in self.items if i["id"] == id_), None)
+                if {(r["id"], r["title"]) for r in rows} != {(r["id"], r["title"]) for r in (old or {}).get("list", [])}:
+                    if old is None:
+                        old = {"id": id_, "kind": "claude_sessions"}
+                        self.items.append(old)
+                    old["list"] = rows
+                    save(self.items)
+        threading.Thread(target=look, daemon=True).start()
+        self.root.after(30_000, self.claude_sessions)
 
     def watch_claude(self):
         """أوامر كلود من claude_link.py."""

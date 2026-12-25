@@ -6,8 +6,10 @@
 
 القراءة من نسخة البرنامج على الجهاز (team.json). والكتابة يسويها البرنامج نفسه، فما نلمس ملفات الدخول أبدًا.
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -29,9 +31,59 @@ def prompt_for(id_):
     return f"نفّذ طلبي من تذكيراتي رقم {id_[:8]}.\nاقراه أول: {'python3' if sys.platform == 'darwin' else 'python'} \"{tool}\" show {id_[:8]}"
 
 
-def open_claude(id_):
-    """يفتح جلسة جديدة في برنامج كلود والكلام مكتوب فيها. المستخدم هو اللي يضغط إرسال."""
-    url = "claude://code/new?q=" + quote(prompt_for(id_), safe="")
+class Sessions:
+    """أسماء جلسات كلود على هذا الجهاز، عشان تختار وين يروح الطلب. نقرا الاسم وآخر نشاط بس.
+
+    مكان الملفات مو موثّق من Anthropic: لو تغيّر، القائمة تصير فاضية ويبقى خيار «جلسة جديدة».
+    """
+
+    SPOTS = ("%LOCALAPPDATA%/Claude-Data/*", "%APPDATA%/Claude", "~/Library/Application Support/Claude")
+    MOST, DAYS = 12, 14
+
+    def __init__(self):
+        self.seen = {}  # الملف -> (وقت تعديله، وش فيه)
+
+    def list(self):
+        files = [f for s in self.SPOTS for f in glob.glob(os.path.expanduser(os.path.expandvars(s)) + "/claude-code-sessions/*/*/local_*.json")]
+        rows = {}
+        for f in sorted(files, key=self.stamp, reverse=True)[:self.MOST * 2]:
+            at = self.stamp(f)
+            if time.time() - at > self.DAYS * 86400:
+                break
+            if self.seen.get(f, (0,))[0] != at:
+                try:
+                    with open(f, encoding="utf-8") as h:
+                        d = json.load(h)
+                except (OSError, ValueError):
+                    continue  # تنكتب الحين
+                self.seen[f] = (at, None if d.get("isArchived") else (d.get("sessionId"), d.get("title")))
+            got = self.seen[f][1]
+            if got and good_session(got[0]) and got[1]:
+                rows.setdefault(got[0], " ".join(str(got[1]).split())[:60])
+        return [{"id": k, "title": v} for k, v in list(rows.items())[:self.MOST]]
+
+    @staticmethod
+    def stamp(f):
+        try:
+            return os.path.getmtime(f)
+        except OSError:
+            return 0
+
+
+def good_session(id_):
+    return isinstance(id_, str) and bool(re.fullmatch(r"local_[0-9a-f-]{36}", id_))
+
+
+def open_claude(id_, session=None, copy=None):
+    """جلسة جديدة: ينفتح كلود والطلب مكتوب فيها. جلسة موجودة: تنفتح والطلب منسوخ، لأن كلود ما يسمح نكتب فيها من برّا.
+
+    وفي الحالتين المستخدم هو اللي يضغط إرسال.
+    """
+    if session and good_session(session) and copy:
+        copy(prompt_for(id_))
+        url = "claude://claude.ai/epitaxy/" + session
+    else:
+        url = "claude://code/new?q=" + quote(prompt_for(id_), safe="")
     if sys.platform == "darwin":
         subprocess.Popen(["open", url])
     else:
