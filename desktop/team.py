@@ -20,6 +20,7 @@ import customtkinter as ctk
 
 import board
 import cards
+import claude_link
 import cloud
 
 TEAM_EVERY = 20  # ثواني بين كل تحديث لأسماء الأعضاء
@@ -343,6 +344,8 @@ class Team:
                     self.items.pop(r["id"], None)
                 else:
                     self.items[r["id"]] = {**r["data"], **(mine["data"] if mine else {})}
+                    if r["data"].get("kind") == "claude":  # الطلب ينحسب على اللي كتبه فعلاً، عشان محد يرسل لكلود باسم غيره
+                        self.items[r["id"]]["by"] = r["updated_by"]
             self.since = rows[-1]["updated_at"]
             if self.items == before:
                 return False
@@ -355,6 +358,8 @@ class Team:
         out = []
         for r in rows:
             d, was = self.items.get(r["id"]), before.get(r["id"])
+            if d and d.get("kind") == "claude" and was is None and d.get("by") == self.me and d.get("state") == "new" and not d.get("pc"):
+                out.append({"type": "claude", "id": r["id"], "by": self.me, "loud": True, "text": d.get("text") or d.get("title", "")})
             if not d or r.get("updated_by") == self.me:
                 continue
             if d.get("kind") == "note":
@@ -903,7 +908,7 @@ class TeamView:
             body.append("✓ " + "، ".join(self.ticks(n)))
         text = c.lines("\n".join(body), 14, False, min(400, c.width * .74))
         clock = " ".join(self.when(n.get("at")).rsplit(" ", 2)[1:])
-        foot = rtl(clock + ("  •  معدّلة" if n.get("edited") else "") + ("  •  تنرسل..." if wait else ""))
+        foot = rtl(clock + ("  •  كتبها كلود" if n.get("via") == "claude" else "") + ("  •  معدّلة" if n.get("edited") else "") + ("  •  تنرسل..." if wait else ""))
         head = "" if same or mine else rtl(t.name_of(n.get("by")))
         bell = "" if not alert else rtl("🔔 تنبيه " + (
             "للكل" if alert == "all" else "لك" if alert == t.me else f"لـ {t.name_of(alert)}"))
@@ -944,6 +949,7 @@ class TeamView:
         for url in re.findall(r"https?://[^\s<>\"]+", text)[:3]:
             m.add_command(label=f"افتح {short(url, 40)}", command=lambda url=url: webbrowser.open(url))
         m.add_command(label="حوّلها مهمة", command=lambda: self.note_to_task(n))
+        m.add_command(label="أرسلها لكلود", command=lambda: self.to_claude(self.team.preview(n), [n["id"]]))
         if n.get("by") == self.team.me:
             m.add_separator()
             m.add_command(label="تعديل", command=lambda: self.edit(n, "text", "تعديل الرسالة"))
@@ -955,6 +961,14 @@ class TeamView:
     def act(self, n, **patch):
         self.team.set_act(n["id"], **patch)
         self.app.refresh()
+
+    def to_claude(self, title, refs):
+        """نحفظ الطلب ونفتح كلود. الإلغاء من صندوق الكلام يوقف."""
+        def done(text):
+            it = {"title": " ".join(title.split())[:120], "text": text.strip()[:2000], "refs": refs[-60:], "state": "new", "pc": True}
+            claude_link.open_claude(self.team.add("claude", order=round(time.time() * 1000), **it))
+        if refs:
+            self.write("وش تبي كلود يسوي؟", "", done)
 
     def note_to_task(self, n):
         def done(title):
@@ -989,7 +1003,7 @@ class TeamView:
             w.refresh() if w.id in self.team.items else w.close()
         self.paint_badge()
         fresh, mode, active = self.team.take_fresh(), self.push_mode(), self.active()
-        fresh = [f for f in fresh if mode != "off" and (f["loud"] or mode == "all") and not (active and f["type"] in ("note", "working"))]
+        fresh = [f for f in fresh if f["type"] == "claude" or mode != "off" and (f["loud"] or mode == "all") and not (active and f["type"] in ("note", "working"))]
         if fresh:
             self.toast_items += fresh
             if not self.toast_job:  # اللي يجي ورا بعض ينجمع في إشعار واحد
@@ -1004,6 +1018,9 @@ class TeamView:
 
     def toast_closed(self, opened):
         items, self.toast, self.toast_items = self.toast_items, None, []
+        if opened and next((i for i in reversed(items) if i["loud"]), items[-1])["type"] == "claude":
+            id_ = next(i["id"] for i in reversed(items) if i["type"] == "claude")
+            return claude_link.open_claude(id_)
         if opened:
             chat = any(i["type"] in ("note", "working") for i in items)
             notes = [i for i in items if i["type"] == "note"]
@@ -1212,6 +1229,7 @@ class TeamView:
     def task_menu(self, it, btn):
         m = tk.Menu(self.app.root, tearoff=0)
         m.add_command(label="💬 الكلام عنها", command=lambda: self.open_chat(it["id"]))
+        m.add_command(label="أرسلها لكلود", command=lambda: self.to_claude(it.get("title", ""), [it["id"]]))
         m.add_cascade(label="المسؤول", menu=self.who_menu(m, it.get("who"), lambda v: self.change(it, who=v)))
         m.add_cascade(label="المرحلة", menu=self.phases_menu(m, it.get("phase"), lambda v: self.change(it, phase=v)))
         m.add_command(label="شيل المستعجلة" if it.get("urgent") else "🔥 مستعجلة",
@@ -1235,6 +1253,8 @@ class TeamView:
     def phase_menu(self, p):
         m = tk.Menu(self.app.root, tearoff=0)
         m.add_command(label="💬 الكلام عنها", command=lambda: self.open_chat(p["id"]))
+        m.add_command(label="أرسل مهامها لكلود", command=lambda: self.to_claude(p["name"], [
+            t["id"] for t in self.team.of_kind("task") if t.get("phase") == p["id"] and t.get("status") != "done"]))
         m.add_command(label="تغيير الاسم", command=lambda: self.edit(p, "name", "اسم المرحلة"))
         m.add_command(label="فوق", command=lambda: self.move_phase(p, -1))
         m.add_command(label="تحت", command=lambda: self.move_phase(p, 1))
@@ -1308,7 +1328,8 @@ class TeamToast:
         if loud:
             last = loud[-1]
         who = short(view.team.name_of(last.get("by")) or "الفريق", 16)
-        head = {"assigned": f"📌  {who} حط عليك مهمة", "done": f"✅  {who} خلّص مهمة", "working": f"🟢  {who} شغال الآن"}.get(
+        head = {"assigned": f"📌  {who} حط عليك مهمة", "done": f"✅  {who} خلّص مهمة", "working": f"🟢  {who} شغال الآن",
+                "claude": "✳  طلبك لكلود وصل من الجوال"}.get(
             last["type"], f"↩️  {who} رد عليك" if last.get("reply") else ("🔔  تنبيه من " if last["loud"] else "💬  ") + who)
         if last.get("about"):
             head += f"  •  {short(last['about'], 22)}"

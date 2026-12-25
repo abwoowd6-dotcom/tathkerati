@@ -11,7 +11,7 @@ foreach ($c in @("python", "py")) {
 }
 if (-not $py) { Write-Host "Python 3.10+ is needed: https://www.python.org/downloads/ (tick 'Add python.exe to PATH')"; return }
 New-Item -ItemType Directory -Force $dir | Out-Null
-$files = "reminders.pyw", "cloud.py", "team.py", "board.py", "cards.py", "window.py", "icon.ico"
+$files = "reminders.pyw", "cloud.py", "team.py", "board.py", "cards.py", "window.py", "claude_link.py", "icon.ico"
 $new = Join-Path $dir "update-new"
 New-Item -ItemType Directory -Force $new | Out-Null
 foreach ($f in $files) { Invoke-WebRequest -UseBasicParsing "$base/$($f)?v=$([DateTimeOffset]::Now.ToUnixTimeSeconds())" -OutFile (Join-Path $new $f) }

@@ -27,6 +27,7 @@ else:
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
 import cards  # noqa: E402
+import claude_link  # noqa: E402
 import cloud  # noqa: E402
 import team  # noqa: E402
 import window  # noqa: E402
@@ -385,6 +386,8 @@ class App:
         TEAM.on_change = lambda: self.root.after(0, self.team_changed)
         CLOUD.on_pushed = lambda: self.web and self.web.send(cmd="changed")
         self.start_web()
+        self.bridge = claude_link.Bridge(TEAM)
+        self.watch_claude()
         if CLOUD.logged_in:
             CLOUD.track(self.items)
             r.after(50, CLOUD.start)  # بعد ما تشتغل النافذة، وإلا أول تحديث يضيع ويوقف المزامنة
@@ -759,6 +762,7 @@ class App:
             self.want_show = ("",)
         self.web = window.Window({
             "session": lambda: CLOUD.who(),
+            "claude": lambda id_: claude_link.open_claude(str(id_)),
             "token": lambda: {"token": CLOUD._token(), "exp": CLOUD.session["expires_at"]},
             "login": self.web_login, "logout": lambda: self.on_tk(self.logout),
             "password": CLOUD.change_password, "wake": CLOUD._wake.set,
@@ -839,6 +843,12 @@ class App:
         if self.tray:
             self.tray.stop()
         self.root.destroy()
+
+    def watch_claude(self):
+        """أوامر كلود من claude_link.py."""
+        if self.bridge.step() and self.section == "الفريق" and not self.web and not self.editing:
+            self.refresh()
+        self.root.after(250, self.watch_claude)
 
     def watch_show_flag(self):
         if os.path.exists(SHOW_FLAG):

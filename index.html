@@ -218,6 +218,8 @@
   .ticks { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 28px; margin: 4px 0 3px; padding: 2px 10px 2px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
   .ticks::after { content: ""; position: absolute; inset: -8px 0; }
   .ticks svg { color: var(--ink); }
+  .ticks + .ticks { margin-inline-start: 5px; }
+  .ticks.claude svg { color: var(--orange); }
   .ticks.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
   .poll { display: grid; gap: 6px; width: min(340px, 66vw); margin: 7px 0 5px; }
   .poll small { font-size: 12.5px; color: color-mix(in srgb, var(--text) 68%, var(--surface)); margin-top: 1px; }
@@ -311,7 +313,7 @@
   @keyframes rise { from { transform: translateY(28px); opacity: .3; } }
   .dialog-box h4 { font-size: 19px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
   .dialog-box h4 + p { margin-top: 3px; }
-  .dialog-box p { color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+  .dialog-box p { white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
   .dialog-box .field { margin-top: 14px; }
   .dialog-box .chips { padding: 12px 0 0; flex-wrap: wrap; }
   .dialog-box .pchip { background: var(--surface-2); max-width: 100%; }
@@ -597,6 +599,7 @@
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2.500L5 13.500h5.500L9.500 21.500 19 10h-6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4.500 5.500L12 21 2.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-claude" viewBox="0 0 24 24"><path d="M12 3v6.500M12 14.500V21M3 12h6.500M14.500 12H21M5.600 5.600l4.600 4.600M13.800 13.800l4.600 4.600M18.400 5.600l-4.600 4.600M10.200 13.800l-4.600 4.600" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
   <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 5h13M5 12h8M5 19h11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -1650,7 +1653,8 @@ function formBox(title, sub, fields, okText, onOk, extra) {
   no.onclick = close;
   ok.onclick = async () => {
     const vals = inputs.map((i) => i.value.trim());
-    if (vals.some((v) => !v)) { msg.textContent = "عبّ الخانات الفاضية"; return inputs[vals.findIndex((v) => !v)].focus(); }
+    const blank = vals.findIndex((v, i) => !v && !fields[i].optional);
+    if (blank >= 0) { msg.textContent = "عبّ الخانات الفاضية"; return inputs[blank].focus(); }
     ok.disabled = true;
     const err = await onOk(vals, Object.fromEntries(Object.entries(picks).map(([k, s]) => [k, s.value || null])));
     if (err) { msg.textContent = err; ok.disabled = false; } else close();
@@ -1703,6 +1707,7 @@ function phaseMenu(p) {
   };
   menuBox(p.name, [
     ["الكلام عنها", () => openChat(p.id), "chat"],
+    ["أرسل مهامها لكلود", () => toClaude(p.name, teamOf("task").filter((t) => t.phase === p.id && t.status !== "done").map((t) => t.id)), "claude"],
     ["تغيير الاسم", () => formBox("اسم المرحلة", "", [{ hint: "الاسم", value: p.name }], "حفظ", ([name]) => { teamChange(p.id, { name }); }), "pen"],
     ["ارفعها فوق", () => move(-1), "up"], ["نزّلها تحت", () => move(1), "dn"],
     ["حذف المرحلة", async () => { if (await confirmBox("حذف المرحلة؟", "بتنحذف عند الفريق كله. مهامها تبقى بدون مرحلة", "حذف")) teamRemove(p.id); }, "trash", "danger"],
@@ -1712,6 +1717,7 @@ function phaseMenu(p) {
 function taskMenu(t) {
   menuBox(t.title, [
     ["الكلام عنها", () => openChat(t.id), "chat"],
+    ["أرسلها لكلود", () => toClaude(t.title, [t.id]), "claude"],
     ["تعديل", () => formBox("تعديل المهمة", "", [{ hint: "المهمة", value: t.title, max: 300 }], "حفظ",
       ([title], p) => { teamChange(t.id, { title, ...p }); }, [phasePick(t.phase), whoPick(t.who)]), "pen"],
     [t.urgent ? "شيل المستعجلة" : "خلّها مستعجلة", () => teamChange(t.id, { urgent: !t.urgent }), "flag"],
@@ -1731,7 +1737,7 @@ function teamMenu() {
     try { setTeam(await teamRpc("team_remove", { p_user: id })); } catch (e) { toast(teamError(e)); }
     render();
   };
-  const rows = [[`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
+  const rows = [["طلباتي لكلود", claudeList, "claude"], [`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
   for (const m of info.members) {
     rows.push(owner && m.id !== info.me
       ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف المهام والشات بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), mark(m.id, 24), "danger"]
@@ -1756,6 +1762,8 @@ function teamTask(t) {
   const meta = el("div", "meta", done ? `خلّصها ${memberName(t.done_by)} • ${whenText(t.done_at)}` : doing ? `${who} شغال عليها` : who ? `على ${who}` : "محد ماسكها");
   meta.style.color = doing ? "var(--live-ink)" : done || who ? "" : "var(--orange)";
   body.append(meta);
+  const cl = claudeChip(t.id);
+  if (cl) body.append(cl);
   const tools = el("div", "tools");
   if (!done) {
     const go = el("button", "go", doing ? "وقّف" : "ابدأ");
@@ -1980,6 +1988,41 @@ function markSeen() {
   clearPushed((n) => un.some((x) => n.tag === `team-${x.id}`));
 }
 
+// ---------- كلود ----------
+// الطلب عنصر: وش المطلوب، وأرقام الرسائل أو المهام. برنامج الكمبيوتر يفتح جلسة كلود، وكلود يقرا الطلب بأداة claude_link.py
+const CLAUDE_STATE = { new: "ينتظر كلود", taken: "كلود يشتغل عليها", done: "كلود خلّصها" };
+const claudeOf = (id) => teamOf("claude").filter((c) => c.refs?.includes(id) && (c.refs.length === 1 || team.items[id]?.kind === "task")).at(-1);
+async function openClaude(id) {
+  try { await desk("claude", id); toast("افتح برنامج كلود، الطلب مكتوب فيه"); } catch { toast("انحفظ الطلب، بس كلود ما انفتح. حدّث البرنامج"); }
+}
+function toClaude(title, refs) {
+  if (!refs.length) return toast("ما فيه شي يترسل");
+  formBox("أرسلها لكلود", title.length > 90 ? title.slice(0, 89) + "…" : title, [{ hint: "وش تبيه يسوي؟ (اختياري)", long: true, max: 2000, optional: true }], desk ? "افتح كلود" : "إرسال", ([text]) => {
+    const id = teamAdd("claude", { title: title.slice(0, 120), text, refs: refs.slice(-60), state: "new", order: Date.now(), pc: !!desk });
+    if (desk) openClaude(id); else toast("انحفظت، وتفتحها من الكمبيوتر");
+  });
+}
+function claudeChip(id) {
+  const c = claudeOf(id);
+  if (!c) return null;
+  const b = el("button", "ticks claude"), mine = c.by === team.info.me;
+  b.append(icon("claude", 14), el("span", "", mine ? CLAUDE_STATE[c.state] : `${CLAUDE_STATE[c.state]} (${memberName(c.by)})`));
+  b.onclick = () => claudeMenu(c);
+  return b;
+}
+function claudeMenu(c) {
+  const mine = c.by === team.info.me, sub = [c.title, c.text && `المطلوب: ${c.text}`, c.result && `النتيجة: ${c.result}`].filter(Boolean).join("\n\n");
+  menuBox(CLAUDE_STATE[c.state], [
+    mine && desk && c.state !== "done" && ["افتح كلود", () => openClaude(c.id), "claude"],
+    c.result && ["نسخ النتيجة", async () => { try { await navigator.clipboard.writeText(c.result); toast("انتسخت"); } catch { toast("ما انتسخت، جرب مرة ثانية"); } }, "copy"],
+    mine && ["شيل الطلب", () => teamRemove(c.id), "trash", "danger"],
+  ], sub);
+}
+function claudeList() {
+  const all = teamOf("claude").filter((c) => c.by === team.info.me).reverse().slice(0, 15);
+  menuBox("طلباتك لكلود", all.map((c) => [`${CLAUDE_STATE[c.state]}: ${c.title}`, () => claudeMenu(c), c.state === "done" ? "check" : "claude"]), all.length ? "" : "ما أرسلت له شي للحين. افتح خيارات أي رسالة أو مهمة واختر «أرسلها لكلود»");
+}
+
 // ---------- علامة الصح والتصويت: عنصر واحد لكل عضو على كل رسالة، فما أحد يمسح اختيار غيره ----------
 const actId = (note, uid) => `act-${note.slice(0, 20)}-${uid.replaceAll("-", "")}`;
 const actOf = (note, uid) => { const a = team.items[actId(note, uid)]; return a?.note === note ? a : {}; };
@@ -2074,6 +2117,7 @@ function noteMenu(n) {
   menuBox(mine ? "رسالتك" : `رسالة ${memberName(n.by)}`, [
     [actOf(n.id, team.info.me).tick ? "شيل علامة الصح" : "علّم عليها صح", () => toggleTick(n.id), "check"],
     ["رد عليها", () => replyTo(n.id), "reply"],
+    ["أرسلها لكلود", () => toClaude(noteLine(n) || "رسالة", [n.id]), "claude"],
     n.text && ["نسخ الكلام", async () => { try { await navigator.clipboard.writeText(n.text); toast("انتسخ"); } catch { toast("ما انتسخ، جرب مرة ثانية"); } }, "copy"],
     n.text && ["حوّلها مهمة", () => {
       const phase = team.items[n.about]?.kind === "phase" ? n.about : null;
@@ -2315,8 +2359,10 @@ function bubble(n, prev) {
   if (Array.isArray(n.poll?.o)) box.append(pollBody(n));
   const ticks = tickLine(n);
   if (ticks) box.append(ticks);
+  const cl = claudeChip(n.id);
+  if (cl) box.append(cl);
   const d = new Date(n.at);
-  box.append(el("div", "bubble-foot", (isNaN(d) ? "" : fmt12(hm(d))) + (n.edited ? " • معدّلة" : "") + (pending(n.id) ? " • تنرسل..." : "")));
+  box.append(el("div", "bubble-foot", (isNaN(d) ? "" : fmt12(hm(d))) + (n.via === "claude" ? " • كتبها كلود" : "") + (n.edited ? " • معدّلة" : "") + (pending(n.id) ? " • تنرسل..." : "")));
   const acts = el("div", "msg-acts");
   for (const [ic, label, fn] of [["check", "علامة صح", () => toggleTick(n.id)], ["reply", "رد", () => replyTo(n.id)], ["dots", "خيارات الرسالة", () => noteMenu(n)]]) {
     const b = el("button");
@@ -2436,6 +2482,7 @@ function roomMenu(id) {
     a.kind === "topic" && ["تغيير الاسم", rename, "pen"],
     a.kind === "board" && ["افتح الرسمة", () => openBoard(id), "pen"],
     (a.kind === "task" || a.kind === "phase" || id === "plan") && ["افتح المهام", () => go("plan"), "tasks"],
+    ["أرسل آخر الكلام لكلود", () => toClaude(`شات ${a.name}`, chatNotes().filter((n) => roomOf(n) === id).slice(-30).map((n) => n.id)), "claude"],
     ["الفريق وكود الدخول", teamMenu, "team"],
     a.kind === "topic" && ["حذف الشات", drop, "trash", "danger"],
   ]);
