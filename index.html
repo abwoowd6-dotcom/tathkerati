@@ -353,7 +353,7 @@
   .board-card b { display: block; margin: 7px 6px 0; font-weight: 600; overflow-wrap: anywhere; line-height: 1.4; }
   .board-card small { display: block; margin: 0 6px; font-size: 13px; color: var(--muted); }
   .board { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: var(--band); color: var(--on-band); }
-  .board-head { display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 4px) 8px 6px; }
+  .board-head { display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 4px) 8px 4px; }
   .board-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 650; min-height: 44px; }
   .board-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .board-area { flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 24px; background: var(--bg); }
@@ -423,12 +423,15 @@
     body { min-height: 100vh; background: var(--bg); }
     html:has(.dialog), html:has(.sheet.open), html.locked { overflow: hidden; }
     #app { position: static; display: block; background: none; }
-    .band { position: fixed; top: var(--vt, 0px); left: 0; right: 0; z-index: 20; background-color: var(--band); padding: calc(env(safe-area-inset-top) + 4px) 0 10px; }
-    .band-row { min-height: 42px; }
-    .band-title h1 { line-height: 1.2; }
+    .band { position: fixed; top: var(--vt, 0px); left: 0; right: 0; z-index: 20; background-color: var(--band); padding: calc(env(safe-area-inset-top) + 7px) 0 9px; }
+    .iphone .band { padding-top: max(0px, calc(env(safe-area-inset-top) - 6px)); } /* مثبت على الآيفون: النظام تارك مساحة تحت الساعة */
+    .band-row { min-height: 34px; }
+    .band-row .band-btn { margin-block: -5px; }
+    .band-title h1 { line-height: 1.15; }
+    .band-title h1 button { min-height: 34px; }
     .band-title small { line-height: 1.35; }
     .band .seg { margin-top: 6px; }
-    .crew { margin-top: 4px; }
+    .crew { margin-top: 2px; }
     .panel { display: block; min-height: 100vh; overflow: visible; border-radius: 0; padding: var(--band-h, 0px) 0 var(--foot-h, 0px); }
     .page { overflow: visible; }
     .under { position: sticky; top: calc(var(--vt, 0px) + var(--band-h, 0px)); z-index: 10; background: var(--bg); }
@@ -886,7 +889,7 @@ async function sync() {
     }
     online = true;
     persist();
-    if (data.length) render();
+    if (data.length) whenStill(render);
   } catch (e) {
     online = false;
     if (e?.status === 401) await checkSession();
@@ -983,11 +986,23 @@ function icon(name, size = 18) {
   return s;
 }
 
+document.documentElement.classList.toggle("iphone", navigator.standalone === true);
 // الإطار ثابت واللي يتحرك الصفحة: في الجوال المستند نفسه (الآيفون يحتاجها كذا)، وفي الشاشة العريضة الصندوق اللي داخل
 const wideMq = matchMedia("(min-width: 900px)");
 const page = $("page"), mover = () => (wideMq.matches ? page : document.scrollingElement);
 const toTop = () => { mover().scrollTop = 0; };
 const toBottom = () => { mover().scrollTop = mover().scrollHeight; };
+// أصبعه على الشاشة أو الصفحة لسا تمشي: ما نلمس المكان ولا نعيد الرسم، وإلا السكرول يوقف أو ينط
+let fingerAt = 0, movedAt = 0, waiting = null; // fingerAt: آخر حركة لأصبعه، وصفر لو رفعه
+const held = () => Date.now() - fingerAt < 6000; // لو ضاعت إشارة الرفع ما نعلق للأبد
+const moving = () => held() || Date.now() - movedAt < 160;
+for (const e of ["touchstart", "touchmove"]) addEventListener(e, () => { fingerAt = Date.now(); }, { passive: true, capture: true });
+for (const e of ["touchend", "touchcancel"]) addEventListener(e, (t) => { if (!t.touches.length) fingerAt = 0; }, { passive: true, capture: true });
+function whenStill(job) {
+  if (!moving()) return job();
+  waiting = job;
+  setTimeout(() => { if (waiting === job) { waiting = null; whenStill(job); } }, 120);
+}
 
 let toastTimer;
 function toast(text) {
@@ -1531,7 +1546,7 @@ async function teamSync() {
     if (e?.code === "PGRST202" && team.state !== "ok" && team.state !== "setup") { team.state = "setup"; changed = true; }
   } finally {
     teamBusy = false;
-    if (changed) { if (tab === "team") render(); else paintUnread(); paintBoard(); }
+    if (changed) whenStill(() => { if (tab === "team") render(); else paintUnread(); paintBoard(); });
     if (teamAgain) { teamAgain = false; teamSync(); } // فيه شي انكتب وإحنا نزامن
   }
 }
@@ -2098,7 +2113,7 @@ function touchNote(row, n) {
   let x = 0, y = 0, off = 0, mode = "", held;
   const back = () => { clearTimeout(held); row.classList.remove("drag", "ready"); row.style.transform = ""; row.querySelector(".msg-hint")?.remove(); };
   row.addEventListener("touchstart", (e) => {
-    if (e.touches.length > 1) { mode = "no"; return back(); }
+    if (e.touches.length > 1 || Date.now() - movedAt < 250) { mode = "no"; return back(); } // كان يوقف السكرول بأصبعه
     [x, y, off, mode] = [e.touches[0].clientX, e.touches[0].clientY, 0, ""];
     held = setTimeout(() => { mode = "held"; navigator.vibrate?.(10); noteMenu(n); }, 430);
   }, { passive: true });
@@ -2116,11 +2131,10 @@ function touchNote(row, n) {
       }
     }
     if (mode !== "swipe") return;
-    if (e.cancelable) e.preventDefault();
     off = Math.sign(dx) * Math.min(72, Math.abs(dx) * .8);
     row.style.transform = `translateX(${off}px)`;
     row.classList.toggle("ready", Math.abs(off) > 46);
-  }, { passive: false });
+  }, { passive: true });
   row.addEventListener("touchend", (e) => {
     const go = mode === "swipe" && Math.abs(off) > 46;
     if (mode === "held" || mode === "swipe") e.preventDefault(); // عشان ما تنحسب ضغطة على اللي تحتها
@@ -2264,7 +2278,7 @@ function paintComposer() {
     return d;
   }), ...(draft.length ? [el("span", "", sending ? "تنرفع..." : "تنمسح بعد يوم")] : []));
   $("composer").classList.toggle("busy", sending);
-  if (chatStick) toBottom();
+  if (chatStick && !held()) toBottom();
 }
 
 async function sendNote() {
@@ -2349,10 +2363,17 @@ addEventListener("drop", (e) => {
 });
 
 // كيبورد الجوال: التطبيق ياخذ المساحة اللي فوقه بالضبط
+let kbNow = ["0px", "0px"];
 function fitKeyboard() {
   const v = visualViewport, up = v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0, open = up > 120, root = document.documentElement;
-  root.style.setProperty("--kb", open ? `${up}px` : "0px");
-  root.style.setProperty("--vt", open ? `${v.offsetTop}px` : "0px");
+  const kb = open ? `${Math.round(up)}px` : "0px", vt = open ? `${Math.round(v.offsetTop)}px` : "0px";
+  // الآيفون يرسل هذي الإشارة مع كل سكرول. لو الكيبورد ما تغيّر ما نسوي شي
+  if (kb === kbNow[0] && vt === kbNow[1]) return;
+  const same = open === root.classList.contains("typing"), resized = kb !== kbNow[0];
+  kbNow = [kb, vt];
+  root.style.setProperty("--kb", kb);
+  root.style.setProperty("--vt", vt);
+  if (same) return void (resized && toEnd());
   root.classList.toggle("typing", open);
   if (!open && wideMq.matches && scrollY) scrollTo(0, 0); // الآيباد أحيانًا يترك الصفحة مرفوعة بعد الكيبورد
   fitFrame();
@@ -2369,12 +2390,21 @@ function fitFrame() {
 visualViewport?.addEventListener("resize", fitKeyboard);
 visualViewport?.addEventListener("scroll", fitKeyboard);
 addEventListener("focusout", () => setTimeout(fitKeyboard, 120));
-const onMove = () => { const m = mover(); if (chatOpen()) chatStick = m.clientHeight + m.scrollTop >= m.scrollHeight - 120; };
+// يتبع آخر رسالة لين يطلع فوق بنفسه، ويرجع يتبعها إذا نزل لآخر الشات
+let lastTop = 0;
+const onMove = () => {
+  const m = mover(), top = m.scrollTop, left = m.scrollHeight - m.clientHeight - top;
+  movedAt = Date.now();
+  if (chatOpen()) { if (left < 12) chatStick = true; else if (top < lastTop - 1) chatStick = false; }
+  lastTop = top;
+};
+// سحب الرسايل والكيبورد مفتوح: نقفله
+$("team").addEventListener("touchmove", () => { if (document.activeElement === $("c-text") && document.documentElement.classList.contains("typing")) $("c-text").blur(); }, { passive: true });
 page.addEventListener("scroll", onMove, { passive: true });
 addEventListener("scroll", onMove, { passive: true });
 
 // تغيّر مقاس النافذة وهو على آخر رسالة: يظل على آخر رسالة
-const toEnd = () => { if (chatOpen() && chatStick && !boardUi) toBottom(); };
+const toEnd = () => { if (chatOpen() && chatStick && !boardUi && !held()) toBottom(); };
 const sizes = new ResizeObserver(fitFrame);
 for (const x of [page, $("team"), $("composer"), document.querySelector(".band"), document.querySelector(".tabbar")]) sizes.observe(x);
 
@@ -3042,7 +3072,7 @@ async function start() {
     if (++beat % 2 === 0) sync();
     if (beat % 2 === 0 || boardUi || chatOpen()) teamSync();
   }, 2000);
-  ticker = setInterval(() => { if (tab !== "settings" && !document.querySelector(".msg-row.drag")) render(); }, 30000);
+  ticker = setInterval(() => whenStill(() => { if (tab !== "settings") render(); }), 30000);
 }
 
 // سفاري الآيفون ما يشغّل :active إلا لو فيه مستمع لمس
