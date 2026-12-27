@@ -184,6 +184,48 @@
   .empty i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 34%; background: color-mix(in srgb, var(--accent) 17%, var(--surface)); color: var(--ink); }
   .empty span { max-width: 34ch; }
 
+  /* ---------- خطة المشروع ---------- */
+  .group span.late, .meta .late { color: var(--red); font-weight: 600; }
+  .meta .soon { color: var(--orange); font-weight: 600; }
+  .task-open { display: block; width: 100%; text-align: start; }
+  .task-open:active { transform: none; }
+  .goal { width: 100%; text-align: start; display: block; padding: 15px 16px; border-radius: 20px; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
+  .goal b { display: block; font-size: 16.5px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+  .goal span { display: block; font-size: 13.5px; color: var(--muted); }
+  .goal .late { color: var(--red); }
+  .report { display: grid; gap: 0 24px; align-items: start; }
+  .report > section { min-width: 0; }
+  .li-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 14px; text-align: start; }
+  .li-row + .li-row { border-top: 1px solid var(--line); }
+  .li-row > div { flex: 1; min-width: 0; }
+  .li-row b { display: block; font-weight: 550; overflow-wrap: anywhere; line-height: 1.45; }
+  .li-row small { display: block; font-size: 13px; color: var(--muted); }
+  .li-row small.late { color: var(--red); }
+  .li-row .prog { margin: 5px 0 0; }
+
+  .t-box .lab { display: block; font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 18px 4px 7px; }
+  .dialog-box.t-box .field { margin: 0; }
+  .dialog-box.t-box .t-title { font-size: 18px; font-weight: 650; background: none; border-radius: 12px; padding: 4px 8px; margin: 0 -8px; width: calc(100% + 16px); resize: none; field-sizing: content; }
+  .t-box .t-head { display: flex; align-items: flex-start; gap: 8px; }
+  .t-box .t-head textarea { flex: 1; min-width: 0; }
+  .t-box .t-head button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: var(--surface-2); color: var(--muted); }
+  .t-box .set { display: flex; flex-wrap: wrap; gap: 7px; }
+  .t-box .set .pick { flex: 1; min-width: 130px; }
+  .t-box select.field { margin: 0; }
+  .step { display: flex; align-items: center; gap: 12px; min-height: 46px; padding-inline-start: 4px; }
+  .step + .step { border-top: 1px solid var(--line); }
+  .step > span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+  .step.on > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); }
+  .step .tick { width: 24px; height: 24px; }
+  .step .del { width: 40px; height: 44px; display: grid; place-items: center; color: var(--faint); }
+  .step-add { display: flex; gap: 8px; margin-top: 8px; }
+  .step-add .field { margin: 0; min-width: 0; }
+  .step-add .btn { flex: none; }
+  .t-links { display: grid; gap: 4px; margin-top: 8px; }
+  .t-links a { color: var(--ink); overflow-wrap: anywhere; min-height: 32px; padding: 4px; }
+  @media (min-width: 620px) { .dialog-box.t-box { max-width: 520px; } }
+  @media (min-width: 900px) { .report { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } .goal { max-width: 720px; } #band-extra .plan-seg { max-width: 420px; margin-top: 0; } }
+
   .banner { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 13px 15px; border-radius: 18px; background: var(--surface); }
   .banner b { display: block; font-weight: 650; }
   .banner p { font-size: 13.5px; color: var(--muted); }
@@ -429,6 +471,17 @@
            font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; pointer-events: none;
            transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s, visibility 0s .24s; }
   .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s; }
+
+  .peek { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 8px); z-index: 45; max-width: 460px; margin: 0 auto; display: flex; align-items: center; background: #f3f8f7; color: #10201e; border-radius: 18px;
+          box-shadow: 0 10px 28px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; transform: translateY(-16px); transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s, visibility 0s .24s; }
+  .peek.show { transform: none; opacity: 1; visibility: visible; transition: transform .24s cubic-bezier(.2, .85, .25, 1), opacity .2s; }
+  .peek button { color: inherit; min-height: 60px; }
+  .peek-main { flex: 1; min-width: 0; padding: 10px 18px; text-align: start; }
+  .peek-main b, .peek-main span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .peek-main b { font-size: 14.5px; font-weight: 650; }
+  .peek-main span { font-size: 14px; line-height: 1.6; color: #41544f; }
+  .peek-x { flex: none; width: 48px; display: grid; place-items: center; }
+  .peek button:focus-visible { outline: 2px solid #10201e; outline-offset: -4px; border-radius: 18px; }
 
   @media (hover: hover) {
     .pchip:not(.on):hover, .li:is(button):hover, .c-chip:not(.on):hover, .menu button:not(:disabled):hover, .pick-row:not(.on):hover, .tools button:hover, .group button:hover, .msg-acts button:hover { background: var(--surface-2); }
@@ -771,7 +824,7 @@
     <div class="tabbar-inner">
       <button class="tab" data-go="mine"><i><svg width="22" height="22"><use href="#i-check"/></svg></i>يومي</button>
       <button class="tab" data-go="chat"><i><svg width="22" height="22"><use href="#i-chat"/></svg></i>الشات<span class="badge hidden" id="team-badge"></span></button>
-      <button class="tab" data-go="plan"><i><svg width="22" height="22"><use href="#i-tasks"/></svg></i>المهام</button>
+      <button class="tab" data-go="plan"><i><svg width="22" height="22"><use href="#i-tasks"/></svg></i>المهام<span class="badge hidden" id="plan-badge"></span></button>
       <button class="tab" data-go="boards"><i><svg width="22" height="22"><use href="#i-pen"/></svg></i>الرسم</button>
     </div>
   </nav>
@@ -819,6 +872,10 @@
 </form>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="peek" id="peek" role="status">
+  <button class="peek-main" id="peek-main"><b></b><span></span></button>
+  <button class="peek-x" id="peek-x" aria-label="إخفاء التنبيه"><svg width="18" height="18"><use href="#i-close"/></svg></button>
+</div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
@@ -1055,6 +1112,32 @@ function toast(text) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+// تنبيه داخل التطبيق بدال إشعار الجوال. المهم يظل لين تضغطه أو تقفله، والباقي يروح لحاله
+let peeks = [], peekTimer;
+function peek(p) {
+  peeks.push(p);
+  if (peeks.length === 1) showPeek(); else paintPeek();
+}
+function paintPeek() {
+  const [b, text] = $("peek-main").children, p = peeks[0];
+  b.textContent = p.head + (peeks.length > 1 ? ` • وبعده ${peeks.length - 1}` : "");
+  text.textContent = p.text;
+}
+function showPeek() {
+  paintPeek();
+  $("peek").classList.add("show");
+  if (peeks[0].loud) navigator.vibrate?.(30);
+  clearTimeout(peekTimer);
+  if (!peeks[0].loud) peekTimer = setTimeout(nextPeek, 4500);
+}
+function nextPeek() {
+  clearTimeout(peekTimer);
+  peeks.shift();
+  if (peeks.length) showPeek(); else $("peek").classList.remove("show");
+}
+$("peek-main").onclick = () => { const p = peeks[0]; if (p) { nextPeek(); p.open(); } };
+$("peek-x").onclick = nextPeek;
+
 function confirmBox(title, text, okText, danger = true, withInput = false) {
   return new Promise((resolve) => {
     const d = el("div", "dialog");
@@ -1201,6 +1284,15 @@ function paintBand() {
       seg.append(b);
     }
     extra.replaceChildren(...(wideMq.matches ? [] : [seg]));
+  } else if (ok && at === "plan") {
+    const seg = el("div", "seg plan-seg");
+    for (const [v, text] of [["phases", "المراحل"], ["dates", "المواعيد"], ["report", "الملخص"]]) {
+      const b = el("button", planView === v ? "on" : "", text);
+      b.setAttribute("aria-pressed", planView === v);
+      b.onclick = () => { planView = v; store.set("planView", v); render(); toTop(); };
+      seg.append(b);
+    }
+    extra.replaceChildren(seg);
   } else if (ok && at === "chat" && !room) extra.replaceChildren(crew());
   else extra.replaceChildren();
 }
@@ -1258,6 +1350,7 @@ function render() {
   $("fab").classList.toggle("hidden", at === "settings" || (tab === "team" && (!ok || chatOpen())));
   paintUnread();
   paintComposer();
+  taskUi?.paint();
   const both = at === "mine" && wideMq.matches;
   if (tab !== "tasks" && !both && !(ok && (at === "chat" || at === "plan"))) setChips(null);
   if (at === "settings") return renderSettings();
@@ -1482,6 +1575,7 @@ function finish(it) {
 
 // ---------- الفريق: خطة ومهام وملاحظات مشتركة (منفصلة تمامًا عن التذكيرات الخاصة) ----------
 let team = { state: "loading", info: null, items: {}, queue: {}, since: null, ...store.get("team", {}) };
+let planView = store.get("planView", "phases"); // phases / dates / report
 let teamView = "chat", teamWho = null, teamChecked = 0, teamBusy = false, teamAgain = false, teamPing = false, lastPhase = null;
 const saveTeam = () => store.set("team", team);
 const resetTeam = (info) => { team = { state: info ? "ok" : "none", info, items: {}, queue: {}, since: null }; };
@@ -1557,7 +1651,7 @@ async function teamSync() {
   if (!userId) return;
   teamBusy = true;
   const user = userId;
-  let changed = false;
+  let changed = false, failed = false;
   try {
     if (Date.now() - teamChecked > 20000) {
       const info = await teamRpc("my_team");
@@ -1576,7 +1670,7 @@ async function teamSync() {
       // نرجع نص دقيقة: لو اثنين حفظوا بنفس اللحظة ما يفوتنا واحد منهم
       const from = team.since && new Date(new Date(team.since) - 30000).toISOString(), first = !team.since, data = [];
       for (let page = []; ; ) { // السيرفر يعطي ألف كحد أقصى في المرة
-        let q = sb.from("team_items").select("id,data,deleted,updated_at").eq("team_id", tid).order("updated_at").order("id").range(data.length, data.length + 999);
+        let q = sb.from("team_items").select("id,data,deleted,updated_at,updated_by").eq("team_id", tid).order("updated_at").order("id").range(data.length, data.length + 999);
         if (from) q = q.gte("updated_at", from);
         const res = await q;
         if (res.error) throw res.error;
@@ -1599,14 +1693,16 @@ async function teamSync() {
       if (was) {
         changed ||= JSON.stringify(team.items) !== before;
         saveTeam();
-        if (!first) teamNews(was);
+        if (!first) teamNews(was, Object.fromEntries(data.map((r) => [r.id, r.updated_by])));
       }
     }
   } catch (e) {
+    failed = true;
     teamChecked = 0; // يمكن طلع من الفريق: نتأكد المرة الجاية
     if (e?.code === "PGRST202" && team.state !== "ok" && team.state !== "setup") { team.state = "setup"; changed = true; }
   } finally {
     teamBusy = false;
+    if (!failed && !document.hidden) caughtUp = true;
     if (changed) whenStill(() => { if (tab === "team") render(); else paintUnread(); paintBoard(); });
     photoRound();
     if (wantNote && team.items[wantNote]) { const id = roomOf(team.items[wantNote]); wantNote = null; openChat(id); }
@@ -1627,6 +1723,7 @@ function formBox(title, sub, fields, okText, onOk, extra) {
   const inputs = fields.map((f) => {
     const i = el(f.long ? "textarea" : "input", "field");
     if (f.long) i.rows = 4;
+    if (f.date) { i.type = "date"; box.append(el("p", "pick-title", f.hint)); i.style.marginTop = "4px"; }
     i.placeholder = f.hint;
     i.setAttribute("aria-label", f.hint);
     i.value = f.value || "";
@@ -1690,12 +1787,12 @@ const phasePick = (value) => ({ key: "phase", label: "المرحلة", value, op
 function openTeamAdd() {
   if (teamView === "boards") return newBoard();
   if (teamView === "chat") return newTopic(openChat);
-  formBox("مهام للفريق", "كل سطر مهمة، فتقدر تلصق القائمة كاملة", [{ hint: "وش المهمة؟", long: true, max: 8000 }], "إضافة", ([text], p) => {
+  formBox("مهام للفريق", "كل سطر مهمة، فتقدر تلصق القائمة كاملة", [{ hint: "وش المهمة؟", long: true, max: 8000 }, { hint: "موعد التسليم (اختياري)", date: true, optional: true }], "إضافة", ([text, due], p) => {
     const titles = text.split("\n").map((l) => l.replace(/^[\s\-*•▪–]+/, "").trim().slice(0, 300)).filter(Boolean);
     if (!titles.length) return "اكتب المهمة أول";
     lastPhase = p.phase;
     let order = Math.max(0, ...teamOf("task").map((t) => t.order || 0));
-    for (const title of titles) teamAdd("task", { title, status: "todo", urgent: false, order: ++order, ...p });
+    for (const title of titles) teamAdd("task", { title, status: "todo", urgent: false, order: ++order, ...(due && { due }), ...p });
     toast(titles.length > 1 ? `انضافت ${titles.length} مهام` : "انضافت المهمة");
   }, [phasePick(lastPhase), whoPick(null)]);
 }
@@ -1710,22 +1807,126 @@ function phaseMenu(p) {
   menuBox(p.name, [
     ["الكلام عنها", () => openChat(p.id), "chat"],
     ["أرسل مهامها لكلود", () => toClaude(p.name, teamOf("task").filter((t) => t.phase === p.id && t.status !== "done").map((t) => t.id)), "claude"],
-    ["تغيير الاسم", () => formBox("اسم المرحلة", "", [{ hint: "الاسم", value: p.name }], "حفظ", ([name]) => { teamChange(p.id, { name }); }), "pen"],
+    ["الاسم والموعد", () => formBox("المرحلة", "", [{ hint: "الاسم", value: p.name }, { hint: "متى لازم تخلص؟ (اختياري)", date: true, optional: true, value: p.due }], "حفظ", ([name, due]) => { teamChange(p.id, { name, due: due || null }); }), "pen"],
     ["ارفعها فوق", () => move(-1), "up"], ["نزّلها تحت", () => move(1), "dn"],
     ["حذف المرحلة", async () => { if (await confirmBox("حذف المرحلة؟", "بتنحذف عند الفريق كله. مهامها تبقى بدون مرحلة", "حذف")) teamRemove(p.id); }, "trash", "danger"],
   ]);
 }
 
-function taskMenu(t) {
+function taskMenu(t, gone) {
   menuBox(t.title, [
-    ["الكلام عنها", () => openChat(t.id), "chat"],
+    !gone && ["فتح المهمة", () => openTask(t.id), "tasks"],
+    ["الكلام عنها", () => { gone?.(); openChat(t.id); }, "chat"],
     ["أرسلها لكلود", () => toClaude(t.title, [t.id]), "claude"],
-    ["تعديل", () => formBox("تعديل المهمة", "", [{ hint: "المهمة", value: t.title, max: 300 }], "حفظ",
-      ([title], p) => { teamChange(t.id, { title, ...p }); }, [phasePick(t.phase), whoPick(t.who)]), "pen"],
     [t.urgent ? "شيل المستعجلة" : "خلّها مستعجلة", () => teamChange(t.id, { urgent: !t.urgent }), "flag"],
-    ["حذف", async () => { if (await confirmBox("حذف المهمة؟", "بتنحذف عند الفريق كله", "حذف")) teamRemove(t.id); }, "trash", "danger"],
+    [t.stuck ? "ما عادت متعطلة" : "متعطلة", () => (t.stuck ? teamChange(t.id, { stuck: null }) : askStuck(t.id)), "clock"],
+    ["حذف", async () => { if (await confirmBox("حذف المهمة؟", "بتنحذف عند الفريق كله", "حذف")) { gone?.(); teamRemove(t.id); } }, "trash", "danger"],
   ]);
 }
+const askStuck = (id) => formBox("وش معطلها؟", "يشوفها الفريق في الملخص عشان يساعد", [{ hint: "مثلاً: ننتظر ملف الصوت", max: 200 }], "حفظ", ([stuck]) => { teamChange(id, { stuck }); });
+
+// ---------- مواعيد المهام وخطواتها ----------
+// الخطوة حقل لحالها داخل المهمة (s_...)، فاثنين يعلّمون على خطوتين بنفس الوقت وما يضيع شي
+const dayGap = (s) => Math.round((new Date(`${s}T00:00`) - new Date(`${todayStr()}T00:00`)) / 86400000);
+const isLate = (t) => !!t.due && t.status !== "done" && dayGap(t.due) < 0;
+function dueText(s) {
+  const n = dayGap(s);
+  if (n >= 0) return n > 1 && n < 7 ? DAYS[new Date(`${s}T00:00`).getDay()] : dayLabel(s);
+  return n === -1 ? "متأخرة يوم" : n === -2 ? "متأخرة يومين" : `متأخرة ${-n} ${-n <= 10 ? "أيام" : "يوم"}`;
+}
+const stepsOf = (t) => Object.entries(t).filter(([k, v]) => k.startsWith("s_") && v?.t).map(([key, v]) => ({ key, ...v })).sort((a, b) => a.o - b.o);
+const MAX_STEPS = 30; // السيرفر يرفض المهمة لو كبرت كثير
+
+let taskUi = null;
+function openTask(id) {
+  if (!team.items[id]) return;
+  const d = el("div", "dialog"), box = el("div", "dialog-box t-box");
+  const close = () => { saveText(); d.remove(); taskUi = null; };
+  const label = (text) => el("span", "lab", text);
+  const area = (name, max, rows) => { const x = el("textarea", "field"); x.maxLength = max; x.rows = rows; x.setAttribute("aria-label", name); return x; };
+  const title = area("اسم المهمة", 300, 1), desc = area("التفاصيل", 2500, 3), state = el("div", "set"), who = el("div", "set"), due = el("div", "set");
+  title.classList.add("t-title");
+  title.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); title.blur(); } };
+  desc.placeholder = "وش المطلوب بالضبط؟ وحط الروابط هنا";
+  const date = el("input", "pick"); date.type = "date"; date.setAttribute("aria-label", "تاريخ ثاني");
+  date.onchange = () => { if (team.items[id]) teamChange(id, { due: date.value || null }); };
+  const phase = el("select", "field"); phase.setAttribute("aria-label", "المرحلة");
+  phase.onchange = () => teamChange(id, { phase: phase.value || null });
+  const links = el("div", "t-links"), steps = el("div"), stepLab = label(""), add = el("form", "step-add"), text = el("input", "field"), plus = el("button", "btn soft", "أضف");
+  text.placeholder = "خطوة جديدة"; text.setAttribute("aria-label", "خطوة جديدة"); text.maxLength = 120;
+  add.append(text, plus);
+  add.onsubmit = (e) => {
+    e.preventDefault();
+    const v = text.value.trim(), list = stepsOf(team.items[id] || {});
+    if (!v || !team.items[id]) return text.focus();
+    if (list.length >= MAX_STEPS) return toast(`${MAX_STEPS} خطوة كحد أقصى، سوّها مهمة ثانية`);
+    text.value = "";
+    teamChange(id, { [`s_${newId().slice(0, 8)}`]: { t: v, o: Date.now(), d: false } });
+    text.focus();
+  };
+  let was = {}; // آخر كلام جا من الفريق، عشان ما نحفظ إلا لو أنت غيّرته
+  function saveText() {
+    const t = team.items[id], patch = {};
+    if (!t) return;
+    if (title.value.trim() && title.value.trim() !== was.title) patch.title = title.value.trim();
+    if (desc.value.trim() !== was.desc) patch.desc = desc.value.trim();
+    if (Object.keys(patch).length) { Object.assign(was, patch); teamChange(id, patch); }
+  }
+  title.onblur = desc.onblur = saveText;
+  const chip = (text, on, fn, cls = "") => { const b = el("button", `chip ${cls}${on ? " on" : ""}`, text); b.setAttribute("aria-pressed", !!on); b.onclick = () => { fn(); }; return b; };
+  function paint() {
+    const t = team.items[id];
+    if (!t) { d.remove(); taskUi = null; return toast("المهمة انحذفت"); }
+    if (document.activeElement !== title && title.value.trim() === (was.title ?? "")) title.value = was.title = t.title;
+    if (document.activeElement !== desc && desc.value.trim() === (was.desc ?? "")) desc.value = was.desc = t.desc || "";
+    state.replaceChildren(
+      chip("باقية", t.status === "todo" || !t.status, () => teamChange(id, { status: "todo", done_by: null, done_at: null })),
+      chip("شغالين عليها", t.status === "doing", () => teamChange(id, { status: "doing", who: t.who || team.info.me, done_by: null, done_at: null })),
+      chip("خلصت", t.status === "done", () => { if (t.status !== "done") finishTask(id); }),
+      chip(t.stuck ? `متعطلة: ${t.stuck}` : "متعطلة", t.stuck, () => (t.stuck ? teamChange(id, { stuck: null }) : askStuck(id)), "hot"));
+    who.replaceChildren(...team.info.members.map((m) => chip(m.id === team.info.me ? "أنا" : m.name, t.who === m.id, () => teamChange(id, { who: t.who === m.id ? null : m.id }))));
+    const days = [["اليوم", 0], ["بكرا", 1], ["بعد أسبوع", 7]].map(([name, n]) => { const v = ymd(addDays(new Date(), n)); return chip(name, t.due === v, () => teamChange(id, { due: t.due === v ? null : v })); });
+    if (date.parentNode !== due) due.append(date);
+    for (const b of [...due.querySelectorAll("button")]) b.remove();
+    date.before(...days);
+    if (t.due) date.after(chip("شيل الموعد", false, () => teamChange(id, { due: null })));
+    if (document.activeElement !== date) date.value = t.due || "";
+    if (document.activeElement !== phase) {
+      phase.replaceChildren(...phasePick().options.map(([v, name]) => { const o = el("option", "", name); o.value = v; return o; }));
+      phase.value = team.items[t.phase]?.kind === "phase" ? t.phase : "";
+    }
+    links.replaceChildren(...[...new Set((t.desc || "").match(/https?:\/\/[^\s<>"]+/g) || [])].map((u) => linkText(u).firstElementChild));
+    const list = stepsOf(t);
+    stepLab.textContent = list.length ? `الخطوات (${list.filter((x) => x.d).length} من ${list.length})` : "الخطوات";
+    steps.replaceChildren(...list.map((x) => {
+      const row = el("div", "step" + (x.d ? " on" : "")), tick = el("button", "tick" + (x.d ? " on" : "")), del = el("button", "del");
+      const { key, ...v } = x;
+      tick.setAttribute("aria-label", `${x.d ? "رجّع" : "خلصت"}: ${x.t}`);
+      if (x.d) tick.append(icon("check", 14));
+      tick.onclick = () => teamChange(id, { [key]: { ...v, d: !x.d } });
+      del.setAttribute("aria-label", `حذف: ${x.t}`);
+      del.append(icon("close", 16));
+      del.onclick = () => teamChange(id, { [key]: null });
+      row.append(tick, el("span", "", x.t), del);
+      return row;
+    }));
+  }
+  const head = el("div", "t-head"), more = el("button"), shut = el("button");
+  more.append(icon("dots", 20)); more.setAttribute("aria-label", "خيارات"); more.onclick = () => taskMenu({ ...team.items[id], id }, close);
+  shut.append(icon("close", 18)); shut.setAttribute("aria-label", "إغلاق"); shut.onclick = close;
+  head.append(title, more, shut);
+  const acts = el("div", "sheet-actions"), talk = el("button", "btn soft", "الكلام عنها"), ok = el("button", "btn", "تم");
+  talk.onclick = () => { close(); openChat(id); };
+  ok.onclick = close;
+  acts.append(ok, talk);
+  box.append(head, label("الحالة"), state, label("المسؤول"), who, label("موعد التسليم"), due, label("التفاصيل"), desc, links, stepLab, steps, add, label("المرحلة"), phase, acts);
+  d.append(box);
+  d.onclick = (e) => { if (e.target === d) close(); };
+  document.body.append(d);
+  taskUi = { d, close, paint };
+  paint();
+}
+const finishTask = (id) => teamChange(id, { status: "done", done_by: team.info.me, done_at: nowIso(), stuck: null });
 
 const teamCode = () => team.info.code.match(/.{4}/g).join("-");
 async function copyCode() {
@@ -1756,16 +1957,23 @@ function teamTask(t) {
   const tick = el("button", "tick" + (done ? " on" : t.urgent ? " urgent" : ""));
   tick.setAttribute("aria-label", done ? "رجّعها" : "خلصت");
   if (done) tick.append(icon("check", 15));
-  tick.onclick = () => teamChange(t.id, done ? { status: "todo", done_by: null, done_at: null } : { status: "done", done_by: team.info.me, done_at: nowIso() });
-  const body = el("div", "body"), who = memberName(t.who);
+  tick.onclick = () => teamChange(t.id, done ? { status: "todo", done_by: null, done_at: null } : { status: "done", done_by: team.info.me, done_at: nowIso(), stuck: null });
+  const body = el("button", "body task-open"), who = memberName(t.who);
   const title = el("div", "title" + (done ? " done" : ""), t.title);
   if (t.urgent && !done) title.prepend(icon("flag", 15));
   body.append(title);
   const meta = el("div", "meta", done ? `خلّصها ${memberName(t.done_by)} • ${whenText(t.done_at)}` : doing ? `${who} شغال عليها` : who ? `على ${who}` : "محد ماسكها");
   meta.style.color = doing ? "var(--live-ink)" : done || who ? "" : "var(--orange)";
+  const steps = stepsOf(t);
+  if (!done && t.due) meta.append(" • ", el("span", isLate(t) ? "late" : dayGap(t.due) < 2 ? "soon" : "", dueText(t.due)));
+  if (!done && steps.length) meta.append(` • ${steps.filter((x) => x.d).length} من ${steps.length} خطوات`);
+  body.onclick = () => openTask(t.id);
   body.append(meta);
+  if (t.stuck && !done) { const x = el("div", "meta"); x.append(el("span", "late", `متعطلة: ${t.stuck}`)); body.append(x); }
   const cl = claudeChip(t.id);
-  if (cl) body.append(cl);
+  const main = el("div", "body");
+  main.append(body);
+  if (cl) main.append(cl);
   const tools = el("div", "tools");
   if (!done) {
     const go = el("button", "go", doing ? "وقّف" : "ابدأ");
@@ -1789,8 +1997,90 @@ function teamTask(t) {
   more.setAttribute("aria-label", "خيارات");
   more.onclick = () => taskMenu(t);
   tools.append(more);
-  row.append(tick, body, tools);
+  row.append(tick, main, tools);
   return row;
+}
+
+// ---------- المواعيد والملخص ----------
+const GOAL = "project-goal"; // هدف المشروع وموعده: عنصر واحد للفريق
+const openTasks = () => teamOf("task").filter((t) => t.status !== "done");
+const byDue = (a, b) => (a.due || "9").localeCompare(b.due || "9") || !!b.urgent - !!a.urgent;
+const taskCount = (n) => (n === 1 ? "مهمة وحدة" : n === 2 ? "مهمتين" : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? "مهام" : "مهمة"}`);
+const lastWeek = () => teamOf("task").filter((t) => t.status === "done" && t.done_at && Date.now() - new Date(t.done_at) < 7 * 86400000).sort((a, b) => b.done_at.localeCompare(a.done_at));
+
+function drawDates(box, tasks) {
+  const list = tasks.filter((t) => t.status !== "done" && (!teamWho || t.who === teamWho)).sort(byDue);
+  if (!list.length) return empty(box, "check", teamWho ? "ما عليه مهام باقية" : "ما فيه مهام باقية");
+  const at = (t) => (t.due ? dayGap(t.due) : null), cols = el("div", "phases");
+  for (const [name, test, color] of [["متأخرة", (n) => n < 0, "var(--red)"], ["اليوم", (n) => n === 0, "var(--orange)"], ["الأيام السبعة الجاية", (n) => n > 0 && n <= 7], ["بعدين", (n) => n > 7], ["بدون موعد", null, "var(--muted)"]]) {
+    const some = list.filter((t) => (test ? at(t) !== null && test(at(t)) : at(t) === null));
+    if (!some.length) continue;
+    const part = el("section"), rows = group(part, name, color, some.length);
+    for (const t of some) rows.append(teamTask(t));
+    cols.append(part);
+  }
+  box.append(cols);
+}
+
+function infoRow(title, sub, { late, onClick, lead, done, total } = {}) {
+  const row = el(onClick ? "button" : "div", "li-row"), tx = el("div");
+  tx.append(el("b", "", title));
+  if (sub) tx.append(el("small", late ? "late" : "", sub));
+  if (total) { const p = el("div", "prog"), bar = el("div"), fill = el("i"); fill.style.width = `${(done / total) * 100}%`; bar.append(fill); p.append(bar); tx.append(p); }
+  if (lead) row.append(lead);
+  row.append(tx);
+  if (onClick) row.onclick = onClick;
+  return row;
+}
+// اللي يحتاج أحد يتحرك عشانه، والأهم أول
+function troubles() {
+  const why = (t) => (t.stuck ? `متعطلة: ${t.stuck}` : isLate(t) ? dueText(t.due) : t.due && dayGap(t.due) <= 7 && !t.who ? `${dueText(t.due)}، ومحد ماسكها` : t.urgent && !t.who ? "مستعجلة ومحد ماسكها" : null);
+  return openTasks().map((t) => ({ t, why: why(t) })).filter((x) => x.why).sort((a, b) => !!b.t.stuck - !!a.t.stuck || byDue(a.t, b.t));
+}
+const phaseSub = (p, done, total) => `${total ? `${done} من ${total}` : "فاضية"}${p.due ? ` • ${done === total && total ? "موعدها " + dayLabel(p.due) : dueText(p.due)}` : ""}`;
+
+function drawReport(box, tasks, phases) {
+  const goal = team.items[GOAL], g = el("button", "goal");
+  g.append(el("b", "", goal?.text || "وش هدف المشروع؟"));
+  const gap = goal?.due ? dayGap(goal.due) : null, nDone = tasks.filter((t) => t.status === "done").length;
+  g.append(el("span", gap < 0 ? "late" : "", gap === null ? (goal?.text ? "بدون موعد. اضغط عشان تحدده" : "اكتبه مع موعد التسليم، عشان الكل يمشي على نفس الشي") : gap < 0 ? `فات موعد التسليم (${dayLabel(goal.due)})` : gap === 0 ? "التسليم اليوم" : `التسليم ${dayLabel(goal.due)}، باقي ${gap === 1 ? "يوم" : gap === 2 ? "يومين" : `${gap} ${gap <= 10 ? "أيام" : "يوم"}`}`));
+  if (tasks.length) g.append(el("span", "", `خلص ${nDone} من ${taskCount(tasks.length)}`));
+  g.onclick = () => formBox("هدف المشروع", "", [{ hint: "وش تبون تطلعون به؟", value: goal?.text, max: 300 }, { hint: "موعد التسليم (اختياري)", date: true, optional: true, value: goal?.due }], "حفظ", ([text, due]) => { teamChange(GOAL, { kind: "goal", text, due: due || null }); });
+  box.append(g);
+  const cols = el("div", "report"), section = (name, count, color) => { const s = el("section"), list = group(s, name, color, count); cols.append(s); return list; };
+  box.append(cols);
+  const bad = troubles();
+  const need = section("تحتاج انتباه", bad.length || "", bad.length ? "var(--red)" : null);
+  for (const { t, why } of bad.slice(0, 8)) need.append(infoRow(t.title, `${why}${t.who ? ` • على ${memberName(t.who)}` : ""}`, { late: !!t.stuck || isLate(t), onClick: () => openTask(t.id) }));
+  if (bad.length > 8) need.append(infoRow(`و${bad.length - 8} غيرها`, "شوفها في المواعيد", { onClick: () => { planView = "dates"; render(); toTop(); } }));
+  if (!bad.length) need.append(infoRow("كل شي ماشي", "ما فيه شي متأخر أو متعطل"));
+  const crew = section("الفريق", "");
+  for (const m of team.info.members) {
+    const mine = openTasks().filter((t) => t.who === m.id), now = mine.filter((t) => t.status === "doing"), late = mine.filter(isLate).length;
+    crew.append(infoRow(m.id === team.info.me ? "أنت" : m.name, `${mine.length ? `عليه ${taskCount(mine.length)}` : "ما عليه شي"}${late ? (mine.length === 1 ? " متأخرة" : `، المتأخر منها ${late}`) : ""}${now.length ? ` • الحين: ${now[0].title}` : ""}`.replace(/عليه/g, m.id === team.info.me ? "عليك" : "عليه"),
+      { late: late > 0, lead: mark(m.id, 34), onClick: () => { teamWho = m.id; planView = "dates"; render(); toTop(); } }));
+  }
+  const free = openTasks().filter((t) => !t.who).length;
+  if (free) crew.append(infoRow("محد ماسكها", `${taskCount(free)} بدون مسؤول`, { onClick: () => { teamWho = null; planView = "phases"; render(); toTop(); } }));
+  if (phases.length) {
+    const list = section("المراحل", phases.length);
+    for (const p of phases) {
+      const every = tasks.filter((t) => t.phase === p.id), n = every.filter((t) => t.status === "done").length;
+      list.append(infoRow(p.name, phaseSub(p, n, every.length), { done: n, total: every.length, late: !!p.due && dayGap(p.due) < 0 && !(every.length && n === every.length), onClick: () => phaseMenu(p) }));
+    }
+  }
+  const week = lastWeek(), did = section("خلص آخر 7 أيام", week.length || "");
+  for (const t of week.slice(0, 6)) did.append(infoRow(t.title, `${memberName(t.done_by)} • ${whenText(t.done_at)}`, { onClick: () => openTask(t.id) }));
+  if (week.length > 6) did.append(infoRow(`و${week.length - 6} غيرها`, ""));
+  if (!week.length) did.append(infoRow("ما خلصت مهام هذا الأسبوع", ""));
+  const copy = el("button", "btn soft wide", "نسخ الملخص");
+  copy.style.marginTop = "20px";
+  copy.onclick = async () => {
+    const lines = [`ملخص ${team.info.name}`, goal?.text && `الهدف: ${goal.text}${goal.due ? ` (التسليم ${dayLabel(goal.due)})` : ""}`, `خلص ${nDone} من ${taskCount(tasks.length)}`,
+      bad.length && `\nتحتاج انتباه:\n${bad.map(({ t, why }) => `- ${t.title} (${why})`).join("\n")}`, week.length && `\nخلص آخر 7 أيام:\n${week.map((t) => `- ${t.title} (${memberName(t.done_by)})`).join("\n")}`];
+    try { await navigator.clipboard.writeText(lines.filter(Boolean).join("\n")); toast("انتسخ، الصقه في الشات"); } catch { toast("ما انتسخ، جرب مرة ثانية"); }
+  };
+  box.append(copy);
 }
 
 function renderTeam() {
@@ -1901,10 +2191,12 @@ function drawTeam() {
   const chips = [pchip("الكل", null, !teamWho, left(null), () => { teamWho = null; render(); })];
   for (const m of team.info.members) chips.push(pchip(m.id === team.info.me ? "مهامي" : m.name, memberColor(m.id), teamWho === m.id, left(m.id), () => { teamWho = m.id; render(); }));
   const add = el("button", "pchip add", "+ مرحلة");
-  add.onclick = () => formBox("مرحلة جديدة", "", [{ hint: "مثلاً: فيز البوابات" }], "إضافة", ([n]) => {
-    lastPhase = teamAdd("phase", { name: n, order: Math.max(0, ...phases.map((p) => p.order || 0)) + 1 });
+  add.onclick = () => formBox("مرحلة جديدة", "", [{ hint: "مثلاً: فيز البوابات" }, { hint: "متى لازم تخلص؟ (اختياري)", date: true, optional: true }], "إضافة", ([n, due]) => {
+    lastPhase = teamAdd("phase", { name: n, ...(due && { due }), order: Math.max(0, ...phases.map((p) => p.order || 0)) + 1 });
   });
-  setChips([...chips, add], `plan ${teamWho}`);
+  setChips(planView === "report" ? null : planView === "dates" ? chips : [...chips, add], `plan ${planView} ${teamWho}`);
+  if (planView === "report") return drawReport(box, tasks, phases);
+  if (planView === "dates") return drawDates(box, tasks);
   if (tasks.length) {
     const p = el("div", "prog"), bar = el("div"), fill = el("i");
     fill.style.width = `${(nDone / tasks.length) * 100}%`;
@@ -1919,11 +2211,12 @@ function drawTeam() {
   box.append(cols);
   for (const p of [...phases, null]) {
     const every = tasks.filter((t) => (p ? t.phase === p.id : !ids.has(t.phase)));
-    const shown = every.filter((t) => !teamWho || t.who === teamWho).sort((a, b) => rank[a.status] - rank[b.status] || !!b.urgent - !!a.urgent);
+    const shown = every.filter((t) => !teamWho || t.who === teamWho).sort((a, b) => rank[a.status] - rank[b.status] || (a.status === "done" ? 0 : !!b.urgent - !!a.urgent || byDue(a, b)));
     if (!shown.length && (!p || teamWho)) continue;
     any = true;
     const n = every.filter((t) => t.status === "done").length, full = every.length && n === every.length;
-    const part = el("section"), list = group(part, p ? p.name : "بدون مرحلة", full ? "var(--muted)" : null, every.length ? (full ? "خلصت" : `${n} من ${every.length}`) : "فاضية", p && [null, () => phaseMenu(p)]);
+    const part = el("section"), list = group(part, p ? p.name : "بدون مرحلة", full ? "var(--muted)" : null, full ? "خلصت" : phaseSub(p || {}, n, every.length), p && [null, () => phaseMenu(p)]);
+    if (p?.due && !full && dayGap(p.due) < 0) part.querySelector(".group span").classList.add("late");
     cols.append(part);
     if (!shown.length) list.remove();
     for (const t of shown) list.append(teamTask(t));
@@ -2707,19 +3000,40 @@ function paintUnread() {
   const n = unread().length;
   $("team-badge").textContent = n > 99 ? "99+" : n;
   $("team-badge").classList.toggle("hidden", !n);
+  const now = team.state === "ok" ? openTasks().filter((t) => t.who === team.info.me && t.due && dayGap(t.due) <= 0).length : 0; // عليك اليوم أو متأخرة
+  $("plan-badge").textContent = now;
+  $("plan-badge").classList.toggle("hidden", !now);
 }
 
-// وصل شي جديد والتطبيق مفتوح
-function teamNews(before) {
+// وصل شي جديد والتطبيق مفتوح. by: مين آخر واحد عدّل كل عنصر
+let caughtUp = false; // أول مزامنة بعد ما تفتحه تجيب اللي فاتك، وهذا وصلك إشعاره وهو مقفول
+function teamNews(before, by) {
   const me = team.info.me, isNew = (n) => n.kind === "note" && isUnread(n) && !(chatOpen() && !boardUi && roomOf(n) === chatRoom);
+  const tell = (head, text, open, loud = false) => (desk ? toast(text ? `${head}: ${text}` : head) : peek({ head, text, loud, open }));
+  const live = !desk && caughtUp && mySub, mode = settings().team_push;
+  const lineOf = (n) => [`${memberName(n.by)} في «${aboutOf(roomOf(n)).name}»`, noteLine(n).slice(0, 60)];
+  const toNote = (n) => () => openFrom("chat", n.id), toPlan = () => openFrom("plan");
+  let fresh = Object.entries(team.items).filter(([id, n]) => !(id in before) && isNew(n)).map(([id, n]) => ({ ...n, id }));
+  if (live && mode !== "off") {
+    const loud = fresh.filter((n) => forMe(n) || team.items[n.reply]?.by === me);
+    fresh = fresh.filter((n) => !loud.includes(n));
+    for (const n of loud) { const [head, text] = lineOf(n); tell((forMe(n) ? "تنبيه من " : "رد من ") + head, text, toNote(n), true); }
+    const seesPlan = tab === "team" && teamView === "plan" && !boardUi;
+    for (const [id, t] of Object.entries(team.items)) {
+      if (t.kind !== "task" || !(id in by) || by[id] === me) continue;
+      const was = before[id], who = memberName(by[id]) || "أحد الفريق";
+      if (t.who === me && was?.who !== me) tell(`${who} حط عليك مهمة`, t.title, toPlan, true);
+      else if (mode === "all" && !seesPlan && was && t.status === "done" && was.status !== "done") tell(`${who} خلّص مهمة`, t.title, toPlan);
+    }
+  }
   for (const m of team.info.members) {
     const w = workOf(m.id), was = before[`status-${m.id}`];
-    if (m.id !== me && w && !(was?.on === true && was.since === w.since)) return toast(`${m.name} بدأ يشتغل${w.text ? `: ${w.text}` : ""}`);
+    if (m.id !== me && w && !(was?.on === true && was.since === w.since)) return tell(`${m.name} بدأ يشتغل`, w.text || "", () => openFrom("chat"));
   }
-  const fresh = Object.entries(team.items).filter(([id, n]) => !(id in before) && isNew(n)).map(([, n]) => n);
   if (!fresh.length || (inChat() && !chatRoom && !boardUi)) return; // القائمة قدامه وفيها العدد
-  const n = fresh.at(-1);
-  toast(fresh.length > 1 ? `${fresh.length} رسائل جديدة` : `${memberName(n.by)} في «${aboutOf(roomOf(n)).name}»: ${noteLine(n).slice(0, 60)}`);
+  const n = fresh.at(-1), [head, text] = lineOf(n);
+  if (fresh.length > 1) tell(`${fresh.length} رسائل جديدة`, desk ? "" : `آخرها من ${head}`, () => openFrom("chat"));
+  else tell(head, text, toNote(n));
 }
 
 // ---------- الرسم ----------
@@ -3140,8 +3454,68 @@ async function currentSub() {
   return reg.pushManager.getSubscription();
 }
 
+// طول ما التطبيق قدامك نبلّغ السيرفر كل 10 ثواني، فما يرسل لهذا الجوال. ولو انقطعنا بدون ما نبلّغ، يرجع يرسل بعد 25 ثانية (supabase-presence.sql)
+let mySub = null, beatKey = null, beatCall = null, beatOn = false, noBeat = false;
+const inFront = () => !document.hidden && (!matchMedia("(pointer: fine)").matches || document.hasFocus());
+function tellActive(on) {
+  beatOn = on;
+  beatCall?.abort(); // عشان "مفتوح" القديمة ما توصل بعد "انقفل"
+  beatCall = new AbortController();
+  return fetch(`${SUPABASE_URL}/rest/v1/rpc/push_active`, {
+    method: "POST", keepalive: true, signal: beatCall.signal, body: JSON.stringify({ p_endpoint: mySub, p_on: on }),
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${beatKey}`, "Content-Type": "application/json" },
+  }).then((r) => { if (r.status === 404) noBeat = true; }).catch(() => {}); // 404: السيرفر لسا ما تجهز لها
+}
+async function beat() {
+  if (desk || noBeat) return;
+  if (!inFront()) { if (beatOn && mySub) tellActive(false); return; }
+  if (!mySub || !userId) return;
+  const { data } = await auth.getSession();
+  beatKey = data.session?.access_token;
+  if (beatKey && mySub && inFront()) tellActive(true);
+}
+setInterval(beat, 10000);
+for (const e of ["focus", "blur"]) addEventListener(e, beat);
+document.addEventListener("visibilitychange", beat);
+addEventListener("pagehide", () => { if (beatOn && mySub) tellActive(false); });
+
+// التذكير اللي يجي وقته والتطبيق قدامك. نفس مراحل السيرفر ونفس توقيته
+let lookedAt = Date.now() - 90000; // السيرفر يرسل كل دقيقة، فنرجع شوي لو توّك فتحته
+function remindHere() {
+  if (desk || !mySub || !inFront()) return;
+  const now = Date.now(), from = lookedAt, set = settings();
+  lookedAt = now;
+  dueNews(from, now);
+  const at = (it, t) => new Date(`${it.date}T${t}:00+03:00`).getTime();
+  for (const it of Object.values(items)) {
+    if (kind(it) !== "reminder" || it.done || !it.time) continue;
+    const s = at(it, it.time), list = [["تذكير", s]];
+    if (it.end) {
+      const end = at(it, it.end), e = end <= s ? end + 86400000 : end;
+      for (const m of [...set.warn].sort((a, b) => b - a)) if (e - m * 60000 > s) list.push([`لم تنفذ بعد، باقي ${m} د`, e - m * 60000]);
+      if (set.end_alert) list.push(["انتهى الوقت ولم تنفذ", e]);
+    }
+    const last = list.filter(([, t]) => t <= now).at(-1);
+    if (last && last[1] > from) showReminder(it, last[0]);
+  }
+}
+// كل يوم 9 الصبح: مهامك اللي موعدها اليوم أو بكرا أو تأخرت. نفس اللي يرسله السيرفر لو التطبيق مقفول
+function dueNews(from, now) {
+  const nine = new Date(`${todayStr()}T09:00:00+03:00`).getTime();
+  if (!(nine > from && nine <= now) || team.state !== "ok" || settings().team_push === "off") return;
+  const mine = openTasks().filter((t) => t.who === team.info.me && t.due && dayGap(t.due) <= 1).sort(byDue);
+  if (mine.length) peek({ head: mine.length > 1 ? `عليك ${taskCount(mine.length)} قرب موعدها أو تأخرت` : `مهمتك ${dueText(mine[0].due)}`, text: mine.map((t) => t.title).join("، "), loud: true, open: () => { teamWho = team.info.me; planView = "dates"; openFrom("plan"); } });
+}
+async function showReminder(it, head) {
+  try { // وصل إشعاره قبل ما تفتح التطبيق
+    if ((await (await navigator.serviceWorker.getRegistration()).getNotifications({ tag: it.id })).length) return;
+  } catch { /* المتصفح ما يدعمها */ }
+  peek({ head, text: `${it.title} • ${fmt12(it.time)}`, loud: true, open: () => { closeBoard(); lastMine = "reminders"; go("mine"); } });
+}
+
 async function saveSub(sub) {
   const json = sub.toJSON();
+  if (mySub !== json.endpoint) { mySub = json.endpoint; beat(); }
   const { error } = await sb.from("push_subs").upsert({ endpoint: json.endpoint, sub: json }, { onConflict: "endpoint" });
   if (error) throw error;
 }
@@ -3164,6 +3538,7 @@ async function subscribe() {
 }
 
 async function disablePush() {
+  mySub = null; beatOn = false;
   const sub = await currentSub();
   if (!sub) return;
   await sb.from("push_subs").delete().eq("endpoint", sub.endpoint);
@@ -3282,6 +3657,8 @@ $("logout").onclick = async () => {
   persist();
   resetTeam(null); team.state = "loading"; teamChecked = 0; saveTeam();
   closeBoard();
+  taskUi?.d.remove(); taskUi = null;
+  peeks = []; clearTimeout(peekTimer); $("peek").classList.remove("show");
   chatRoom = msgAlert = msgReply = wantNote = null;
   unsent.clear();
   draft = [];
@@ -3368,7 +3745,7 @@ if (desk) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyN") { e.preventDefault(); if (chatOpen()) $("c-text").focus(); else if (!$("fab").classList.contains("hidden")) $("fab").click(); }
     if (e.key !== "Escape" || boardUi) return;
     const d = [...document.querySelectorAll(".dialog")].at(-1);
-    if (d) d.remove(); else if (chatOpen() && msgReply) { msgReply = null; paintComposer(); } else if ($("sheet").classList.contains("open")) closeSheet(); else window.pywebview.api.hide();
+    if (d) { if (d === taskUi?.d) taskUi.close(); else d.remove(); } else if (chatOpen() && msgReply) { msgReply = null; paintComposer(); } else if ($("sheet").classList.contains("open")) closeSheet(); else window.pywebview.api.hide();
   });
 }
 
@@ -3381,12 +3758,13 @@ async function start() {
   teamSync();
   clearInterval(timer);
   clearInterval(ticker);
-  let beat = 0;
+  let round = 0;
   // الشات والرسم كل ثانيتين، والباقي كل أربع
   timer = setInterval(() => {
     if (document.hidden) return;
-    if (++beat % 2 === 0) sync();
-    if (beat % 2 === 0 || boardUi || chatOpen()) teamSync();
+    remindHere();
+    if (++round % 2 === 0) sync();
+    if (round % 2 === 0 || boardUi || chatOpen()) teamSync();
   }, 2000);
   ticker = setInterval(() => whenStill(() => { if (tab !== "settings") render(); }), 30000);
 }
@@ -3394,7 +3772,7 @@ async function start() {
 // سفاري الآيفون ما يشغّل :active إلا لو فيه مستمع لمس
 document.addEventListener("touchstart", () => {}, { passive: true });
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && userId) { sync(); teamSync(); render(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { caughtUp = false; return; } lookedAt = Math.max(lookedAt, Date.now() - 90000); if (userId) { sync(); teamSync(); render(); } });
 // ضغط على إشعار الفريق
 function openFrom(where, note) {
   [where, note] = [where?.split(":")[0], note || where?.split(":")[1]]; // برنامج الكمبيوتر يرسلها: chat:<الرسالة>
