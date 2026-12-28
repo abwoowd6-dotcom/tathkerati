@@ -257,7 +257,19 @@ def note_text(d, n):
 
 def task_text(d, t):
     state = {"done": "خلصت", "doing": "شغالين عليها"}.get(t.get("status"), "باقية")
-    return f"[{t['id'][:8]}] {state}{' • مستعجلة' if t.get('urgent') else ''}{' • على ' + d.name(t['who']) if t.get('who') else ''}: {t.get('title', '')}"
+    head = f"[{t['id'][:8]}] {state}{' • مستعجلة' if t.get('urgent') else ''}{' • على ' + d.name(t['who']) if t.get('who') else ''}{' • موعدها ' + t['due'] if t.get('due') else ''}: {t.get('title', '')}"
+    out = [head] + ([f"    متعطلة: {t['stuck']}"] if t.get("stuck") else []) + ["    " + x for x in (t.get("desc") or "").splitlines()]
+    steps = sorted((v for k, v in t.items() if k.startswith("s_") and isinstance(v, dict) and v.get("t")), key=lambda v: v.get("o") or 0)
+    return "\n".join(out + [f"    {'[x]' if v.get('d') else '[ ]'} {v['t']}" for v in steps])
+
+
+def due_date(text):
+    if text in ("none", "بدون"):
+        return None
+    try:
+        return datetime.strptime(text, "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
+        raise Stop("الموعد يكون كذا: 2027-01-15 أو بدون")
 
 
 def item_text(d, id_):
@@ -412,15 +424,15 @@ def run(cmd, args):
         ids, how = send([{"patch": {"kind": kind[0], "name": name, **extra}}])
         print(f"انضاف [{ids[0][:8]}]، {how}")
     elif cmd == "task-add":
-        o, rest = flags(args, group=True, who=True, urgent=False)
+        o, rest = flags(args, group=True, who=True, due=True, urgent=False)
         titles = [x.strip()[:300] for x in words(rest, "المهمة").splitlines() if x.strip()]
         base = max([t.get("order", 0) for t in d.of("task")] or [0])
         same = {"kind": "task", "status": "todo", "urgent": bool(o.get("urgent")), "phase": d.find(o["group"], ("phase",), "مجموعة")["id"] if "group" in o else None,
-                "who": d.member(o["who"]) if "who" in o else None}
+                "who": d.member(o["who"]) if "who" in o else None, **({"due": due_date(o["due"])} if "due" in o else {})}
         ids, how = send([{"patch": {**same, "title": t, "order": base + n}} for n, t in enumerate(titles, 1)])
         print(f"انضافت {len(ids)}: " + "، ".join(i[:8] for i in ids) + f"، {how}")
     elif cmd == "task":
-        o, rest = flags(args, group=True, who=True, title=True)
+        o, rest = flags(args, group=True, who=True, title=True, due=True, desc=True)
         t = d.find(rest[0] if rest else fail("وين المهمة؟"), ("task",), "مهمة")
         patch = {}
         if len(rest) > 1:
@@ -432,6 +444,10 @@ def run(cmd, args):
             patch["phase"] = d.find(o["group"], ("phase",), "مجموعة")["id"]
         if "title" in o:
             patch["title"] = o["title"][:300]
+        if "due" in o:
+            patch["due"] = due_date(o["due"])
+        if "desc" in o:
+            patch["desc"] = o["desc"][:2500]
         if not patch:
             return print(task_text(d, t))
         print("تعدلت،", send([{"id": t["id"], "patch": patch}])[1])
@@ -451,8 +467,8 @@ HELP = """أوامر تذكيراتي (الشات والمهمة بالاسم أ
   poll <شات> "سؤال" "خيار" "خيار" [--multi]
   edit <رسالة> <كلام> / tick <رسالة>
   room-add <اسم> / group-add <اسم>
-  task-add <مهمة> [--group مجموعة] [--who اسم] [--urgent]     (كل سطر مهمة)
-  task <مهمة> [todo|doing|done] [--who اسم|بدون] [--group مجموعة] [--title اسم]"""
+  task-add <مهمة> [--group مجموعة] [--who اسم] [--due 2027-01-15] [--urgent]     (كل سطر مهمة)
+  task <مهمة> [todo|doing|done] [--who اسم|بدون] [--group مجموعة] [--title اسم] [--due 2027-01-15|بدون] [--desc تفاصيل]"""
 
 if __name__ == "__main__":
     for s in (sys.stdout, sys.stderr, sys.stdin):
