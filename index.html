@@ -124,6 +124,36 @@
   .mate.on small { color: var(--live); }
   .mate.me { background: var(--band-2); }
 
+  /* ---------- الغرفة الصوتية ---------- */
+  .v-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--live) 20%, var(--band)); color: var(--on-band); }
+  .v-bar.hidden { display: none; }
+  .v-main { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 8px; color: inherit; text-align: start; --under: transparent; }
+  .v-main > span:last-child { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-btn { flex: none; width: 46px; height: 44px; display: grid; place-items: center; border-radius: 13px; color: inherit; background: var(--band-2); }
+  .v-btn.on, .v-btn.off { background: #ff7d7d; color: #2a0606; }
+  .v-who { transition: box-shadow .12s; }
+  .v-who.talk { box-shadow: 0 0 0 2px var(--under, transparent), 0 0 0 4.500px var(--live); }
+  .v-list { display: grid; gap: 4px; margin: 12px 0; }
+  .v-row { display: flex; align-items: center; gap: 12px; min-height: 52px; --under: var(--surface); }
+  .v-row b { flex: 1 0 auto; font-weight: 600; }
+  .v-row small { min-width: 0; text-align: end; }
+  .v-row small { color: var(--muted); font-size: 13.5px; }
+  .v-row small.bad { color: var(--red); }
+  .v-btn.hidden { display: none; }
+  .v-btn.live { background: var(--live); color: #06281c; }
+  .v-row .btn { min-height: 40px; padding: 0 16px; }
+  .v-pick { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .v-pick span { flex: none; width: 76px; font-size: 14px; color: var(--muted); }
+  .dialog-box .v-pick .field { flex: 1; min-width: 0; margin: 0; min-height: 44px; padding-block: 8px; font-size: 14.5px; }
+  .v-screen { position: fixed; inset: 0; z-index: 44; display: grid; background: #000; color: #fff; }
+  .v-screen video { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; grid-area: 1 / 1; }
+  .v-screen p { grid-area: 1 / 1; place-self: center; padding: 20px; text-align: center; }
+  .v-top { position: absolute; z-index: 1; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 12px 24px; background: linear-gradient(rgba(0, 0, 0, .7), transparent); transition: opacity .2s; }
+  .v-top b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-top button { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: inherit; background: rgba(60, 60, 60, .75); }
+  .v-screen.calm .v-top { opacity: 0; }
+  .room.v-live > i { background: var(--live); color: #06281c; }
+
   /* ---------- أزرار الاختيار ---------- */
   .seg { display: flex; border-radius: 14px; padding: 3px; background: var(--surface-2); }
   .seg button { flex: 1; min-height: 36px; padding: 4px 14px; border-radius: 11px; font-size: 14px; font-weight: 550; color: var(--muted); white-space: nowrap; }
@@ -556,6 +586,7 @@
     .band-title { flex: 0 1 auto; order: 1; }
     #band-extra { order: 2; flex: 1; min-width: 0; }
     .sync { order: 3; }
+    .v-bar { order: 3; margin: 0; flex: 0 1 300px; }
     .band-btn { order: 4; }
     .band-title h1 { font-size: 23px; }
     .band-title small { font-size: 14px; }
@@ -649,6 +680,8 @@
   <symbol id="i-work" viewBox="0 0 24 24"><path d="M13 3.500L6 13h5l-1 7.500L17 11h-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-widget" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 10h8M8 14h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3.500a3 3 0 013 3V11a3 3 0 01-6 0V6.500a3 3 0 013-3zM5.500 11a6.500 6.500 0 0013 0M12 17.500V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 004.800 2.400M15 10.500V6.500a3 3 0 00-5.700-1.300M5.500 11a6.500 6.500 0 0010.300 5.300M18.500 11a6.400 6.400 0 01-.6 2.700M12 17.500V21M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.800 4.800 0 0112 6.300a4.800 4.800 0 018.500 3c0 6-8.500 11.200-8.500 11.200z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2.500L5 13.500h5.500L9.500 21.500 19 10h-6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4.500 5.500L12 21 2.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
@@ -685,6 +718,12 @@
         <button class="band-btn" id="gear" aria-label="الإعدادات"><svg width="23" height="23"><use href="#i-gear"/></svg></button>
       </div>
       <div id="band-extra"></div>
+      <div class="v-bar hidden" id="v-bar">
+        <button class="v-main" id="v-main" aria-label="الغرفة الصوتية"></button>
+        <button class="v-btn hidden" id="v-show"><svg width="21" height="21"><use href="#i-screen"/></svg></button>
+        <button class="v-btn" id="v-mute"></button>
+        <button class="v-btn off" id="v-leave" aria-label="اطلع من الصوت"><svg width="20" height="20"><use href="#i-out"/></svg></button>
+      </div>
     </div>
   </header>
 
@@ -1577,8 +1616,29 @@ function finish(it) {
 let team = { state: "loading", info: null, items: {}, queue: {}, since: null, ...store.get("team", {}) };
 let planView = store.get("planView", "phases"); // phases / dates / report
 let teamView = "chat", teamWho = null, teamChecked = 0, teamBusy = false, teamAgain = false, teamPing = false, lastPhase = null;
-const saveTeam = () => store.set("team", team);
-const resetTeam = (info) => { team = { state: info ? "ok" : "none", info, items: {}, queue: {}, since: null }; };
+// الرسائل القديمة: السيرفر يمسحها بعد أسبوع إذا انحفظت على كمبيوترات الكل، وتبقى على الأجهزة
+const NOTE_LIFE = 7 * 86400e3, noteAge = (n) => Date.now() - new Date(n.at || Date.now());
+const keeping = () => Object.keys(team.items).some((k) => k.startsWith("kept-")); // ما يشتغل إلا بعد برنامج الكمبيوتر الجديد
+const isOld = (n) => keeping() && noteAge(n) > NOTE_LIFE - 3600e3;
+let deskNotes = null; // رقم الفريق اللي جبنا رسائله القديمة من البرنامج
+const dropOld = (items, left) => Object.fromEntries(Object.entries(items).filter(([, n]) => n.kind !== "note" || noteAge(n) < left));
+function saveTeam() {
+  // البرنامج عنده كل الرسائل في ملف، فما نكررها هنا. مساحة الصفحة محدودة (5 ميقا)
+  if (desk && deskNotes && deskNotes === team.info?.id) return store.set("team", { ...team, items: dropOld(team.items, 30 * 86400e3) });
+  for (let days = 730; JSON.stringify(team).length > 4e6 && days > 8; days = Math.floor(days / 2)) team.items = dropOld(team.items, days * 86400e3);
+  store.set("team", team);
+}
+async function oldNotes() {
+  if (!desk || team.state !== "ok" || deskNotes === team.info.id) return;
+  const got = await desk("old_notes").catch(() => null); // البرنامج القديم ما يعرفها
+  if (!got?.safe || got.team !== team.info?.id) return;
+  let more = false;
+  for (const [id, n] of Object.entries(got.notes)) if (!(id in team.items) && !team.queue[id] && noteAge(n) > 6 * 86400e3) { team.items[id] = n; more = true; }
+  deskNotes = got.team;
+  saveTeam();
+  if (more) whenStill(render);
+}
+const resetTeam = (info) => { deskNotes = null; team = { state: info ? "ok" : "none", info, items: {}, queue: {}, since: null }; };
 const nowIso = () => new Date().toISOString().slice(0, 19) + "Z";
 const newId = () => crypto.randomUUID().replaceAll("-", "");
 const memberName = (id) => (id ? team.info.members.find((m) => m.id === id)?.name || "عضو سابق" : "");
@@ -1680,7 +1740,8 @@ async function teamSync() {
       if (user !== userId || team.info?.id !== tid) return;
       const was = data.length ? { ...team.items } : null, before = was && JSON.stringify(was);
       for (const r of data) {
-        const mine = team.queue[r.id];
+        const mine = team.queue[r.id], had = team.items[r.id];
+        if (r.deleted && had?.kind === "note" && r.updated_by && r.updated_by !== had.by) continue; // ما يحذف الرسالة إلا صاحبها
         if (r.deleted || mine?.deleted) {
           const pics = team.items[r.id]?.photos;
           if (pics?.length) dropPhotos(pics.map((p) => p.p));
@@ -1705,6 +1766,8 @@ async function teamSync() {
     if (!failed && !document.hidden) caughtUp = true;
     if (changed) whenStill(() => { if (tab === "team") render(); else paintUnread(); paintBoard(); });
     photoRound();
+    voiceWatch();
+    if (!failed) oldNotes();
     if (wantNote && team.items[wantNote]) { const id = roomOf(team.items[wantNote]); wantNote = null; openChat(id); }
     if (teamAgain) { teamAgain = false; teamSync(); } // فيه شي انكتب وإحنا نزامن
   }
@@ -1940,7 +2003,11 @@ function teamMenu() {
     try { setTeam(await teamRpc("team_remove", { p_user: id })); } catch (e) { toast(teamError(e)); }
     render();
   };
-  const rows = [["طلباتي لكلود", claudeList, "claude"], [`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
+  const wait = info.members.filter((m) => !(Date.now() - new Date(team.items[`kept-${m.id}`]?.upto || 0) < 8 * 86400e3)).map((m) => (m.id === info.me ? "أنت" : m.name));
+  const rows = [keeping() && ["حفظ الشات على الكمبيوترات", () => menuBox("حفظ الشات", [], wait.length
+    ? `الرسائل اللي لها أكثر من أسبوع تنمسح من السيرفر بعد ما تنحفظ على كمبيوتر كل عضو. باقي ما وصل تأكيد من: ${wait.join("، ")}. ما ينمسح شي لين يفتحون البرنامج الجديد على الكمبيوتر`
+    : "كل كمبيوترات الفريق حافظة الشات. الرسائل اللي لها أكثر من أسبوع تنمسح من السيرفر وتبقى على الأجهزة"), "screen"],
+    ["طلباتي لكلود", claudeList, "claude"], [`نسخ كود الدخول: ${teamCode()}`, copyCode, "copy"]];
   for (const m of info.members) {
     rows.push(owner && m.id !== info.me
       ? [`طلّع ${m.name}`, () => kick(m.id, `تطلّع ${m.name}؟`, "ما يشوف المهام والشات بعدها. مهامه تبقى، والكود بيتغيّر", "طلّعه"), mark(m.id, 24), "danger"]
@@ -2181,7 +2248,7 @@ function drawTeam() {
   }
   if (teamView === "chat") {
     if (chatRoom) renderChat(box); else renderRooms(box); // أول، عشان العدد يختفي من القائمة مع فتح الشات
-    return setChips(wideMq.matches ? [...rooms().map(roomRow), addRoomRow()] : null, `chat ${chatRoom}`);
+    return setChips(wideMq.matches ? [voiceRow(), ...rooms().map(roomRow), addRoomRow()] : null, `chat ${chatRoom}`);
   }
   if (teamView === "boards") return renderBoards(box);
 
@@ -2428,8 +2495,8 @@ function noteMenu(n) {
         toast("انضافت للمهام");
       }, [phasePick(phase), whoPick(null)]);
     }, "tasks"],
-    mine && n.text && ["تعديل", () => formBox("تعديل الرسالة", "", [{ hint: "الرسالة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); }), "pen"],
-    mine && ["انقلها لشات ثاني", () => roomPicker(n), "hash"],
+    mine && n.text && !isOld(n) && ["تعديل", () => formBox("تعديل الرسالة", "", [{ hint: "الرسالة", value: n.text, long: true, max: 4000 }], "حفظ", ([text]) => { teamChange(n.id, { text, edited: true }); }), "pen"],
+    mine && !isOld(n) && ["انقلها لشات ثاني", () => roomPicker(n), "hash"],
     mine && ["حذف", async () => {
       if (!(await confirmBox("حذف الرسالة؟", "بتنحذف عند الفريق كله", "حذف"))) return;
       if (n.photos?.length) sb.storage.from(PHOTOS).remove(n.photos.map((p) => p.p)).catch(() => {}); // ولو ما زبط السيرفر يمسحها بعد كم ساعة
@@ -2761,7 +2828,7 @@ function renderRooms(box) {
     box.append(b);
   }
   const list = el("div", "rooms");
-  list.append(...rooms().map(roomRow));
+  list.append(voiceRow(), ...rooms().map(roomRow));
   box.append(list);
 }
 
@@ -3035,6 +3102,518 @@ function teamNews(before, by) {
   if (fresh.length > 1) tell(`${fresh.length} رسائل جديدة`, desk ? "" : `آخرها من ${head}`, () => openFrom("chat"));
   else tell(head, text, toNote(n));
 }
+
+// ---------- الغرفة الصوتية ----------
+// الصوت يروح من جهاز لجهاز (WebRTC)، والسيرفر يوصّل بس رسائل التعارف في البداية، وما ينحفظ شي في قاعدة البيانات.
+// اسم القناة من كود الفريق، فما يعرفه إلا الأعضاء، ويتغيّر مع الكود لو طلع أحد.
+const ICE = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+const voice = { key: null, ch: null, live: false, on: false, joining: false, muted: false, called: 0, sid: null, mic: null, ctx: null, ears: null, lock: null, beat: null, room: [], known: null, peers: new Map(), gone: new Map(), show: null, out: new Map(), view: null };
+
+async function voiceWatch() {
+  const key = userId && team.state === "ok" ? `${team.info.id}:${team.info.code}` : null;
+  if (key === voice.key) return;
+  voice.key = key;
+  voiceLeave();
+  if (voice.ch) sb.removeChannel(voice.ch);
+  Object.assign(voice, { ch: null, live: false, room: [], known: null });
+  if (!key) return;
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`voice:${key}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (voice.key !== key) return;
+  const ch = voice.ch = sb.channel(`voice-${hash.slice(0, 40)}`, { config: { broadcast: { self: false }, presence: { key: newId(), enabled: true } } });
+  ch.on("presence", { event: "sync" }, () => voice.ch === ch && voiceSync())
+    .on("broadcast", { event: "sig" }, ({ payload }) => voice.ch === ch && voiceSig(payload))
+    .subscribe((status) => {
+      if (voice.ch !== ch) return;
+      voice.live = status === "SUBSCRIBED";
+      if (voice.live && voice.on) voiceTell(); // انقطع النت ورجع
+      voicePaint();
+    });
+}
+const voiceTell = () => voice.ch?.track({ uid: team.info.me, sid: voice.sid, muted: voice.muted, show: !!voice.show });
+const voiceSend = (to, data) => voice.ch?.send({ type: "broadcast", event: "sig", payload: { to, from: voice.sid, ...data } });
+
+// مين داخل الحين
+function voiceSync() {
+  const seen = new Map();
+  for (const p of Object.values(voice.ch.presenceState()).flat()) if (p.sid && team.info?.members.some((m) => m.id === p.uid)) seen.set(p.sid, { uid: p.uid, sid: p.sid, muted: !!p.muted, show: !!p.show });
+  const had = new Set(voice.room.filter((p) => p.show).map((p) => p.sid));
+  voice.room = [...seen.values()].sort((a, b) => memberAt(a.uid) - memberAt(b.uid));
+  const now = new Set(voice.room.map((p) => p.uid)), me = team.info.me;
+  if (voice.known) for (const uid of now) if (uid !== me && !voice.known.has(uid)) {
+    const head = `${memberName(uid)} دخل الغرفة الصوتية`;
+    if (desk || voice.on) toast(head); else if (!document.hidden) peek({ head, text: "اضغط هنا إذا تبي تدخل معه", open: voiceBox });
+  }
+  voice.known = now;
+  if (voice.on) for (const p of voice.room) if (p.show && !had.has(p.sid) && p.sid !== voice.sid) peek({ head: `${memberName(p.uid)} يبث شاشته`, text: "اضغط هنا عشان تشوفها", open: () => showWatch(p.sid) });
+  if (voice.view?.ok && voice.room.some((p) => p.sid === voice.view.sid && !p.show)) showClose();
+  voiceLink();
+  voicePaint();
+}
+// نوصل باللي داخل. واحد من الاثنين بس يبدأ (صاحب الرقم الأصغر)، عشان ما يتلخبطون
+function voiceLink() {
+  if (!voice.on) return;
+  for (const { sid } of voice.room) {
+    voice.gone.delete(sid);
+    if (sid !== voice.sid && !voice.peers.has(sid) && voice.sid < sid) voiceCall(sid);
+  }
+  for (const sid of voice.peers.keys()) if (!voice.room.some((p) => p.sid === sid) && !voice.gone.has(sid)) voice.gone.set(sid, Date.now());
+}
+
+function voicePeer(sid, id, tries = 0) {
+  voiceDrop(sid);
+  const pc = new RTCPeerConnection({ iceServers: ICE }), audio = new Audio();
+  const p = { pc, id, audio, tries, at: Date.now(), ok: false, wait: [], jobs: Promise.resolve(), ear: null };
+  voice.peers.set(sid, p);
+  audio.autoplay = true;
+  voiceEarTo(audio);
+  for (const t of voice.mic.getTracks()) pc.addTrack(t, voice.mic);
+  pc.onicecandidate = (e) => e.candidate && voiceSend(sid, { id, cand: e.candidate.toJSON() });
+  pc.ontrack = (e) => {
+    const stream = e.streams[0] || new MediaStream([e.track]);
+    audio.srcObject = stream;
+    audio.play().catch(() => {});
+    p.ear = voiceEar(stream);
+  };
+  pc.onconnectionstatechange = () => {
+    if (voice.peers.get(sid) !== p) return;
+    const ok = pc.connectionState === "connected";
+    if (ok) p.tries = 0;
+    else if (p.ok) p.at = Date.now();
+    p.ok = ok;
+    if (pc.connectionState === "failed") p.at = 0; // نعيدها الحين
+    voicePaint();
+  };
+  return p;
+}
+function voiceDrop(sid) {
+  const p = voice.peers.get(sid);
+  if (!p) return;
+  voice.peers.delete(sid);
+  p.pc.onconnectionstatechange = p.pc.onicecandidate = p.pc.ontrack = null;
+  p.pc.close();
+  p.audio.srcObject = null;
+  p.ear?.src.disconnect();
+}
+async function voiceCall(sid, tries = 0) {
+  const id = newId().slice(0, 12), p = voicePeer(sid, id, tries);
+  try {
+    await p.pc.setLocalDescription();
+    voiceSend(sid, { id, desc: p.pc.localDescription.toJSON() });
+  } catch { p.at = 0; }
+}
+function voiceSig(m) {
+  if (!voice.on || m?.to !== voice.sid || typeof m.from !== "string") return;
+  if (m.show) return showSig(m);
+  let p = voice.peers.get(m.from);
+  if (m.bye) { showDrop(m.from); if (voice.view?.sid === m.from) showClose(); return void (voiceDrop(m.from), voicePaint()); }
+  if (m.desc?.type === "offer" && p?.id !== m.id) p = voicePeer(m.from, m.id);
+  if (!p || p.id !== m.id) return; // من محاولة قديمة
+  voiceTake(p, m);
+}
+function voiceTake(p, m, extra) {
+  p.jobs = p.jobs.then(async () => {
+    if (m.desc) {
+      await p.pc.setRemoteDescription(m.desc);
+      for (const c of p.wait.splice(0)) await p.pc.addIceCandidate(c).catch(() => {});
+      if (m.desc.type === "offer") {
+        await p.pc.setLocalDescription();
+        voiceSend(m.from, { ...extra, id: p.id, desc: p.pc.localDescription.toJSON() });
+      }
+    } else if (m.cand) { if (p.pc.remoteDescription) await p.pc.addIceCandidate(m.cand); else p.wait.push(m.cand); }
+  }).catch(() => {});
+}
+
+// مستوى الصوت، عشان نعرف مين يتكلم
+function voiceEar(stream) {
+  try {
+    const src = voice.ctx.createMediaStreamSource(stream), an = voice.ctx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    return { src, an, buf: new Float32Array(512), till: 0 };
+  } catch { return null; }
+}
+function voiceTalks(ear, muted) {
+  if (!ear || muted) return false;
+  ear.an.getFloatTimeDomainData(ear.buf);
+  if (Math.sqrt(ear.buf.reduce((a, x) => a + x * x, 0) / ear.buf.length) > .012) ear.till = Date.now() + 350;
+  return Date.now() < ear.till;
+}
+function voiceBeat() {
+  const now = Date.now();
+  for (const [sid, at] of voice.gone) if (now - at > 6000) { voice.gone.delete(sid); voiceDrop(sid); showDrop(sid); if (voice.view?.sid === sid) showClose(); }
+  for (const [sid, p] of voice.peers) if (!p.ok && voice.sid < sid && now - p.at > 10000 && voice.live) voiceCall(sid, p.tries + 1); // ما اتصلنا: محاولة جديدة
+  if (voice.view && !voice.view.ok && now - voice.view.at > 12000 && voice.live) showAsk(voice.view.sid, voice.view.safe);
+  else if (voice.view?.ok && !voice.view.safe && now - voice.view.at > 7000 && !screenUi.video.videoWidth) showAsk(voice.view.sid, true); // اتصل وما طلعت صورة: نطلبها بضغط يعرفه كل جهاز
+  if (voice.show && now - (voice.measured || 0) > 2000) { voice.measured = now; showMeasure().catch(() => {}); }
+  for (const x of document.querySelectorAll(".v-who")) {
+    const mine = x.dataset.sid === voice.sid, who = voice.room.find((r) => r.sid === x.dataset.sid);
+    x.classList.toggle("talk", voiceTalks(mine ? voice.ears : voice.peers.get(x.dataset.sid)?.ear, mine ? voice.muted : who?.muted));
+  }
+}
+
+// ---------- المايك والسماعة (الكمبيوتر) ----------
+// الاختيار ينحفظ على هذا الجهاز. لو الجهاز المختار مو مشبوك، نستخدم الأساسي وما ننسى اختيارك
+const onPc = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+const canEar = "setSinkId" in HTMLMediaElement.prototype;
+const gear = { mic: "", ear: "", ...store.get("voiceGear", {}) };
+let gearList = [];
+const gearHas = (kind, id) => gearList.some((d) => d.kind === kind && d.deviceId === id);
+async function gearLoad() {
+  try { gearList = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.deviceId && d.label && d.deviceId !== "communications"); } catch { gearList = []; }
+}
+const voiceEarTo = (media) => canEar && media.setSinkId(gearHas("audiooutput", gear.ear) ? gear.ear : "").catch(() => {});
+function gearEars() { for (const p of voice.peers.values()) voiceEarTo(p.audio); if (screenUi) voiceEarTo(screenUi.video); }
+const micOpen = (id) => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(id && { deviceId: { exact: id } }) } });
+// المختار أول، ولو ما هو موجود فالأساسي
+const micGet = () => micOpen(gear.mic).catch((e) => { if (gear.mic && ["OverconstrainedError", "NotFoundError"].includes(e.name)) return micOpen(""); throw e; });
+function micUse(mic) {
+  const old = voice.mic, track = mic.getAudioTracks()[0];
+  track.enabled = !voice.muted;
+  voice.ears?.src.disconnect();
+  Object.assign(voice, { mic, ears: voiceEar(mic) });
+  // المايك انفصل: نكمل بالأساسي، ولو ما فيه غيره نطلع
+  track.onended = async () => { if (voice.mic === mic && !(await micSwap())) { voiceLeave(); toast("المايك انفصل، وطلعت من الصوت"); } };
+  for (const p of voice.peers.values()) p.pc.getSenders().find((x) => x.track?.kind === "audio")?.replaceTrack(track).catch(() => {});
+  old?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+}
+let micTurn = 0;
+async function micSwap() {
+  const turn = ++micTurn, sid = voice.sid;
+  let mic;
+  try { mic = await micGet(); } catch { return false; }
+  if (!voice.on || voice.sid !== sid || turn !== micTurn) mic.getTracks().forEach((t) => t.stop()); else micUse(mic);
+  return true;
+}
+function gearPicks() {
+  const pick = (kind, key, label, base, changed) => {
+    const list = gearList.filter((d) => d.kind === kind && d.deviceId !== "default");
+    if (!list.length) return null;
+    const box = el("label", "v-pick"), sel = el("select", "field"), add = (v, t) => { const o = el("option", "", t); o.value = v; sel.append(o); };
+    add("", base);
+    for (const d of list) add(d.deviceId, d.label);
+    sel.value = gearHas(kind, gear[key]) ? gear[key] : "";
+    sel.onchange = () => { gear[key] = sel.value; store.set("voiceGear", gear); changed(); };
+    box.append(el("span", "", label), sel);
+    return box;
+  };
+  return onPc ? [
+    canShow && voice.on && showPick(),
+    pick("audioinput", "mic", "المايك", "الأساسي في الجهاز", async () => { if (voice.on && !(await micSwap())) toast("ما اشتغل هذا المايك، جرب غيره"); }),
+    canEar && pick("audiooutput", "ear", "السماعة", "الأساسية في الجهاز", gearEars),
+  ].filter(Boolean) : [];
+}
+function showPick() {
+  const box = el("label", "v-pick"), sel = el("select", "field");
+  for (const [k, m] of Object.entries(SHOW_MODES)) { const o = el("option", "", m.name); o.value = k; sel.append(o); }
+  sel.value = showMode;
+  sel.onchange = () => showSwitch(sel.value);
+  box.append(el("span", "", "جودة البث"), sel);
+  return box;
+}
+async function gearPaint() {
+  await gearLoad();
+  if (voiceUi?.d.isConnected) voiceUi.gear.replaceChildren(...gearPicks());
+}
+navigator.mediaDevices?.addEventListener?.("devicechange", async () => {
+  await gearPaint();
+  if (!voice.on) return;
+  gearEars();
+  // رجع المايك اللي اخترته؟ نرجع له
+  if (gearHas("audioinput", gear.mic) && voice.mic.getAudioTracks()[0].getSettings().deviceId !== gear.mic) micSwap();
+});
+
+async function voiceJoin() {
+  if (voice.on || voice.joining) return;
+  if (!voice.live) return toast("ما فيه اتصال بالسيرفر، جرب بعد شوي");
+  const ch = voice.ch;
+  voice.joining = true;
+  voicePaint();
+  let mic;
+  try {
+    voice.ctx ||= new AudioContext(); // لازم مع الضغطة نفسها، وإلا الآيفون يسكّته
+    voice.ctx.resume();
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("none");
+    mic = await micGet();
+    await gearLoad(); // الأسماء ما تطلع إلا بعد السماح للمايك
+  } catch (e) {
+    toast({ NotAllowedError: "المايك ممنوع. اسمح له من إعدادات المتصفح", NotFoundError: "ما لقيت مايك في هذا الجهاز", NotReadableError: "المايك يستخدمه برنامج ثاني" }[e.name] || "ما قدرت أشغّل المايك");
+  }
+  voice.joining = false;
+  if (!mic || voice.ch !== ch) { mic?.getTracks().forEach((t) => t.stop()); return voicePaint(); }
+  Object.assign(voice, { on: true, muted: false, sid: newId().slice(0, 16) });
+  micUse(mic);
+  gearPaint();
+  voice.beat = setInterval(voiceBeat, 150);
+  voiceAwake();
+  voiceTell();
+  voiceLink();
+  voicePaint();
+}
+function voiceLeave() {
+  if (!voice.on) return;
+  showStop(true);
+  showClose();
+  for (const sid of [...voice.peers.keys()]) { voiceSend(sid, { bye: true }); voiceDrop(sid); }
+  voice.on = false;
+  clearInterval(voice.beat);
+  voice.ch?.untrack();
+  voice.mic.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+  voice.ears?.src.disconnect();
+  voice.lock?.release().catch(() => {});
+  voice.room = voice.room.filter((p) => p.sid !== voice.sid);
+  voice.gone.clear();
+  Object.assign(voice, { mic: null, ears: null, lock: null });
+  voicePaint();
+}
+function voiceMute() {
+  if (!voice.on) return;
+  voice.muted = !voice.muted;
+  voice.mic.getAudioTracks().forEach((t) => { t.enabled = !voice.muted; });
+  const mine = voice.room.find((p) => p.sid === voice.sid);
+  if (mine) mine.muted = voice.muted;
+  voiceTell();
+  voicePaint();
+}
+// ---------- بث الشاشة ----------
+// اتصال لحاله غير الصوت، وما يبدأ إلا لو أحد ضغط «شوف»، عشان ما يستهلك رفع اللي يبث على الفاضي
+// rate: أعلى سرعة رفع لكل واحد يتفرج (ميقابت). الدقة ثابتة، ولو النت ما كفى تقل اللقطات بدل ما تتغبش الصورة
+const SHOW_MODES = {
+  game: { name: "عالية: 1080 و60 لقطة", w: 1920, h: 1080, fps: 60, rate: 12, hint: "motion", keep: "maintain-resolution" },
+  text: { name: "أوضح شي للكتابة والتصميم: 1440 و30 لقطة", w: 2560, h: 1440, fps: 30, rate: 15, hint: "detail", keep: "maintain-resolution" },
+  light: { name: "خفيفة للنت الضعيف: 720 و30 لقطة", w: 1280, h: 720, fps: 30, rate: 3.5, hint: "motion", keep: "balanced" },
+};
+const SHOW_PHONE = { h: 720, rate: 4 }; // الجوال شاشته صغيرة، وما نبي نخلص بياناته
+let showMode = SHOW_MODES[store.get("showMode", "game")] ? store.get("showMode", "game") : "game", showInfo = "";
+const showWant = () => { const m = SHOW_MODES[showMode]; return { width: { max: m.w }, height: { max: m.h }, frameRate: { ideal: m.fps, max: m.fps } }; };
+const canShow = !!navigator.mediaDevices?.getDisplayMedia && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+async function showStart() {
+  if (!voice.on || voice.show) return;
+  const sid = voice.sid;
+  let got;
+  try {
+    // صوت الجهاز بس لو المتصفح يقدر يشيل منه أصواتكم، وإلا كل واحد يسمع نفسه
+    const clean = !!navigator.mediaDevices.getSupportedConstraints().restrictOwnAudio;
+    got = await navigator.mediaDevices.getDisplayMedia({ video: showWant(), systemAudio: clean ? "include" : "exclude",
+      audio: clean && { restrictOwnAudio: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) { if (e.name !== "NotAllowedError") toast("ما قدرت أبث الشاشة من هذا الجهاز"); return; } // قفل نافذة الاختيار
+  if (!voice.on || voice.sid !== sid || voice.show) return got.getTracks().forEach((t) => t.stop());
+  const v = got.getVideoTracks()[0];
+  v.contentHint = SHOW_MODES[showMode].hint;
+  v.onended = () => voice.show === got && showStop();
+  voice.show = got;
+  showTell();
+  gearPaint();
+}
+function showTune(p) {
+  const m = SHOW_MODES[showMode], sender = p.pc.getSenders().find((x) => x.track?.kind === "video"), set = sender?.getParameters();
+  if (!set?.encodings?.length) return;
+  const tall = sender.track.getSettings().height || m.h;
+  set.degradationPreference = m.keep;
+  Object.assign(set.encodings[0], { maxBitrate: (p.small ? Math.min(SHOW_PHONE.rate, m.rate) : m.rate) * 1e6, maxFramerate: m.fps, scaleResolutionDownBy: p.small ? Math.max(1, tall / SHOW_PHONE.h) : 1 });
+  return sender.setParameters(set).catch(() => {});
+}
+async function showSwitch(mode) {
+  showMode = mode;
+  store.set("showMode", mode);
+  const v = voice.show?.getVideoTracks()[0];
+  if (!v) return;
+  v.contentHint = SHOW_MODES[mode].hint;
+  await v.applyConstraints(showWant()).catch(() => {});
+  for (const p of voice.out.values()) showTune(p);
+}
+// وش اللي يطلع فعلاً، عشان نعرف لو النت هو اللي منزّل الجودة
+async function showMeasure() {
+  let rate = 0, best = null, slow = false;
+  for (const p of voice.out.values()) for (const x of (await p.pc.getStats()).values()) {
+    if (x.type !== "outbound-rtp" || x.kind !== "video") continue;
+    if (p.last) rate += (x.bytesSent - p.last.b) * 8 / (x.timestamp - p.last.t) / 1000;
+    p.last = { b: x.bytesSent, t: x.timestamp };
+    if (!best || (x.frameHeight || 0) > best.frameHeight) best = x;
+    slow ||= x.qualityLimitationReason === "bandwidth" && Date.now() - p.at > 15000;
+  }
+  const text = best?.frameHeight ? `${best.frameHeight}p${best.framesPerSecond ? ` ${Math.round(best.framesPerSecond)} لقطة` : ""} • رفع ${rate.toFixed(1)} ميقا${slow ? " • نتك محدد الجودة" : ""}` : "";
+  if (text !== showInfo) { showInfo = text; if (voiceUi?.d.isConnected) voicePaint(); }
+}
+function showStop(leaving) {
+  if (!voice.show) return;
+  for (const sid of [...voice.out.keys()]) { voiceSend(sid, { show: "end" }); showDrop(sid); }
+  voice.show.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+  voice.show = null;
+  if (!leaving) showTell();
+}
+function showTell() {
+  const mine = voice.room.find((p) => p.sid === voice.sid);
+  if (mine) mine.show = !!voice.show;
+  voiceTell();
+  voicePaint();
+}
+function showDrop(sid) {
+  const p = voice.out.get(sid);
+  if (!p) return;
+  voice.out.delete(sid);
+  p.pc.onicecandidate = p.pc.onconnectionstatechange = null;
+  p.pc.close();
+  voicePaint();
+}
+const showPeer = (sid, id) => {
+  const pc = new RTCPeerConnection({ iceServers: ICE });
+  pc.onicecandidate = (e) => e.candidate && voiceSend(sid, { show: "sig", id, cand: e.candidate.toJSON() });
+  return { sid, id, pc, wait: [], jobs: Promise.resolve(), at: Date.now(), ok: false };
+};
+async function showSend(sid, { id, small, safe }) {
+  showDrop(sid);
+  const p = showPeer(sid, id), { pc } = p;
+  p.small = !!small;
+  voice.out.set(sid, p);
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") showDrop(sid); }; // اللي يتفرج يطلبها من جديد
+  for (const t of voice.show.getTracks()) pc.addTrack(t, voice.show);
+  try {
+    const tr = pc.getTransceivers().find((x) => x.sender.track.kind === "video"), all = RTCRtpSender.getCapabilities("video").codecs;
+    // كرت الشاشة يضغطها، فما تثقل اللعبة. H265 أوضح بنفس الحجم، ولو جهاز اللي يتفرج ما يعرفه ينزل للي بعده
+    const rank = (c) => { const i = [...(safe ? [] : ["video/H265"]), "video/H264", "video/VP9", "video/VP8"].indexOf(c.mimeType); return i < 0 ? 9 : i; };
+    tr.setCodecPreferences?.(all.filter((c) => !safe || c.mimeType !== "video/H265").sort((a, b) => rank(a) - rank(b)));
+  } catch {}
+  voicePaint();
+  try {
+    await pc.setLocalDescription();
+    voiceSend(sid, { show: "sig", id, desc: pc.localDescription.toJSON() });
+    await showTune(p);
+  } catch {}
+}
+function showSig(m) {
+  if (m.show === "watch") return void (voice.show && voice.room.some((p) => p.sid === m.from) && showSend(m.from, m));
+  if (m.show === "stop") return void (voice.out.get(m.from)?.id === m.id && showDrop(m.from));
+  if (m.show === "end") return void (voice.view?.sid === m.from && showClose());
+  const p = [voice.view, voice.out.get(m.from)].find((x) => x?.sid === m.from && x.id === m.id);
+  if (p) voiceTake(p, m, { show: "sig" });
+}
+
+let screenUi = null;
+function showWatch(sid) {
+  if (!voice.on || !voice.room.some((p) => p.sid === sid && p.show)) return toast("البث وقف");
+  document.querySelectorAll(".dialog").forEach((d) => d.remove());
+  showClose();
+  const d = el("div", "v-screen"), top = el("div", "v-top"), video = el("video"), msg = el("p", "", "لحظة، نجيب الشاشة..."), btn = (name, label, fn) => { const b = el("button"); b.append(icon(name, 22)); b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+  video.playsInline = video.autoplay = true;
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen().catch(() => {}) : video.webkitEnterFullscreen?.());
+  top.append(el("b", "", `شاشة ${memberName(voice.room.find((p) => p.sid === sid).uid)}`), btn("fit", "ملء الشاشة", full), btn("close", "إغلاق", showClose));
+  d.append(video, msg, top);
+  let calm;
+  const wake = () => { d.classList.remove("calm"); clearTimeout(calm); calm = setTimeout(() => voice.view?.ok && d.classList.add("calm"), 3000); };
+  d.onpointermove = d.onpointerdown = wake;
+  video.ondblclick = full;
+  document.body.append(d);
+  screenUi = { d, video, msg, wake };
+  voiceEarTo(video);
+  showAsk(sid);
+}
+function showAsk(sid, safe = false) {
+  voice.view?.pc.close();
+  const p = voice.view = showPeer(sid, newId().slice(0, 12)), { pc } = p, { video, msg, wake } = screenUi;
+  pc.ontrack = (e) => { if (voice.view !== p) return; if (video.srcObject !== e.streams[0]) video.srcObject = e.streams[0]; video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); };
+  pc.onconnectionstatechange = () => {
+    if (voice.view !== p) return;
+    p.ok = pc.connectionState === "connected";
+    p.at = Date.now();
+    if (!p.ok) p.at = pc.connectionState === "failed" ? 0 : Date.now();
+    msg.textContent = p.ok ? "" : "انقطعت، نحاول مرة ثانية...";
+    wake();
+  };
+  p.safe = safe;
+  voiceSend(sid, { show: "watch", id: p.id, small: !onPc, safe });
+}
+function showClose() {
+  const p = voice.view;
+  voice.view = null;
+  if (p) { p.pc.onconnectionstatechange = p.pc.onicecandidate = p.pc.ontrack = null; p.pc.close(); if (voice.on) voiceSend(p.sid, { show: "stop", id: p.id }); }
+  if (screenUi) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); screenUi.video.srcObject = null; screenUi.d.remove(); screenUi = null; }
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && screenUi && !document.querySelector(".dialog")) { e.preventDefault(); e.stopImmediatePropagation(); showClose(); } }, true);
+
+// الشاشة ما تنطفي لحالها وأنت في الصوت، لأن الجوال يقطعه إذا انقفلت
+async function voiceAwake() {
+  if (!voice.on || document.hidden || !navigator.wakeLock) return;
+  try { voice.lock = await navigator.wakeLock.request("screen"); if (!voice.on) voice.lock.release(); } catch {}
+}
+document.addEventListener("visibilitychange", () => { voiceAwake(); if (!document.hidden && voice.on) { voice.ctx.resume(); for (const p of voice.peers.values()) p.audio.play().catch(() => {}); } });
+addEventListener("pagehide", (e) => { if (!e.persisted) voiceLeave(); });
+
+let voiceUi = null;
+const voiceNames = () => [...new Set(voice.room.map((p) => (p.uid === team.info.me ? "أنت" : memberName(p.uid))))];
+function voiceMark(p, size) { const m = mark(p.uid, size); m.classList.remove("on"); m.classList.add("v-who"); m.dataset.sid = p.sid; return m; }
+function voiceRow() {
+  const b = el("button", "room" + (voice.room.length ? " v-live" : "")), ic = el("i"), tx = el("span", "room-tx"), low = el("span", "room-low"), names = voiceNames();
+  ic.append(icon("mic", 21));
+  low.append(el("small", "", names.length ? `داخلها: ${names.join("، ")}` : "محد فيها الحين"));
+  tx.append(el("b", "", "الغرفة الصوتية"), low);
+  b.append(ic, tx);
+  b.onclick = voiceBox;
+  return b;
+}
+function voiceState(p) {
+  if (p.sid === voice.sid) return [voice.show && `تبث شاشتك${voice.out.size ? ` لـ ${voice.out.size}${showInfo ? ` • ${showInfo}` : ""}` : ""}`, voice.muted && "كاتم"].filter(Boolean).join(" • ");
+  const c = voice.peers.get(p.sid);
+  if (voice.on && !c?.ok) return (c?.tries || 0) > 1 ? "الصوت ما وصل، نحاول" : "يتصل...";
+  return p.show && !voice.on ? "يبث شاشته" : p.muted ? "كاتم" : "";
+}
+function voiceBox() {
+  const d = el("div", "dialog"), all = el("div", "dialog-box"), box = el("div"), gear = el("div"); // الاختيارات لحالها، عشان ما تنقفل القائمة وأنت تختار
+  all.append(box, gear);
+  d.append(all);
+  d.onclick = (e) => { if (e.target === d) d.remove(); };
+  document.body.append(d);
+  voiceUi = { d, box, gear };
+  voicePaint();
+  gearPaint();
+}
+function voicePaint() {
+  const on = voice.on, me = team.info?.me;
+  $("v-bar").classList.toggle("hidden", !on);
+  const shows = voice.room.filter((p) => p.show && p.sid !== voice.sid);
+  $("v-show").classList.toggle("hidden", !on || !(shows.length || voice.show || canShow));
+  $("v-show").classList.toggle("live", !!shows.length && !voice.show);
+  $("v-show").classList.toggle("on", !!voice.show);
+  $("v-show").setAttribute("aria-label", voice.show ? "وقف البث" : shows.length ? "شوف الشاشة" : "ابث شاشتك");
+  $("v-show").onclick = () => (voice.show ? showStop() : shows.length === 1 ? showWatch(shows[0].sid) : shows.length ? voiceBox() : showStart());
+  if (on) {
+    const others = voice.room.filter((p) => p.sid !== voice.sid), bad = others.some((p) => !voice.peers.get(p.sid)?.ok);
+    $("v-main").replaceChildren(...[{ uid: me, sid: voice.sid }, ...others].slice(0, 4).map((p) => voiceMark(p, 28)),
+      el("span", "", !voice.live ? "انقطع الاتصال، نحاول" : !others.length ? "أنت لحالك" : bad ? "يتصل..." : others.map((p) => memberName(p.uid)).join("، ")));
+    $("v-mute").replaceChildren(icon(voice.muted ? "micoff" : "mic", 21));
+    $("v-mute").classList.toggle("on", voice.muted);
+    $("v-mute").setAttribute("aria-label", voice.muted ? "افتح المايك" : "اكتم المايك");
+  }
+  if (voiceUi?.d.isConnected) {
+    const { box, d } = voiceUi, list = el("div", "v-list"), acts = el("div", "sheet-actions");
+    for (const p of voice.room) {
+      const row = el("div", "v-row"), text = voiceState(p);
+      row.append(voiceMark(p, 36), el("b", "", p.uid === me ? (p.sid === voice.sid ? "أنت" : "أنت (جهاز ثاني)") : memberName(p.uid)), el("small", text.startsWith("الصوت") ? "bad" : "", text));
+      if (p.show && p.sid !== voice.sid && on) { const b = el("button", "btn", "شوف شاشته"); b.onclick = () => showWatch(p.sid); row.append(b); }
+      list.append(row);
+    }
+    const btn = (text, cls, fn) => { const b = el("button", `btn ${cls}`, text); b.onclick = fn; acts.append(b); return b; };
+    if (on) { btn(voice.muted ? "افتح المايك" : "اكتم المايك", voice.muted ? "" : "soft", voiceMute); btn("اطلع", "danger", () => { voiceLeave(); d.remove(); }); }
+    else { btn(voice.joining ? "لحظة..." : "ادخل الصوت", "", voiceJoin).disabled = voice.joining; btn("إغلاق", "soft", () => d.remove()); }
+    box.replaceChildren(el("h4", "", "الغرفة الصوتية"), el("p", "", voice.room.length ? (on ? "السماعات أحسن، عشان ما يطلع صدى" : "اضغط «ادخل الصوت» وتكلموا مع بعض") : "محد فيها الحين. ادخل ونادِ الفريق"), list, acts);
+    if (on) {
+      const call = el("button", "btn soft wide", "نادِ الفريق");
+      call.style.marginTop = "8px";
+      call.disabled = Date.now() - voice.called < 60000;
+      call.onclick = () => { voice.called = Date.now(); setTimeout(voicePaint, 60500); teamAdd("note", { about: null, alert: "all", order: Date.now(), text: "أنا في الغرفة الصوتية، تعالوا" }); toast("انكتبت في «عام» ووصل الكل تنبيه"); voicePaint(); };
+      if (canShow) {
+        const show = el("button", `btn ${voice.show ? "danger" : "soft"} wide`, voice.show ? "وقف بث الشاشة" : "ابث شاشتك");
+        show.style.marginTop = "8px";
+        show.onclick = () => (voice.show ? showStop() : showStart());
+        box.append(show);
+      }
+      box.append(call);
+    }
+  }
+  if (inChat() && (!chatRoom || wideMq.matches)) whenStill(render);
+}
+$("v-main").onclick = voiceBox;
+$("v-mute").onclick = voiceMute;
+$("v-leave").onclick = voiceLeave;
 
 // ---------- الرسم ----------
 // كل خط أو مربع عنصر لوحده، فاثنين يرسمون بنفس الوقت وما يمسح واحد شغل الثاني
@@ -3677,6 +4256,7 @@ async function checkSession() {
   userId = data.session?.user?.id || null;
   $("login").classList.toggle("hidden", signedIn);
   $("app").classList.toggle("hidden", !signedIn);
+  voiceWatch();
   return signedIn;
 }
 
