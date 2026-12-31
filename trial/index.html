@@ -136,15 +136,16 @@
   .v-who.talk { box-shadow: 0 0 0 2px var(--under, transparent), 0 0 0 4.500px var(--live); }
   .v-list { display: grid; gap: 4px; margin: 12px 0; }
   .v-row { display: flex; align-items: center; gap: 12px; min-height: 52px; --under: var(--surface); }
-  .v-row b { flex: 1; min-width: 0; font-weight: 600; }
+  .v-row b { flex: 1 0 auto; font-weight: 600; }
+  .v-row small { min-width: 0; text-align: end; }
   .v-row small { color: var(--muted); font-size: 13.5px; }
   .v-row small.bad { color: var(--red); }
   .v-btn.hidden { display: none; }
   .v-btn.live { background: var(--live); color: #06281c; }
   .v-row .btn { min-height: 40px; padding: 0 16px; }
-  .v-pick { display: block; margin-top: 12px; }
-  .v-pick span { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 4px; }
-  .v-pick .field { width: 100%; margin: 0; }
+  .v-pick { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .v-pick span { flex: none; width: 76px; font-size: 14px; color: var(--muted); }
+  .dialog-box .v-pick .field { flex: 1; min-width: 0; margin: 0; min-height: 44px; padding-block: 8px; font-size: 14.5px; }
   .v-screen { position: fixed; inset: 0; z-index: 44; display: grid; background: #000; color: #fff; }
   .v-screen video { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; grid-area: 1 / 1; }
   .v-screen p { grid-area: 1 / 1; place-self: center; padding: 20px; text-align: center; }
@@ -3241,7 +3242,9 @@ function voiceBeat() {
   const now = Date.now();
   for (const [sid, at] of voice.gone) if (now - at > 6000) { voice.gone.delete(sid); voiceDrop(sid); showDrop(sid); if (voice.view?.sid === sid) showClose(); }
   for (const [sid, p] of voice.peers) if (!p.ok && voice.sid < sid && now - p.at > 10000 && voice.live) voiceCall(sid, p.tries + 1); // ما اتصلنا: محاولة جديدة
-  if (voice.view && !voice.view.ok && now - voice.view.at > 12000 && voice.live) showAsk(voice.view.sid);
+  if (voice.view && !voice.view.ok && now - voice.view.at > 12000 && voice.live) showAsk(voice.view.sid, voice.view.safe);
+  else if (voice.view?.ok && !voice.view.safe && now - voice.view.at > 7000 && !screenUi.video.videoWidth) showAsk(voice.view.sid, true); // اتصل وما طلعت صورة: نطلبها بضغط يعرفه كل جهاز
+  if (voice.show && now - (voice.measured || 0) > 2000) { voice.measured = now; showMeasure().catch(() => {}); }
   for (const x of document.querySelectorAll(".v-who")) {
     const mine = x.dataset.sid === voice.sid, who = voice.room.find((r) => r.sid === x.dataset.sid);
     x.classList.toggle("talk", voiceTalks(mine ? voice.ears : voice.peers.get(x.dataset.sid)?.ear, mine ? voice.muted : who?.muted));
@@ -3294,9 +3297,18 @@ function gearPicks() {
     return box;
   };
   return onPc ? [
+    canShow && voice.on && showPick(),
     pick("audioinput", "mic", "المايك", "الأساسي في الجهاز", async () => { if (voice.on && !(await micSwap())) toast("ما اشتغل هذا المايك، جرب غيره"); }),
     canEar && pick("audiooutput", "ear", "السماعة", "الأساسية في الجهاز", gearEars),
   ].filter(Boolean) : [];
+}
+function showPick() {
+  const box = el("label", "v-pick"), sel = el("select", "field");
+  for (const [k, m] of Object.entries(SHOW_MODES)) { const o = el("option", "", m.name); o.value = k; sel.append(o); }
+  sel.value = showMode;
+  sel.onchange = () => showSwitch(sel.value);
+  box.append(el("span", "", "جودة البث"), sel);
+  return box;
 }
 async function gearPaint() {
   await gearLoad();
@@ -3364,7 +3376,15 @@ function voiceMute() {
 }
 // ---------- بث الشاشة ----------
 // اتصال لحاله غير الصوت، وما يبدأ إلا لو أحد ضغط «شوف»، عشان ما يستهلك رفع اللي يبث على الفاضي
-const SHOW_RATE = 4e6; // أعلى سرعة لكل واحد يتفرج (4 ميقابت)
+// rate: أعلى سرعة رفع لكل واحد يتفرج (ميقابت). الدقة ثابتة، ولو النت ما كفى تقل اللقطات بدل ما تتغبش الصورة
+const SHOW_MODES = {
+  game: { name: "عالية: 1080 و60 لقطة", w: 1920, h: 1080, fps: 60, rate: 12, hint: "motion", keep: "maintain-resolution" },
+  text: { name: "أوضح شي للكتابة والتصميم: 1440 و30 لقطة", w: 2560, h: 1440, fps: 30, rate: 15, hint: "detail", keep: "maintain-resolution" },
+  light: { name: "خفيفة للنت الضعيف: 720 و30 لقطة", w: 1280, h: 720, fps: 30, rate: 3.5, hint: "motion", keep: "balanced" },
+};
+const SHOW_PHONE = { h: 720, rate: 4 }; // الجوال شاشته صغيرة، وما نبي نخلص بياناته
+let showMode = SHOW_MODES[store.get("showMode", "game")] ? store.get("showMode", "game") : "game", showInfo = "";
+const showWant = () => { const m = SHOW_MODES[showMode]; return { width: { max: m.w }, height: { max: m.h }, frameRate: { ideal: m.fps, max: m.fps } }; };
 const canShow = !!navigator.mediaDevices?.getDisplayMedia && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 async function showStart() {
   if (!voice.on || voice.show) return;
@@ -3373,15 +3393,46 @@ async function showStart() {
   try {
     // صوت الجهاز بس لو المتصفح يقدر يشيل منه أصواتكم، وإلا كل واحد يسمع نفسه
     const clean = !!navigator.mediaDevices.getSupportedConstraints().restrictOwnAudio;
-    got = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } }, systemAudio: clean ? "include" : "exclude",
+    got = await navigator.mediaDevices.getDisplayMedia({ video: showWant(), systemAudio: clean ? "include" : "exclude",
       audio: clean && { restrictOwnAudio: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) { if (e.name !== "NotAllowedError") toast("ما قدرت أبث الشاشة من هذا الجهاز"); return; } // قفل نافذة الاختيار
   if (!voice.on || voice.sid !== sid || voice.show) return got.getTracks().forEach((t) => t.stop());
   const v = got.getVideoTracks()[0];
-  v.contentHint = "motion";
+  v.contentHint = SHOW_MODES[showMode].hint;
   v.onended = () => voice.show === got && showStop();
   voice.show = got;
   showTell();
+  gearPaint();
+}
+function showTune(p) {
+  const m = SHOW_MODES[showMode], sender = p.pc.getSenders().find((x) => x.track?.kind === "video"), set = sender?.getParameters();
+  if (!set?.encodings?.length) return;
+  const tall = sender.track.getSettings().height || m.h;
+  set.degradationPreference = m.keep;
+  Object.assign(set.encodings[0], { maxBitrate: (p.small ? Math.min(SHOW_PHONE.rate, m.rate) : m.rate) * 1e6, maxFramerate: m.fps, scaleResolutionDownBy: p.small ? Math.max(1, tall / SHOW_PHONE.h) : 1 });
+  return sender.setParameters(set).catch(() => {});
+}
+async function showSwitch(mode) {
+  showMode = mode;
+  store.set("showMode", mode);
+  const v = voice.show?.getVideoTracks()[0];
+  if (!v) return;
+  v.contentHint = SHOW_MODES[mode].hint;
+  await v.applyConstraints(showWant()).catch(() => {});
+  for (const p of voice.out.values()) showTune(p);
+}
+// وش اللي يطلع فعلاً، عشان نعرف لو النت هو اللي منزّل الجودة
+async function showMeasure() {
+  let rate = 0, best = null, slow = false;
+  for (const p of voice.out.values()) for (const x of (await p.pc.getStats()).values()) {
+    if (x.type !== "outbound-rtp" || x.kind !== "video") continue;
+    if (p.last) rate += (x.bytesSent - p.last.b) * 8 / (x.timestamp - p.last.t) / 1000;
+    p.last = { b: x.bytesSent, t: x.timestamp };
+    if (!best || (x.frameHeight || 0) > best.frameHeight) best = x;
+    slow ||= x.qualityLimitationReason === "bandwidth" && Date.now() - p.at > 15000;
+  }
+  const text = best?.frameHeight ? `${best.frameHeight}p${best.framesPerSecond ? ` ${Math.round(best.framesPerSecond)} لقطة` : ""} • رفع ${rate.toFixed(1)} ميقا${slow ? " • نتك محدد الجودة" : ""}` : "";
+  if (text !== showInfo) { showInfo = text; if (voiceUi?.d.isConnected) voicePaint(); }
 }
 function showStop(leaving) {
   if (!voice.show) return;
@@ -3409,27 +3460,28 @@ const showPeer = (sid, id) => {
   pc.onicecandidate = (e) => e.candidate && voiceSend(sid, { show: "sig", id, cand: e.candidate.toJSON() });
   return { sid, id, pc, wait: [], jobs: Promise.resolve(), at: Date.now(), ok: false };
 };
-async function showSend(sid, id) {
+async function showSend(sid, { id, small, safe }) {
   showDrop(sid);
   const p = showPeer(sid, id), { pc } = p;
+  p.small = !!small;
   voice.out.set(sid, p);
   pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") showDrop(sid); }; // اللي يتفرج يطلبها من جديد
   for (const t of voice.show.getTracks()) pc.addTrack(t, voice.show);
   try {
-    const tr = pc.getTransceivers().find((x) => x.sender.track.kind === "video"), all = RTCRtpSender.getCapabilities("video").codecs, h = (c) => c.mimeType === "video/H264";
-    tr.setCodecPreferences?.([...all.filter(h), ...all.filter((c) => !h(c))]); // كرت الشاشة يضغطها، فما تثقل اللعبة
+    const tr = pc.getTransceivers().find((x) => x.sender.track.kind === "video"), all = RTCRtpSender.getCapabilities("video").codecs;
+    // كرت الشاشة يضغطها، فما تثقل اللعبة. H265 أوضح بنفس الحجم، ولو جهاز اللي يتفرج ما يعرفه ينزل للي بعده
+    const rank = (c) => { const i = [...(safe ? [] : ["video/H265"]), "video/H264", "video/VP9", "video/VP8"].indexOf(c.mimeType); return i < 0 ? 9 : i; };
+    tr.setCodecPreferences?.(all.filter((c) => !safe || c.mimeType !== "video/H265").sort((a, b) => rank(a) - rank(b)));
   } catch {}
   voicePaint();
   try {
     await pc.setLocalDescription();
     voiceSend(sid, { show: "sig", id, desc: pc.localDescription.toJSON() });
-    const s = pc.getSenders().find((x) => x.track?.kind === "video"), set = s.getParameters();
-    for (const e of set.encodings) e.maxBitrate = SHOW_RATE;
-    await s.setParameters(set);
+    await showTune(p);
   } catch {}
 }
 function showSig(m) {
-  if (m.show === "watch") return void (voice.show && voice.room.some((p) => p.sid === m.from) && showSend(m.from, m.id));
+  if (m.show === "watch") return void (voice.show && voice.room.some((p) => p.sid === m.from) && showSend(m.from, m));
   if (m.show === "stop") return void (voice.out.get(m.from)?.id === m.id && showDrop(m.from));
   if (m.show === "end") return void (voice.view?.sid === m.from && showClose());
   const p = [voice.view, voice.out.get(m.from)].find((x) => x?.sid === m.from && x.id === m.id);
@@ -3455,18 +3507,20 @@ function showWatch(sid) {
   voiceEarTo(video);
   showAsk(sid);
 }
-function showAsk(sid) {
+function showAsk(sid, safe = false) {
   voice.view?.pc.close();
   const p = voice.view = showPeer(sid, newId().slice(0, 12)), { pc } = p, { video, msg, wake } = screenUi;
   pc.ontrack = (e) => { if (voice.view !== p) return; if (video.srcObject !== e.streams[0]) video.srcObject = e.streams[0]; video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); };
   pc.onconnectionstatechange = () => {
     if (voice.view !== p) return;
     p.ok = pc.connectionState === "connected";
+    p.at = Date.now();
     if (!p.ok) p.at = pc.connectionState === "failed" ? 0 : Date.now();
     msg.textContent = p.ok ? "" : "انقطعت، نحاول مرة ثانية...";
     wake();
   };
-  voiceSend(sid, { show: "watch", id: p.id });
+  p.safe = safe;
+  voiceSend(sid, { show: "watch", id: p.id, small: !onPc, safe });
 }
 function showClose() {
   const p = voice.view;
@@ -3497,7 +3551,7 @@ function voiceRow() {
   return b;
 }
 function voiceState(p) {
-  if (p.sid === voice.sid) return [voice.show && `تبث شاشتك${voice.out.size ? ` لـ ${voice.out.size}` : ""}`, voice.muted && "كاتم"].filter(Boolean).join(" • ");
+  if (p.sid === voice.sid) return [voice.show && `تبث شاشتك${voice.out.size ? ` لـ ${voice.out.size}${showInfo ? ` • ${showInfo}` : ""}` : ""}`, voice.muted && "كاتم"].filter(Boolean).join(" • ");
   const c = voice.peers.get(p.sid);
   if (voice.on && !c?.ok) return (c?.tries || 0) > 1 ? "الصوت ما وصل، نحاول" : "يتصل...";
   return p.show && !voice.on ? "يبث شاشته" : p.muted ? "كاتم" : "";
